@@ -26,7 +26,7 @@ cd web && npm run lint
 ```bash
 cd web && npm run build && cd ..
 go run ./scripts/demo -listen 127.0.0.1:8080       # aspetta le ricerche finte, poi scrive "demo ready"
-node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # scrive docs/screenshots/*.png
+node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # scrive docs/img/screenshot/en/*.png
 ```
 
 Lo script degli screenshot richiede [Playwright](https://playwright.dev) con Chromium (`npm i -g playwright && npx playwright install chromium`). Il demo usa ogni volta una nuova cartella dati temporanea (`-data` per sceglierla).
@@ -63,10 +63,10 @@ flowchart LR
   SY & BU & U3 & GA & PW --> ST
 ```
 
-Il logo e i suoi colori sono definiti in `web/src/lib/accent.ts`; dopo averli cambiati, `cd web && npm run logos` rigenera `docs/logo/` e `web/public/favicon.svg`.
+Il logo e i suoi colori sono definiti in `web/src/lib/accent.ts`; dopo averli cambiati, `cd web && npm run logos` rigenera `docs/img/logo/` e `web/public/favicon.svg`.
 
 ## Versioni e rilasci
 
-La versione sta in `VERSION` ed è mostrata in fondo al menu. Quando una pull request viene unita in `main`, la CI pubblica le immagini `X.Y.Z` e `X.Y` e crea il tag `vX.Y.Z`. Ogni pull request che cambia ciò che gli utenti eseguono aumenta `VERSION`: patch per correzioni e piccole modifiche, minor per le funzioni nuove (e, finché si è sulla 0.x, per i cambiamenti incompatibili). Le modifiche solo alla documentazione, alla CI o ai test non cambiano versione.
+La versione sta in `VERSION` ed è mostrata in fondo al menu. Ogni pull request che cambia ciò che gli utenti eseguono la alza con `python3 .github/standard/bump.py patch|minor` (patch per le correzioni, minor per le funzioni nuove e, finché si è sulla 0.x, per i cambiamenti incompatibili) e aggiunge le sue voci in `CHANGELOG.md`. Le modifiche solo a documentazione, CI, test o di Dependabot non cambiano versione. Quando la pull request viene unita in `main`, la CI pubblica le immagini `X.Y.Z`, `X.Y` e `latest`, crea il tag `vX.Y.Z` e la release su GitHub con le note del changelog.
 
-Il workflow *Cleanup branches* cancella il branch di una pull request appena viene unita e, ogni settimana, i branch la cui pull request è stata unita all'ultimo commit o che non hanno più nulla che non sia già in `main`; i branch con una pull request aperta o con commit più recenti restano. Lancialo a mano dalla scheda Actions con *dry run* per vedere cosa cancellerebbe.
+Le regole sono lo standard comune di [TehMaat/unified-docs](https://github.com/TehMaat/unified-docs), copiato in `.github/standard/`. Il suo workflow *Standard* controlla i file comuni, tiene allineate le etichette, apre una pull request quando esce una versione nuova dello standard e cancella i branch che non servono più (quelli delle pull request unite subito, quelli abbandonati dopo 30 giorni; mai `keep/…`, quelli con una pull request aperta o con commit negli ultimi 7 giorni). Lanciato a mano dalla scheda Actions, la pulizia dei branch elenca solo cosa cancellerebbe.

@@ -34,7 +34,7 @@ Se Prowlarr non risponde o rifiuta la chiave, la ricerca si ferma (l'errore comp
 
 ## Piano release
 
-![Il piano release](../screenshots/plan.png)
+![Il piano release](../img/screenshot/en/plan-light.png)
 
 La pagina **Plan** è la lista dei film che vuoi rilasciare. Li aggiungi con **Add film** dal loro id TMDB, dal link su themoviedb.org o dall'id IMDb (serve `BOOKRR_TMDB_API_KEY`), oppure da **Missing**: il singolo film di una saga o collezione, o tutti i mancanti in un colpo con **Add to plan (N)** sulla saga.
 

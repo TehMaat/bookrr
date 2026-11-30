@@ -2,7 +2,7 @@
 
 [Documentazione](README.md) · [English](../en/clients-and-alerts.md)
 
-![La pagina dei torrent](../screenshots/torrents.png)
+![La pagina dei torrent](../img/screenshot/en/torrents-light.png)
 
 ## Sincronizzazione
 
@@ -15,7 +15,7 @@ Ogni `BOOKRR_SYNC_INTERVAL` (5 minuti) bookrr legge `/api/v2/torrents/info` da o
 
 Un client irraggiungibile **non** genera segnalazioni: i suoi torrent restano com'erano fino alla prossima lettura riuscita. **Sync now**, in fondo al menu, legge subito i client.
 
-Un client può avere anche un **Wayfinderr** (indirizzo e chiave API, nella sua finestra): i .torrent del piano completati su di lui vengono mandati lì, vedi [Passare il .torrent a Wayfinderr](prowlarr-e-piano.md#passare-il-torrent-a-wayfinderr).
+Un client può avere anche un **Wayfinderr** (indirizzo e chiave API, nella sua finestra): i .torrent del piano completati su di lui vengono mandati lì, vedi [Passare il .torrent a Wayfinderr](prowlarr-and-plan.md#passare-il-torrent-a-wayfinderr).
 
 ```mermaid
 stateDiagram-v2
@@ -41,11 +41,11 @@ Registrare che un torrent è stato **spostato su un disco** o **adottato** da qu
 - nella pagina **Alerts** puoi selezionarne più di una (Maiusc+clic seleziona un intervallo) e indicare per tutte la stessa destinazione in un colpo solo;
 - se lo registri mentre il torrent è ancora su un client, quando lo togli dal client non viene aperta nessuna segnalazione: finisce nello storico come già gestita.
 
-![Dove è finito?](../screenshots/resolve.png)
+![Dove è finito?](../img/screenshot/en/resolve-light.png)
 
 La destinazione è una tra *Moved to a disk* (disco e cartella), *Adopted by someone*, *Deleted* o *Other* con una nota. La scheda del torrent (clic su una riga) mostra dove si trova, i dati del tracker, spostamenti e adozioni, le tue note e i tag.
 
-![Scheda del torrent](../screenshots/torrent-details.png)
+![Scheda del torrent](../img/screenshot/en/torrent-details-light.png)
 
 ## Adottatori
 

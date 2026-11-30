@@ -2,7 +2,7 @@
 
 [Documentazione](README.md) · [English](../en/archives.md)
 
-![La pagina dei dischi](../screenshots/disks.png)
+![La pagina dei dischi](../img/screenshot/en/disks-light.png)
 
 La pagina **Disks** contiene i dischi e gli altri archivi dove conservi i torrent tolti dai client: nome, tipo (HDD, SSD, NVMe, USB, NAS, Tape, Cloud, Other), **numero di serie**, modello, capacità, posizione e note, con quanto di ogni disco occupano i torrent archiviati. Uno spostamento si registra sul torrent con il suo disco e la cartella, dalla scheda del torrent o quando bookrr chiede dove è finita una release rimossa.
 
@@ -12,7 +12,7 @@ Ogni disco fisico ha la sua pagina con i torrent archiviati sopra, cercabili per
 
 | | |
 |---|---|
-| ![Pagina del disco](../screenshots/disk-archives.png) | ![Sul telefono](../screenshots/mobile.png) |
+| ![Pagina del disco](../img/screenshot/en/disk-archives-light.png) | ![Sul telefono](../img/screenshot/en/mobile-light.png) |
 
 Nella finestra del QR code imposti l'**indirizzo di bookrr nella tua rete** (es. `http://192.168.1.10:8080`): quello con cui lo raggiungono gli altri dispositivi, utile se il container è in una rete Docker. Vale per tutti i dischi. **Label PNG** scarica l'etichetta da 80×50 mm per le etichettatrici: bianco e nero, con nome, tipo, capacità e modello, numero di serie e QR code, a 300 dpi (945×591 px, risoluzione scritta nel file, così le app che la leggono la stampano già della misura giusta). La finestra ne mostra l'anteprima. *QR SVG* e *QR PNG* scaricano solo il QR code.
 
@@ -88,7 +88,7 @@ Quando sposti a mano dei torrent su un disco, bookrr li può trovare lì e togli
 
 Vanno bene anche gli elenchi senza dimensioni (`find`, `dir /s /b`, `ls -R`), ma allora bookrr non può dire se una copia è completa. Le dimensioni di `ls -lh` sono confrontate con l'arrotondamento che hanno. La *Folder on the disk* facoltativa viene messa davanti ai percorsi trovati, quando hai elencato una cartella del disco e non tutto il disco.
 
-![Lettura di un listing](../screenshots/disk-listing.png)
+![Lettura di un listing](../img/screenshot/en/disk-listing-light.png)
 
 Non cambia nulla finché non confermi. Un torrent viene riconosciuto:
 

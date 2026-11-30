@@ -26,7 +26,7 @@ The saved `.torrent` file is also at `GET /api/torrents/{hash}/torrent-file`. Th
 
 ## Release history
 
-![Your uploads on the Torrents page](../screenshots/releases.png)
+![Your uploads on the Torrents page](../img/screenshot/en/releases-light.png)
 
 The **Torrents** page also shows **every torrent you uploaded** (not only those with the tracker's Personal Release flag, anonymous ones included): each upload is on the row of the bookrr torrent with the same hash, and the uploads bookrr knows no torrent for have a row of their own, with the status **Not in bookrr**. The tracker adds the **Type** (WEB-DL, Remux, Encode… and resolution) and **Uploaded** columns, seeders, leechers and completed downloads, and the link to the tracker page. The **Dead** counter shows the uploads still on the tracker that nobody seeds (seed them again from a client or an archive); the filter of the **Status** column has *Not in bookrr* and, under *Tracker*, *Uploaded*, *Not uploaded* and *Removed* (no longer on the tracker). With **Columns** you choose which columns to show; the browser remembers the choice. The old addresses `#releases` and `#dead` still work: the first opens the list filtered on *Uploaded*, newest first.
 

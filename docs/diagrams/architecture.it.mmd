@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph you[I tuoi servizi]
+    QB[Client qBittorrent]
+    S3[(Bucket S3)]
+    PR[Prowlarr]
+    AR[Radarr e Sonarr]
+  end
+  subgraph web[Servizi online]
+    U3[Tracker UNIT3D]
+    TM[TMDB]
+    MD[MDBList]
+  end
+  QB -- torrent, ogni 5 min --> B
+  S3 -- elenco dei file, ogni ora --> B
+  U3 -- i tuoi upload, ogni 6 ore --> B
+  TM -- stagioni e saghe, ogni notte --> B
+  MD -- collezioni, ogni notte --> B
+  PR -- versioni migliori, ogni giorno --> B
+  B -- film ed episodi archiviati --> AR
+  B[bookrr] --> DB[(SQLite in ./data)]
+  B --> UI[Interfaccia web e API REST]
+  WH[Script, qbit_manage, n8n…] -- webhook di rimozione --> B

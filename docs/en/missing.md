@@ -1,10 +1,10 @@
 # Missing seasons and films
 
-[Documentation](README.md) · [Italiano](../it/mancanti.md)
+[Documentation](README.md) · [Italiano](../it/missing.md)
 
 With the UNIT3D tracker and `BOOKRR_TMDB_API_KEY` set, the **Missing** page tells you, in its **TV series** tab, for every series you uploaded at least one season of, **which seasons are missing** in your quality and whether others already uploaded them to the tracker; the **Sagas** tab does the same for the **films of the sagas** and the **Collections** tab for the lists of films you follow on MDBList. Without one of the keys the page is off and says what is missing.
 
-![Missing seasons, by season](../screenshots/missing-series.png)
+![Missing seasons, by season](../img/screenshot/en/missing-series-light.png)
 
 ```mermaid
 flowchart LR
@@ -35,7 +35,7 @@ In the view by quality, every series has a row for each of your qualities and ea
 | **Other quality only** | it is on the tracker, but only in other qualities (listed in the details) |
 | **Absent** | it is not on the tracker in any quality |
 
-![Missing seasons, by quality](../screenshots/missing-series-by-quality.png)
+![Missing seasons, by quality](../img/screenshot/en/missing-series-by-quality-light.png)
 
 Clicking a season opens the torrents found, with the link to their tracker page. Every series shows its number of missing seasons (the sum over your qualities) and the links to the series on the tracker and on TMDB; you can search by name, filter by quality and show **only the series with missing seasons**.
 
@@ -48,7 +48,7 @@ For every film you uploaded that belongs to a **saga** on TMDB (a *collection*, 
 - the **films of the saga** come from TMDB (`GET /collection/{id}`), by release date, **without those not out yet** (or without a date), except the ones you uploaded;
 - on the tracker bookrr makes **one search per saga** (`GET /api/torrents/filter?collectionId=…`). If it returns nothing, or returns films outside the saga (a tracker that doesn't know the filter), it searches **film by film** (`tmdbId=…`). Only the torrents in film categories count; **same quality** is defined as for the series.
 
-![Sagas](../screenshots/missing-sagas.png)
+![Sagas](../img/screenshot/en/missing-sagas-light.png)
 
 In the cells the film title is written without the part shared by the whole saga; clicking opens the torrents found and the link to the film on TMDB. You can search by saga or film name.
 
@@ -62,7 +62,7 @@ A TMDB saga is a film and its sequels; a cinematic universe, a studio's animated
 - collections are **independent of the sagas**: a film can be both in a saga and in a collection, and the choices (accepted, ignored, complete, hidden, minimum quality) made in one don't apply to the other;
 - a list deleted or made private on MDBList shows among the **lists not found**. **Stop following** (the bin next to the collection) removes the collection with its results and the choices made on its films; the list on MDBList is not touched.
 
-![Collections](../screenshots/missing-collections.png)
+![Collections](../img/screenshot/en/missing-collections-light.png)
 
 A new collection is checked right away; the others are updated by the nightly check. The free MDBList plan allows 1000 requests a day: bookrr uses one per collection on every check (plus one when you add it).
 

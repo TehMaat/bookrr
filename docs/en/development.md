@@ -1,6 +1,6 @@
 # Development
 
-[Documentation](README.md) · [Italiano](../it/sviluppo.md)
+[Documentation](README.md) · [Italiano](../it/development.md)
 
 Requirements: Go 1.24+, Node 22+.
 
@@ -26,7 +26,7 @@ cd web && npm run lint
 ```bash
 cd web && npm run build && cd ..
 go run ./scripts/demo -listen 127.0.0.1:8080       # waits for the fake searches, then logs "demo ready"
-node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # writes docs/screenshots/*.png
+node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # writes docs/img/screenshot/en/*.png
 ```
 
 The screenshot script needs [Playwright](https://playwright.dev) with Chromium (`npm i -g playwright && npx playwright install chromium`). The demo uses a new temporary data folder each time (`-data` to choose one).
@@ -63,10 +63,10 @@ flowchart LR
   SY & BU & U3 & GA & PW --> ST
 ```
 
-The logo and its colors are defined in `web/src/lib/accent.ts`; after changing them, `cd web && npm run logos` writes `docs/logo/` and `web/public/favicon.svg` again.
+The logo and its colors are defined in `web/src/lib/accent.ts`; after changing them, `cd web && npm run logos` writes `docs/img/logo/` and `web/public/favicon.svg` again.
 
 ## Versions and releases
 
-The version lives in `VERSION` and shows at the bottom of the sidebar. When a pull request is merged into `main`, the CI publishes the `X.Y.Z` and `X.Y` images and creates the `vX.Y.Z` tag. Every pull request that changes what users run bumps `VERSION`: patch for fixes and small changes, minor for new features (and, while on 0.x, for breaking changes). Docs-only, CI-only and test-only changes don't bump.
+The version lives in `VERSION` and shows at the bottom of the sidebar. Every pull request that changes what users run bumps it with `python3 .github/standard/bump.py patch|minor` (patch for fixes, minor for new features and, while on 0.x, for breaking changes) and adds its entries to `CHANGELOG.md`. Docs-only, CI-only, test-only and Dependabot changes don't bump. When the pull request is merged into `main`, the CI publishes the `X.Y.Z`, `X.Y` and `latest` images, creates the `vX.Y.Z` tag and the GitHub release with the changelog notes.
 
-The *Cleanup branches* workflow deletes the branch of a pull request as soon as it is merged and, every week, the branches whose pull request was merged at their last commit or that have nothing left that isn't in `main`; branches with an open pull request or newer commits are kept. Run it by hand from the Actions tab with *dry run* to see what it would delete.
+The rules are the shared standard of [TehMaat/unified-docs](https://github.com/TehMaat/unified-docs), copied in `.github/standard/`. Its *Standard* workflow checks the shared files, keeps the labels in sync, opens a pull request when a new version of the standard is out and deletes the branches that are no longer needed (merged pull requests at once, abandoned branches after 30 days; never `keep/…`, open pull requests or branches with commits in the last 7 days). Run it by hand from the Actions tab: the branch cleanup then only lists what it would delete.

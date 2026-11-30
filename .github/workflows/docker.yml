@@ -83,3 +83,11 @@ jobs:
         run: |
           git tag "${{ steps.version.outputs.version }}"
           git push origin "${{ steps.version.outputs.version }}"
+      - name: Publish the release notes
+        if: steps.version.outputs.release == 'true' && github.ref_type != 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          python3 .github/standard/bump.py note "$v" > notes.md || echo "See CHANGELOG.md." > notes.md
+          gh release create "$v" --title "$v" --notes-file notes.md --verify-tag

@@ -1,8 +1,8 @@
 # Clients, duplicates and alerts
 
-[Documentation](README.md) · [Italiano](../it/client-e-segnalazioni.md)
+[Documentation](README.md) · [Italiano](../it/clients-and-alerts.md)
 
-![The torrents page](../screenshots/torrents.png)
+![The torrents page](../img/screenshot/en/torrents-light.png)
 
 ## Sync
 
@@ -41,11 +41,11 @@ Recording that a torrent was **moved to a disk** or **adopted** by someone answe
 - on the **Alerts** page you can select several (Shift+click selects a range) and give all of them the same destination at once;
 - if you record it while the torrent is still on a client, removing it from the client opens no alert: it goes in the history as already handled.
 
-![Where did it go?](../screenshots/resolve.png)
+![Where did it go?](../img/screenshot/en/resolve-light.png)
 
 The destination is one of *Moved to a disk* (disk and folder), *Adopted by someone*, *Deleted* or *Other* with a note. The torrent details (click a row) show where it is, its tracker data, its moves and adoptions, your notes and tags.
 
-![Torrent details](../screenshots/torrent-details.png)
+![Torrent details](../img/screenshot/en/torrent-details-light.png)
 
 ## Adopters
 

@@ -1,8 +1,9 @@
 // Takes the screenshots of the documentation from a running demo
-// (go run ./scripts/demo), into docs/screenshots/. Needs Playwright with
+// (go run ./scripts/demo), into docs/img/screenshot/en/. Needs Playwright with
 // Chromium: npx playwright install chromium, if it is not installed yet.
 //
 //	node scripts/demo/screenshots.mjs [http://127.0.0.1:8080]
+// Files are named <page>-light.png or <page>-dark.png.
 import { mkdirSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
@@ -12,7 +13,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = require("playwright")
 
 const base = process.argv[2] ?? "http://127.0.0.1:8080"
-const out = join(dirname(fileURLToPath(import.meta.url)), "../../docs/screenshots")
+const out = join(dirname(fileURLToPath(import.meta.url)), "../../docs/img/screenshot/en")
 mkdirSync(out, { recursive: true })
 
 const get = async (path) => (await fetch(base + path)).json()
@@ -37,7 +38,7 @@ const shoot = async (name, hash, { dark = false, width = 1440, height = 900, act
   await sleep(600)
   if (act) await act(page)
   await sleep(400)
-  await page.screenshot({ path: join(out, `${name}.png`) })
+  await page.screenshot({ path: join(out, `${name}-${dark ? "dark" : "light"}.png`) })
   await page.close()
   console.log(name)
 }
@@ -56,7 +57,7 @@ for (const a of await get("/api/alerts?open=1")) {
   })
 }
 
-await shoot("torrents-dark", "torrents", { dark: true })
+await shoot("torrents", "torrents", { dark: true })
 await shoot("torrent-details", "torrents", {
   act: (p) => p.getByText("Starfall.Courier.2019", { exact: false }).first().click(),
 })
