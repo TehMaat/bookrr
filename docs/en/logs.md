@@ -1,8 +1,8 @@
 # Logs
 
-[Documentation](README.md) · [Italiano](../it/log.md)
+[Documentation](README.md) · [Italiano](../it/logs.md)
 
-![The logs page](../screenshots/logs.png)
+![The logs page](../img/screenshot/en/logs-light.png)
 
 Every message of bookrr goes to the container's stderr (`docker logs bookrr`, as usual) and to the **file of the day** in the data folder: `./data/logs/bookrr-YYYY-MM-DD.log` (local date, see `TZ`), so it stays after restarts and updates of the container. The files are [JSON Lines](https://jsonlines.org): one line per message with date and time, level (`DEBUG`, `INFO`, `WARN`, `ERROR`), message and attributes (`err`, `client`, `hash`…), readable from outside too:
 

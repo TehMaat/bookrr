@@ -1,8 +1,8 @@
 # Archives
 
-[Documentation](README.md) · [Italiano](../it/archivi.md)
+[Documentation](README.md) · [Italiano](../it/archives.md)
 
-![The disks page](../screenshots/disks.png)
+![The disks page](../img/screenshot/en/disks-light.png)
 
 The **Disks** page holds the disks and other archives where you keep the torrents removed from the clients: name, kind (HDD, SSD, NVMe, USB, NAS, Tape, Cloud, Other), **serial number**, model, capacity, location and notes, with how much of each disk your archived torrents fill. A move is recorded on a torrent with its disk and folder, from the torrent details or when bookrr asks where a removed release went.
 
@@ -12,7 +12,7 @@ Every physical disk has its own page with the torrents archived on it, searchabl
 
 | | |
 |---|---|
-| ![Disk page](../screenshots/disk-archives.png) | ![On a phone](../screenshots/mobile.png) |
+| ![Disk page](../img/screenshot/en/disk-archives-light.png) | ![On a phone](../img/screenshot/en/mobile-light.png) |
 
 In the QR code window you set the **address of bookrr on your network** (e.g. `http://192.168.1.10:8080`): the one other devices use, useful when the container is in a Docker network. It is saved for every disk. **Label PNG** downloads the 80×50 mm label for label printers: black and white, with name, kind, capacity and model, serial number and QR code, at 300 dpi (945×591 px, with the resolution written in the file, so apps that read it print it at the right size). The window shows a preview. *QR SVG* and *QR PNG* download just the QR code.
 
@@ -88,7 +88,7 @@ When you move torrents to a disk by hand, bookrr can find them on it for you and
 
 Lists without sizes (`find`, `dir /s /b`, `ls -R`) work too, but then bookrr can't tell whether a copy is complete. `ls -lh` sizes are compared with the rounding they have. The optional *Folder on the disk* is put before the paths found, when you listed one folder of the disk rather than all of it.
 
-![Reading a listing](../screenshots/disk-listing.png)
+![Reading a listing](../img/screenshot/en/disk-listing-light.png)
 
 Nothing changes until you confirm. A torrent is recognized:
 

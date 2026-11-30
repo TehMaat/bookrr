@@ -1,0 +1,10 @@
+{
+  "nome": "bookrr",
+  "repo": "TehMaat/bookrr",
+  "logo": "docs/img/logo.svg",
+  "colori": ["#2563eb", "#172554", "#93c5fd"],
+  "descrizione": {
+    "en": "The inventory of your torrents: where they are, on which client, disk or adopter, and what disappeared from the clients.",
+    "it": "L'inventario dei tuoi torrent: dove sono, su quale client, disco o adottatore, e cosa è sparito dai client."
+  }
+}

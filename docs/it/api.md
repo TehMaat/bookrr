@@ -15,11 +15,11 @@ Tutto ciò che fa l'interfaccia è disponibile come API REST in JSON sotto `/api
 | Archivi e adozioni | `PUT`/`DELETE /api/archives/{id}`, `DELETE /api/adoptions/{id}` |
 | Adottatori | `GET`/`POST /api/adopters`, `PUT`/`DELETE /api/adopters/{id}` |
 | Client | `GET`/`POST /api/clients`, `PUT`/`DELETE /api/clients/{id}` (con `wayfinderrUrl` e `wayfinderrApiKey`), `POST /api/clients/test` (prova anche il suo Wayfinderr) |
-| Mancanti | vedi [Stagioni e film mancanti](mancanti.md#quando-gira) |
-| Piano | vedi [Piano release](prowlarr-e-piano.md#piano-release) |
-| Log | vedi [Log](log.md) |
+| Mancanti | vedi [Stagioni e film mancanti](missing.md#quando-gira) |
+| Piano | vedi [Piano release](prowlarr-and-plan.md#piano-release) |
+| Log | vedi [Log](logs.md) |
 | Impostazioni | `GET`/`PUT /api/settings` (soglie delle archiviabili, `archiveMinSeeders`, `archiveMinCompleted`, `archiveDays`, e l'indirizzo usato dai QR code, `publicUrl`) |
 | Configurazione | `GET /api/config` (le opzioni, senza le chiavi), `PUT /api/config` con `{"values": {"BOOKRR_UNIT3D_URL": "https://…", "BOOKRR_UNIT3D_API_KEY": null}}` (`null` lascia il valore com'è, `""` torna al default), `POST /api/config/test` con `{"service": "unit3d" \| "tmdb" \| "mdblist" \| "prowlarr" \| "radarr" \| "sonarr", "values": {…}}` |
-| Webhook | `POST /api/webhook/qbit`, vedi [Client e segnalazioni](client-e-segnalazioni.md#webhook-di-rimozione) |
+| Webhook | `POST /api/webhook/qbit`, vedi [Client e segnalazioni](clients-and-alerts.md#webhook-di-rimozione) |
 
 Ogni torrent e ogni release hanno il campo `archivable` (`null` se non è su un client), con `neverArchive` per quelli da non archiviare.

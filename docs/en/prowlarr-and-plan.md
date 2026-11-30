@@ -1,6 +1,6 @@
 # Max resolution and release plan
 
-[Documentation](README.md) · [Italiano](../it/prowlarr-e-piano.md)
+[Documentation](README.md) · [Italiano](../it/prowlarr-and-plan.md)
 
 ## Max resolution
 
@@ -34,7 +34,7 @@ If Prowlarr doesn't answer or rejects the key, the search stops (the error shows
 
 ## Release plan
 
-![The release plan](../screenshots/plan.png)
+![The release plan](../img/screenshot/en/plan-light.png)
 
 The **Plan** page is the list of the films you want to release. Add them with **Add film** by their TMDB id, their themoviedb.org link or their IMDb id (it needs `BOOKRR_TMDB_API_KEY`), or from **Missing**: a single film of a saga or collection, or all the missing ones at once with **Add to plan (N)** on the saga.
 

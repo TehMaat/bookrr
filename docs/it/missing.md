@@ -4,7 +4,7 @@
 
 Con il tracker UNIT3D e `BOOKRR_TMDB_API_KEY` configurati, la pagina **Missing** ti dice, nella scheda **TV series**, per ogni serie di cui hai caricato almeno una stagione, **quali stagioni mancano** nella tua qualità e se sul tracker le hanno già caricate altri; la scheda **Sagas** fa lo stesso per i **film delle saghe** e la scheda **Collections** per le liste di film che segui su MDBList. Senza una delle due chiavi la pagina è disattivata e spiega cosa manca.
 
-![Stagioni mancanti, per stagione](../screenshots/missing-series.png)
+![Stagioni mancanti, per stagione](../img/screenshot/en/missing-series-light.png)
 
 ```mermaid
 flowchart LR
@@ -35,7 +35,7 @@ Nella vista per qualità ogni serie ha una riga per ognuna delle tue qualità e 
 | **Other quality only** | sul tracker c'è, ma solo in altre qualità (elencate nel dettaglio) |
 | **Absent** | non c'è sul tracker in nessuna qualità |
 
-![Stagioni mancanti, per qualità](../screenshots/missing-series-by-quality.png)
+![Stagioni mancanti, per qualità](../img/screenshot/en/missing-series-by-quality-light.png)
 
 Cliccando una stagione si aprono i torrent trovati, con il link alla loro pagina sul tracker. Ogni serie mostra il numero di stagioni mancanti (la somma sulle tue qualità) e i link alla serie sul tracker e su TMDB; puoi cercare per nome, filtrare per qualità e mostrare **solo le serie con mancanti**.
 
@@ -48,7 +48,7 @@ Per ogni film che hai caricato e che su TMDB fa parte di una **saga** (una *coll
 - i **film della saga** vengono da TMDB (`GET /collection/{id}`), in ordine di uscita, **senza quelli non ancora usciti** (o senza data), tranne quelli che hai caricato tu;
 - sul tracker bookrr fa **una ricerca per saga** (`GET /api/torrents/filter?collectionId=…`). Se non restituisce nulla, o restituisce film che non sono della saga (un tracker che non conosce il filtro), cerca **film per film** (`tmdbId=…`). Contano solo i torrent nelle categorie film; **stessa qualità** ha la stessa definizione delle serie.
 
-![Saghe](../screenshots/missing-sagas.png)
+![Saghe](../img/screenshot/en/missing-sagas-light.png)
 
 Nelle celle il titolo del film è scritto senza la parte comune a tutta la saga; cliccando si aprono i torrent trovati e il link al film su TMDB. Si può cercare per nome della saga o di un film.
 
@@ -62,7 +62,7 @@ Una saga di TMDB è un film e i suoi seguiti; un universo cinematografico, i fil
 - le collezioni sono **indipendenti dalle saghe**: un film può stare sia in una saga sia in una collezione, e le scelte (accettata, ignorata, completa, nascosta, qualità minima) fatte in una non valgono nell'altra;
 - una lista cancellata o resa privata su MDBList compare tra le **liste non trovate**. **Stop following** (il cestino accanto alla collezione) toglie la collezione con i suoi risultati e le scelte fatte sui suoi film; la lista su MDBList non viene toccata.
 
-![Collezioni](../screenshots/missing-collections.png)
+![Collezioni](../img/screenshot/en/missing-collections-light.png)
 
 Una collezione nuova viene controllata subito; le altre si aggiornano con il controllo notturno. MDBList gratuito permette 1000 richieste al giorno: bookrr ne usa una per collezione a ogni controllo (più una quando la aggiungi).
 
@@ -86,7 +86,7 @@ Le tue scelte restano anche dopo i controlli successivi:
 | **Ignore** | dettaglio di una cella | la cella non conta come mancante (es. «non esiste in 4K») |
 | **Mark as complete** | icona del doppio segno di spunta accanto alla serie o saga (accesa finché è segnata) | le parti uscite finora non contano come mancanti; una stagione o un film usciti dopo sì |
 | **Hide** | icona dell'occhio accanto alla serie o saga, icona accanto a una qualità | sparisce dai numeri e dalla lista; si ripristina da *Hidden* o dal link sotto la griglia |
-| **Add the missing ones to the plan** | pulsante **Add to plan (N)** di una saga o collezione, quando ne mancano | i film mancanti vanno nel [piano release](prowlarr-e-piano.md#piano-release) |
+| **Add the missing ones to the plan** | pulsante **Add to plan (N)** di una saga o collezione, quando ne mancano | i film mancanti vanno nel [piano release](prowlarr-and-plan.md#piano-release) |
 
 *This one is fine* e *Ignore* dalla vista per parte valgono per tutte le qualità; dalla vista per qualità solo per quella riga.
 

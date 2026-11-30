@@ -1,19 +1,30 @@
-<p align="center"><img src="web/public/favicon.svg" alt="Logo di bookrr" width="128"></p>
+<p align="right"><a href="README.md">English</a> · <b>Italiano</b></p>
 
-<h1 align="center">bookrr</h1>
+<p align="center"><img src="docs/img/banner.it.jpg" alt="bookrr: l'inventario dei tuoi torrent, dove sono e cosa è sparito dai client"></p>
 
-> [!IMPORTANT]
-> **Full Vibe Coded.** Ogni riga di bookrr, il codice, i test e questa documentazione, è stata scritta da un assistente di programmazione basato su IA, sotto la guida del proprietario. È usato ogni giorno ed è coperto da test, ma leggi il codice prima di affidargli i tuoi dati e tieni una copia di `./data`.
+<p align="center">
+  <a href="https://github.com/TehMaat/bookrr/tags"><img src="https://img.shields.io/github/v/tag/TehMaat/bookrr?sort=semver&label=version" alt="Version"></a>
+  <a href="https://github.com/TehMaat/bookrr/actions/workflows/docker.yml"><img src="https://github.com/TehMaat/bookrr/actions/workflows/docker.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/TehMaat/bookrr/pkgs/container/bookrr"><img src="https://img.shields.io/badge/ghcr.io-bookrr-2563eb?logo=docker&logoColor=white" alt="Docker"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License AGPL-3.0"></a>
+  <a href="docs/it/how-its-made.md"><img src="https://img.shields.io/badge/Full-Vibe%20Coded-8a2be2" alt="Full Vibe Coded"></a>
+</p>
 
-<p align="center"><a href="README.md">English</a> · <b>Italiano</b> · <a href="docs/it/README.md">Documentazione</a></p>
+> [!NOTE]
+> **Full Vibe Coded.** bookrr è scritto interamente con un assistente di programmazione basato sull'AI, guidato e rivisto dal suo proprietario. È usato ogni giorno ed è coperto da test, ma leggi il codice prima di affidargli i tuoi dati e tieni un backup di `./data`. [Come è fatto](docs/it/how-its-made.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/screenshot/en/torrents-dark.png">
+  <img src="docs/img/screenshot/en/torrents-light.png" alt="La pagina dei torrent">
+</picture>
+
+<sub>Screenshot con dati inventati: titoli, gruppi di release e utenti non esistono. L'interfaccia è in inglese.</sub>
+
+## Cosa fa
 
 L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su quale disco d'archivio, chi li ha adottati) e **cosa è sparito** dai client. Per chi carica su un tracker UNIT3D tiene anche lo **storico delle tue release**, trova le **stagioni e i film che ti mancano** e la **versione migliore** di ogni film, e ti dice quali release puoi **archiviare**.
 
 > L'interfaccia è in inglese: in questa documentazione i nomi di pagine, pulsanti e filtri sono scritti come li vedi (es. **Missing**, **Settings**).
-
-![La pagina dei torrent](docs/screenshots/torrents.png)
-
-## Funzioni
 
 - 📋 **Un solo elenco** di tutti i torrent di uno o più client qBittorrent, con ricerca e **filtri su ogni colonna**.
 - 🧬 **Duplicati**: lo stesso torrent su più client, dove è ancora in download, e la rimozione da un client (con o senza i file) da bookrr.
@@ -31,32 +42,12 @@ L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su qu
 - 🌗 Tema chiaro e scuro e sei **colori di spada laser** per il logo e i pulsanti.
 - 🐳 Un solo container di circa 9 MB, per **amd64, 386, arm64, armv7 e armv6** (Raspberry Pi compreso).
 
-## Come si collega
+### Come si collega
 
-```mermaid
-flowchart LR
-  subgraph you[I tuoi servizi]
-    QB[Client qBittorrent]
-    S3[(Bucket S3)]
-    PR[Prowlarr]
-    AR[Radarr e Sonarr]
-  end
-  subgraph web[Servizi online]
-    U3[Tracker UNIT3D]
-    TM[TMDB]
-    MD[MDBList]
-  end
-  QB -- torrent, ogni 5 min --> B
-  S3 -- elenco dei file, ogni ora --> B
-  U3 -- i tuoi upload, ogni 6 ore --> B
-  TM -- stagioni e saghe, ogni notte --> B
-  MD -- collezioni, ogni notte --> B
-  PR -- versioni migliori, ogni giorno --> B
-  B -- film ed episodi archiviati --> AR
-  B[bookrr] --> DB[(SQLite in ./data)]
-  B --> UI[Interfaccia web e API REST]
-  WH[Script, qbit_manage, n8n…] -- webhook di rimozione --> B
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/diagrams/architecture.it-dark.svg">
+  <img src="docs/img/diagrams/architecture.it-light.svg" alt="Come bookrr si collega a qBittorrent, S3, tracker, TMDB, MDBList, Prowlarr, Radarr e Sonarr">
+</picture>
 
 Servono solo i client qBittorrent: ogni altro servizio è facoltativo e attiva le sue pagine.
 
@@ -64,104 +55,46 @@ Servono solo i client qBittorrent: ogni altro servizio è facoltativo e attiva l
 
 | | |
 |---|---|
-| ![Upload](docs/screenshots/releases.png) **Uploads**: i tuoi upload sul tracker tra i torrent, con la versione migliore che esiste (Max) | ![Stagioni mancanti](docs/screenshots/missing-series.png) **Missing**: la versione migliore di ogni stagione rispetto alla tua qualità minima |
-| ![Piano release](docs/screenshots/plan.png) **Plan**: i film da rilasciare e cosa ha trovato Prowlarr | ![Disco](docs/screenshots/disk-archives.png) **Pagina del disco**: i torrent su un disco, aperta dal suo QR code |
-| ![Dove è finito](docs/screenshots/resolve.png) **Alerts**: dove è finita la release rimossa? | ![Tema scuro](docs/screenshots/torrents-dark.png) **Tema scuro** |
+| ![Upload](docs/img/screenshot/en/releases-light.png) **Uploads**: i tuoi upload sul tracker tra i torrent, con la versione migliore che esiste (Max) | ![Stagioni mancanti](docs/img/screenshot/en/missing-series-light.png) **Missing**: la versione migliore di ogni stagione rispetto alla tua qualità minima |
+| ![Piano release](docs/img/screenshot/en/plan-light.png) **Plan**: i film da rilasciare e cosa ha trovato Prowlarr | ![Disco](docs/img/screenshot/en/disk-archives-light.png) **Pagina del disco**: i torrent su un disco, aperta dal suo QR code |
+| ![Dove è finito](docs/img/screenshot/en/resolve-light.png) **Alerts**: dove è finita la release rimossa? | ![Tema scuro](docs/img/screenshot/en/torrents-dark.png) **Tema scuro** |
 
 Altri nella [documentazione](docs/it/README.md).
 
-## Installazione
+## Avvio rapido
 
-### Docker Compose (consigliato)
+1. Scarica il file Compose e avvia bookrr:
+   ```bash
+   mkdir bookrr && cd bookrr
+   curl -O https://raw.githubusercontent.com/TehMaat/bookrr/main/docker-compose.yml
+   docker compose up -d
+   ```
+2. Apri `http://IP-DEL-SERVER:8080`, vai in **Clients** e aggiungi i tuoi client qBittorrent.
+3. Collega tracker, TMDB, MDBList e Prowlarr da **Settings** (⚙️ in basso a sinistra), se li usi.
 
-```bash
-mkdir bookrr && cd bookrr
-curl -O https://raw.githubusercontent.com/TehMaat/bookrr/main/docker-compose.yml
-docker compose up -d
-```
-
-Apri `http://IP-DEL-SERVER:8080`, vai su **Clients** e aggiungi i tuoi qBittorrent (indirizzo della Web UI, utente e password). Tracker, TMDB, MDBList e Prowlarr si collegano da **Settings** (⚙️ in basso a sinistra). Tutto viene salvato in `./data`.
-
-### Docker run
-
-```bash
-docker run -d --name bookrr --restart unless-stopped \
-  -p 8080:8080 -v "$PWD/data:/data" -e TZ=Europe/Rome \
-  ghcr.io/tehmaat/bookrr:latest
-```
-
-### Tag dell'immagine e aggiornamenti
-
-L'immagine `ghcr.io/tehmaat/bookrr` è multi-architettura: Docker scarica quella giusta per la tua macchina. La versione in uso è mostrata in fondo al menu a sinistra.
-
-| Tag | Segue |
-|---|---|
-| `latest` | ogni versione pubblicata da `main` |
-| `0.24` | solo le correzioni della 0.24 |
-| `0.24.0` | esattamente quella versione |
-
-Per aggiornare: `docker compose pull && docker compose up -d`. Il database viene migrato da solo all'avvio; fai prima una copia di `./data`.
-
-### Compilare l'immagine
-
-```bash
-git clone https://github.com/TehMaat/bookrr.git && cd bookrr
-docker compose up -d --build
-```
-
-> La compilazione locale richiede un'immagine `node` per la tua piattaforma: su macchine x86 a 32 bit usa l'immagine pubblicata oppure compila da un'altra macchina con `docker buildx build --platform linux/386`.
-
-### Senza Docker
-
-Con Go 1.24+ e Node 22+ ottieni un unico eseguibile con l'interfaccia dentro:
-
-```bash
-git clone https://github.com/TehMaat/bookrr.git && cd bookrr
-cd web && npm ci && npm run build && cd ..
-go build -o bookrr ./cmd/bookrr
-BOOKRR_DATA_DIR=./data ./bookrr
-```
-
-## Configurazione
-
-Quasi tutte le opzioni si impostano da **Settings** nell'interfaccia e si applicano subito, senza riavviare; ogni scheda ha un pulsante **Test** per verificare indirizzo e chiave prima di salvare. Un'opzione impostata come variabile d'ambiente (vedi [`docker-compose.yml`](docker-compose.yml)) **ha la precedenza**: in Settings compare bloccata. Indirizzo, cartella dati, login e token del webhook sono solo variabili d'ambiente.
-
-| Variabile | Default | Descrizione |
-|---|---|---|
-| `BOOKRR_SYNC_INTERVAL` | `5m` | Ogni quanto leggere i client (minimo `30s`). |
-| `BOOKRR_RELEASE_TAG` | `Personal Release` | Il tag qBittorrent che identifica le tue release (maiuscole/minuscole indifferenti). |
-| `BOOKRR_S3_SCAN_INTERVAL` | `1h` | Ogni quanto leggere i bucket S3 degli archivi cloud (minimo `1m`). |
-| `BOOKRR_UNIT3D_URL` / `BOOKRR_UNIT3D_API_KEY` | — | Indirizzo del tracker UNIT3D (es. `https://tracker.example`) e la tua API key: ricerca degli hash e storico release. |
-| `BOOKRR_UNIT3D_RELEASES_INTERVAL` | `6h` | Ogni quanto rileggere i tuoi upload (minimo `15m`). |
-| `BOOKRR_TMDB_API_KEY` | — | Chiave API (v3) o token di lettura (v4) di [TMDB](https://www.themoviedb.org/settings/api): con il tracker, stagioni mancanti e film delle saghe; da sola basta per aggiungere film al piano. |
-| `BOOKRR_MDBLIST_API_KEY` | — | Chiave API di [MDBList](https://mdblist.com) (gratuita, nelle preferenze del tuo account): con il tracker e TMDB, le collezioni. |
-| `BOOKRR_MISSING_CHECK_AT` | `04:00` | Ora del controllo notturno dei mancanti (ora locale, vedi `TZ`). |
-| `BOOKRR_PROWLARR_URL` / `BOOKRR_PROWLARR_API_KEY` | — | Indirizzo di [Prowlarr](https://prowlarr.com) (es. `http://prowlarr:9696`) e la sua API key (Settings → General): con il tracker, risoluzione massima e ricerche del piano. |
-| `BOOKRR_PROWLARR_RECHECK` | `7d` | Ogni quanto cercare di nuovo ogni film (minimo `1d`; anche in ore, es. `36h`). |
-| `BOOKRR_RADARR_URL` / `BOOKRR_RADARR_API_KEY` | — | Indirizzo di [Radarr](https://radarr.video) (es. `http://radarr:7878`) e la sua API key: i film archiviati dal listing di un disco vengono eliminati lì. |
-| `BOOKRR_RADARR_LINK_URL` / `BOOKRR_SONARR_LINK_URL` | — | Il loro indirizzo nel browser, per i link a film e serie, quando quello sopra funziona solo per bookrr (es. `http://192.168.1.10:7878`). |
-| `BOOKRR_SONARR_URL` / `BOOKRR_SONARR_API_KEY` | — | Indirizzo di [Sonarr](https://sonarr.tv) (es. `http://sonarr:8989`) e la sua API key: gli episodi archiviati dal listing di un disco vengono eliminati lì. |
-| `BOOKRR_LOG_RETENTION` | `30d` | Per quanti giorni tenere i file di log (minimo `1d`, `0` = per sempre). |
-| `BOOKRR_LOG_MAX_SIZE` | `50MB` | Dimensione massima di un file di log; oltre, il giorno prosegue in un file nuovo (minimo `1MB`, `0` = senza limite). |
-| `BOOKRR_LOG_LEVEL` | `info` | Livello minimo scritto: `debug`, `info`, `warn` o `error`. |
-| `BOOKRR_AUTH_USER` / `BOOKRR_AUTH_PASSWORD` | — | *Solo ambiente.* Se impostati, interfaccia e API chiedono il login (HTTP Basic). |
-| `BOOKRR_WEBHOOK_TOKEN` | — | *Solo ambiente.* Se impostato, il webhook richiede il token (`?token=…`, header `X-Bookrr-Token` o `Authorization: Bearer …`). |
-| `BOOKRR_LISTEN` | `:8080` | *Solo ambiente.* Indirizzo di ascolto. |
-| `BOOKRR_DATA_DIR` | `/data` | *Solo ambiente.* Cartella del database e dei log. |
-| `TZ` | — | Fuso orario dei log, del cambio di giorno e del controllo notturno (es. `Europe/Rome`). |
-
-> [!WARNING]
-> Le password dei client qBittorrent e le chiavi dei bucket S3 e dei servizi sono salvate in chiaro nel database in `./data`: proteggi quella cartella. Se bookrr è raggiungibile da fuori della tua rete, imposta un login e un token per il webhook.
+Tutto viene salvato in `./data`. Gli altri modi di installarlo, i tag dell'immagine e gli aggiornamenti: [Installazione](docs/it/installation.md). Tutte le opzioni: [Configurazione](docs/it/configuration.md).
 
 ## Documentazione
 
 | Guida | |
 |---|---|
-| [Client, duplicati e segnalazioni](docs/it/client-e-segnalazioni.md) | sincronizzazione, release rimosse, spostamenti e adozioni, webhook di rimozione |
-| [Archivi](docs/it/archivi.md) | dischi e QR code, dati SMART, bucket S3, listing di un disco con Radarr e Sonarr, import CSV |
+| [Installazione](docs/it/installation.md) | Docker Compose, docker run, tag dell'immagine e aggiornamenti, compilazione, senza Docker |
+| [Configurazione](docs/it/configuration.md) | Settings e variabili d'ambiente |
+| [Client, duplicati e segnalazioni](docs/it/clients-and-alerts.md) | sincronizzazione, release rimosse, spostamenti e adozioni, webhook di rimozione |
+| [Archivi](docs/it/archives.md) | dischi e QR code, dati SMART, bucket S3, listing di un disco con Radarr e Sonarr, import CSV |
 | [Tracker](docs/it/tracker.md) | ricerca degli hash, storico release, release archiviabili |
-| [Risoluzione massima e piano release](docs/it/prowlarr-e-piano.md) | ricerche con Prowlarr |
-| [Stagioni e film mancanti](docs/it/mancanti.md) | serie, saghe, collezioni, qualità minima, gruppi bannati |
-| [Log](docs/it/log.md) | file di log e pagina Logs |
+| [Risoluzione massima e piano release](docs/it/prowlarr-and-plan.md) | ricerche con Prowlarr |
+| [Stagioni e film mancanti](docs/it/missing.md) | serie, saghe, collezioni, qualità minima, gruppi bannati |
+| [Log](docs/it/logs.md) | file di log e pagina Logs |
 | [API](docs/it/api.md) | l'API REST |
-| [Sviluppo](docs/it/sviluppo.md) | compilazione, test, struttura del progetto, demo e screenshot |
+| [Sviluppo](docs/it/development.md) | compilazione, test, struttura del progetto, demo e screenshot |
+| [Come è fatto](docs/it/how-its-made.md) | Full Vibe Coded, come è organizzato il lavoro |
+| [Changelog](CHANGELOG.md) | cosa cambia in ogni versione (in inglese) |
+
+## Come è fatto
+
+bookrr è **Full Vibe Coded**: codice, test e documentazione li scrive un assistente di programmazione basato sull'AI, guidato e rivisto dal proprietario, una issue e una pull request alla volta. I dettagli in [Come è fatto](docs/it/how-its-made.md).
+
+## Licenza
+
+[AGPL-3.0](LICENSE): puoi usare, studiare, modificare e condividere bookrr; se distribuisci una versione modificata, o la offri come servizio in rete, ne condividi il codice con la stessa licenza.
