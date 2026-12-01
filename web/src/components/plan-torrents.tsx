@@ -6,6 +6,7 @@ import {
   FileDown,
   FileUp,
   GitMerge,
+  ListPlus,
   ListTree,
   Loader2,
   MoreHorizontal,
@@ -16,6 +17,7 @@ import {
   Trash2,
   TriangleAlert,
   Upload,
+  X,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -43,7 +45,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { api, type PlanItem, type PlanMerge, type PlanSendInput, type PlanSendResult, type PlanTorrent } from "@/lib/api"
+import {
+  api,
+  type PlanItem,
+  type PlanMerge,
+  type PlanSendInput,
+  type PlanSendResult,
+  type PlanSource,
+  type PlanTorrent,
+} from "@/lib/api"
 import { formatBytes, formatRelative, formatState, isErrorState } from "@/lib/format"
 import { useAction, useClients, useRefreshAll, useSettings } from "@/lib/queries"
 import { cn } from "@/lib/utils"
@@ -501,6 +511,180 @@ function TorrentProgress({ t }: { t: PlanTorrent }) {
   return <span className="text-muted-foreground text-xs">Not sent yet · {formatBytes(t.size)}</span>
 }
 
+/** The .torrent file of a film and its label, in a form: id-file and id-label are the ids of the two fields. */
+function TorrentFileFields({
+  id,
+  label,
+  onFile,
+  onLabel,
+  placeholder,
+  autoFocus,
+}: {
+  id: string
+  label: string
+  onFile: (f: File | null) => void
+  onLabel: (l: string) => void
+  placeholder: string
+  autoFocus?: boolean
+}) {
+  return (
+    <>
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${id}-file`}>.torrent file</Label>
+        <Input
+          id={`${id}-file`}
+          type="file"
+          accept=".torrent,application/x-bittorrent"
+          onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+          autoFocus={autoFocus}
+        />
+      </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${id}-label`}>Label</Label>
+        <Input
+          id={`${id}-label`}
+          value={label}
+          maxLength={100}
+          onChange={(e) => onLabel(e.target.value)}
+          placeholder={placeholder}
+        />
+        <p className="text-muted-foreground text-xs">What to take from it, to remember it when merging.</p>
+      </div>
+    </>
+  )
+}
+
+/** A .torrent chosen in a form, with its label. */
+type TorrentPick = { file: File | null; label: string }
+
+const noPick: TorrentPick = { file: null, label: "" }
+
+/** The same file chosen twice: the server would refuse the second anyway. */
+const sameFile = (a: File, b: File) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
+
+/**
+ * Adds a film to the plan with the .torrent file of its source, or the two of a merge: the film first, then the
+ * files one after the other, so the first one chosen is always the first of the film. A file refused leaves the
+ * film in the plan with what was loaded, and the toast says which one.
+ */
+export function AddWithTorrentsDialog({
+  open,
+  tmdbId,
+  title,
+  source,
+  onClose,
+}: {
+  open: boolean
+  tmdbId: number
+  title: string
+  source: PlanSource
+  onClose: () => void
+}) {
+  const [first, setFirst] = useState<TorrentPick>(noPick)
+  const [second, setSecond] = useState<TorrentPick | null>(null)
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    setFirst(noPick)
+    setSecond(null)
+  }
+  const add = useAction(async (picks: { file: File; label: string }[]) => {
+    const e = await api.addPlan(String(tmdbId), "", source)
+    for (const [i, p] of picks.entries()) {
+      try {
+        await api.uploadPlanTorrent(e.id, p.file, p.label)
+      } catch (err) {
+        const what = picks.length === 1 ? "its .torrent" : i === 0 ? "its .torrent files" : "its second .torrent"
+        toast.warning(`Film added to the plan, but not ${what}`, { description: (err as Error).message })
+        return
+      }
+    }
+    toast.success(
+      picks.length > 1 ? "Film added to the plan with its two .torrent files (merge)" : "Film added to the plan with its .torrent",
+    )
+  })
+  const same = !!first.file && !!second?.file && sameFile(first.file, second.file)
+  const ready = !!first.file && (!second || (!!second.file && !same))
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add to the release plan · {title}</DialogTitle>
+          <DialogDescription>
+            bookrr keeps the .torrent: from the plan you can send it to a client to download it, also more than once.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          id="add-with-torrents"
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!ready) return
+            const picks = [first, ...(second ? [second] : [])].map((p) => ({ file: p.file!, label: p.label }))
+            add.mutate(picks, { onSuccess: onClose })
+          }}
+        >
+          <TorrentFileFields
+            id="add-torrent"
+            label={first.label}
+            onFile={(file) => setFirst((p) => ({ ...p, file }))}
+            onLabel={(label) => setFirst((p) => ({ ...p, label }))}
+            placeholder={second ? "Optional: e.g. video" : "Optional"}
+            autoFocus
+          />
+          {second ? (
+            <div className="grid gap-4 border-t pt-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="grid gap-1">
+                  <p className="flex items-center gap-1.5 text-sm font-medium">
+                    <GitMerge className="size-3.5" /> Second .torrent (merge)
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    For a release merged from two sources: the film is downloaded when both are complete.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Remove the second .torrent"
+                  title="Remove the second .torrent"
+                  onClick={() => setSecond(null)}
+                >
+                  <X />
+                </Button>
+              </div>
+              <TorrentFileFields
+                id="add-torrent-2"
+                label={second.label}
+                onFile={(file) => setSecond((p) => p && { ...p, file })}
+                onLabel={(label) => setSecond((p) => p && { ...p, label })}
+                placeholder="Optional: e.g. audio ITA"
+              />
+              {same && <p className="text-destructive text-xs">The two files are the same .torrent: choose another one.</p>}
+            </div>
+          ) : (
+            <div>
+              <Button type="button" variant="outline" size="sm" onClick={() => setSecond(noPick)}>
+                <GitMerge /> Second .torrent (merge)
+              </Button>
+            </div>
+          )}
+        </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form="add-with-torrents" disabled={!ready || add.isPending}>
+            {add.isPending ? <Loader2 className="animate-spin" /> : <ListPlus />} Add to the plan
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 /** Loads a .torrent file on a film, or replaces one, with an optional label. */
 export function LoadTorrentDialog({
   action,
@@ -546,27 +730,14 @@ export function LoadTorrentDialog({
             if (it && file) load.mutate({ id: it.id, file, label, position: action?.position }, { onSuccess: onClose })
           }}
         >
-          <div className="grid gap-1.5">
-            <Label htmlFor="torrent-file">.torrent file</Label>
-            <Input
-              id="torrent-file"
-              type="file"
-              accept=".torrent,application/x-bittorrent"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              autoFocus
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="torrent-label">Label</Label>
-            <Input
-              id="torrent-label"
-              value={label}
-              maxLength={100}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder={second ? "Optional: e.g. audio ITA" : "Optional: e.g. video"}
-            />
-            <p className="text-muted-foreground text-xs">What to take from it, to remember it when merging.</p>
-          </div>
+          <TorrentFileFields
+            id="torrent"
+            label={label}
+            onFile={setFile}
+            onLabel={setLabel}
+            placeholder={second ? "Optional: e.g. audio ITA" : "Optional: e.g. video"}
+            autoFocus
+          />
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

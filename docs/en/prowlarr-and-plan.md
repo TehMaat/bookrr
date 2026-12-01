@@ -36,7 +36,7 @@ If Prowlarr doesn't answer or rejects the key, the search stops (the error shows
 
 ![The release plan](../img/screenshot/en/plan-light.png)
 
-The **Plan** page is the list of the films you want to release. Add them with **Add film** by their TMDB id, their themoviedb.org link or their IMDb id (it needs `BOOKRR_TMDB_API_KEY`), or from **Missing**: a single film of a saga or collection, or all the missing ones at once with **Add to plan (N)** on the saga.
+The **Plan** page is the list of the films you want to release. Add them with **Add film** by their TMDB id, their themoviedb.org link or their IMDb id (it needs `BOOKRR_TMDB_API_KEY`), or from **Missing**: a single film of a saga or collection, or all the missing ones at once with **Add to plan (N)** on the saga. For a single film, **Add with .torrent…** adds it with the .torrent file of its source already loaded, and with **Second .torrent (merge)** the two of a merge (see [Downloading the source](#downloading-the-source)): the files are loaded in the order you chose them, and if one is refused the film stays in the plan with the others, so you can load it again from the plan.
 
 For each film bookrr shows:
 
