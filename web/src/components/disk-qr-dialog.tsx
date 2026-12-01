@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { api, type Disk } from "@/lib/api"
 import { drawDiskLabel, renderDiskLabel } from "@/lib/disk-label"
 import { useAction, useSettings } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 /** "192.168.1.10:8080/" → "http://192.168.1.10:8080", as the server saves it. */
 function normalizeBase(base: string) {
@@ -53,7 +54,7 @@ export function DiskQrDialog({ disk, onClose }: { disk: Disk | null; onClose: ()
     if (disk) setBase(saved || window.location.origin)
   }, [disk, saved])
 
-  const save = useAction(() => api.saveSettings({ publicUrl: normalizeBase(base) }), "Address saved")
+  const save = useAction(() => api.saveSettings({ publicUrl: normalizeBase(base) }), t("Address saved"))
   const url = disk ? diskUrl(base, disk.id) : ""
   const svg = useMemo(() => (url ? renderSVG(url, { ecc: "M", border: 2 }) : ""), [url])
   const changed = normalizeBase(base) !== saved
@@ -86,50 +87,48 @@ export function DiskQrDialog({ disk, onClose }: { disk: Disk | null; onClose: ()
     <Dialog open={disk !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>QR code of "{disk?.label}"</DialogTitle>
+          <DialogTitle>{t("QR code of \"")}{disk?.label}"</DialogTitle>
           <DialogDescription>
-            Print the 80×50 mm label and stick it on the disk: scan it with your phone to open the list of torrents
-            archived on this disk.
+            {t("Print the 80×50 mm label and stick it on the disk: scan it with your phone to open the list of torrents archived on this disk.")}
           </DialogDescription>
         </DialogHeader>
         {preview && (
-          <img src={preview} alt={`Label of ${disk?.label}`} className="mx-auto aspect-[8/5] w-full max-w-sm rounded-md shadow-sm" />
+          <img src={preview} alt={t("Label of {value}", { value: disk?.label })} className="mx-auto aspect-[8/5] w-full max-w-sm rounded-md shadow-sm" />
         )}
         <p className="text-muted-foreground text-center font-mono text-xs break-all">{url}</p>
         <div className="grid gap-2">
-          <Label htmlFor="public-url">bookrr address on your network</Label>
+          <Label htmlFor="public-url">{t("bookrr address on your network")}</Label>
           <div className="flex gap-2">
             <Input
               id="public-url"
               value={base}
               onChange={(e) => setBase(e.target.value)}
-              placeholder="http://192.168.1.10:8080"
+              placeholder={t("http://192.168.1.10:8080")}
               className="font-mono"
             />
             <Button variant="outline" disabled={!changed || save.isPending} onClick={() => save.mutate(undefined)}>
-              Save
+              {t("Save")}
             </Button>
           </div>
           <p className="text-muted-foreground text-xs">
-            The IP (or name) and port other devices use to reach the container, e.g. those of the machine running
-            Docker. It is saved for all disks.
+            {t("The IP (or name) and port other devices use to reach the container, e.g. those of the machine running Docker. It is saved for all disks.")}
           </p>
         </div>
         {unreachable(normalizeBase(base)) && (
           <Alert>
             <TriangleAlert />
-            <AlertDescription>This address only works from this computer: enter the IP of the machine on your network.</AlertDescription>
+            <AlertDescription>{t("This address only works from this computer: enter the IP of the machine on your network.")}</AlertDescription>
           </Alert>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={downloadSVG} title="Only the QR code, as SVG">
-            <Download /> QR SVG
+          <Button variant="outline" onClick={downloadSVG} title={t("Only the QR code, as SVG")}>
+            <Download /> {t("QR SVG")}
           </Button>
-          <Button variant="outline" onClick={downloadPNG} title="Only the QR code, as PNG">
-            <Download /> QR PNG
+          <Button variant="outline" onClick={downloadPNG} title={t("Only the QR code, as PNG")}>
+            <Download /> {t("QR PNG")}
           </Button>
           <Button onClick={downloadLabel}>
-            <Tag /> Label PNG
+            <Tag /> {t("Label PNG")}
           </Button>
         </DialogFooter>
       </DialogContent>

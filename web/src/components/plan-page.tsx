@@ -68,6 +68,7 @@ import { formatDate, formatRelative } from "@/lib/format"
 import { keys, useAction, usePlan } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { MAX_VERSION, VERSIONS, versionLabel } from "@/lib/versions"
+import { t } from "@/lib/i18n"
 
 export const planStatuses: {
   value: PlanStatus
@@ -79,33 +80,33 @@ export const planStatuses: {
 }[] = [
   {
     value: "todo",
-    label: "To do",
+    label: t("To do"),
     icon: CircleDashed,
     tone: "text-sky-600 dark:text-sky-400",
     pill: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
   },
   {
     value: "doing",
-    label: "In progress",
+    label: t("In progress"),
     icon: Hammer,
     tone: "text-amber-600 dark:text-amber-400",
     pill: "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   },
   {
     value: "downloaded",
-    label: "Downloaded",
+    label: t("Downloaded"),
     icon: HardDriveDownload,
     tone: "text-violet-600 dark:text-violet-400",
     pill: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
   },
   {
     value: "done",
-    label: "Done",
+    label: t("Done"),
     icon: CircleCheck,
     tone: "text-emerald-600 dark:text-emerald-400",
     pill: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   },
-  { value: "dropped", label: "Dropped", icon: Ban, tone: "text-muted-foreground", pill: "bg-muted text-muted-foreground" },
+  { value: "dropped", label: t("Dropped"), icon: Ban, tone: "text-muted-foreground", pill: "bg-muted text-muted-foreground" },
 ]
 const statusOf = (s: PlanStatus) => planStatuses.find((x) => x.value === s)!
 
@@ -137,7 +138,7 @@ const posterUrl = (path: string) => `https://image.tmdb.org/t/p/w92${path}`
 /** Where the film was added from, as "Saga: Matrix". */
 function sourceLabel(it: { source: string; sourceTitle: string }) {
   if (!it.source) return ""
-  const kind = it.source.startsWith("saga:") ? "Saga" : it.source.startsWith("list:") ? "Collection" : "From"
+  const kind = it.source.startsWith("saga:") ? t("Saga") : it.source.startsWith("list:") ? t("Collection") : t("From")
   return `${kind}: ${it.sourceTitle || it.source}`
 }
 
@@ -156,10 +157,10 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
   // The torrent of the plan open in the sheet of the Torrents page.
   const [openHash, setOpenHash] = useState<string | null>(null)
   const torrents = useQuery({ queryKey: keys.torrents, queryFn: api.torrents, enabled: openHash !== null })
-  const openTorrent = openHash ? (torrents.data?.find((t) => t.hash === openHash) ?? null) : null
+  const openTorrent = openHash ? (torrents.data?.find((item) => item.hash === openHash) ?? null) : null
   const update = useAction(({ id, status }: { id: number; status: PlanStatus }) => api.updatePlan(id, { status }))
-  const remove = useAction((id: number) => api.deletePlan(id), "Film removed from the plan")
-  const search = useAction((id: number) => api.searchPlan(id), "Best version search started")
+  const remove = useAction((id: number) => api.deletePlan(id), t("Film removed from the plan"))
+  const search = useAction((id: number) => api.searchPlan(id), t("Best version search started"))
 
   const all = useMemo(() => data?.entries ?? [], [data])
   const open = (it: PlanItem) => it.status === "todo" || it.status === "doing" || it.status === "downloaded"
@@ -200,26 +201,26 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
 
   const best = data?.best
   const stats: { key: Filter; label: string; icon: React.ElementType; tone?: string }[] = [
-    { key: "open", label: "To release", icon: ListTodo, tone: "text-sky-600 dark:text-sky-400" },
+    { key: "open", label: t("To release"), icon: ListTodo, tone: "text-sky-600 dark:text-sky-400" },
     ...(data?.searchEnabled
       ? [
           {
             key: "available" as Filter,
-            label: "Found",
+            label: t("Found"),
             icon: CircleArrowUp,
             tone: "text-amber-600 dark:text-amber-400",
           },
         ]
       : []),
-    { key: "doing", label: "In progress", icon: Hammer },
+    { key: "doing", label: t("In progress"), icon: Hammer },
     {
       key: "downloaded",
-      label: "Downloaded",
+      label: t("Downloaded"),
       icon: HardDriveDownload,
       tone: "text-violet-600 dark:text-violet-400",
     },
-    { key: "done", label: "Done", icon: CircleCheck, tone: "text-emerald-600 dark:text-emerald-400" },
-    { key: "all", label: "All", icon: ListTodo },
+    { key: "done", label: t("Done"), icon: CircleCheck, tone: "text-emerald-600 dark:text-emerald-400" },
+    { key: "all", label: t("All"), icon: ListTodo },
   ]
 
   return (
@@ -241,34 +242,31 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-muted-foreground max-w-3xl text-sm">
-          The films you want to release: add them by their TMDB, or from Missing. For each one bookrr searches Prowlarr
-          for the best existing version up to a Remux (type first, then resolution); its full discs you search with the disc
-          icon of the film. Load its .torrent (two for a merge) and download
-          it on a client: the film becomes downloaded when complete, and done when you upload it to the tracker.
+          {t("The films you want to release: add them by their TMDB, or from Missing. For each one bookrr searches Prowlarr for the best existing version up to a Remux (type first, then resolution); its full discs you search with the disc icon of the film. Load its .torrent (two for a merge) and download it on a client: the film becomes downloaded when complete, and done when you upload it to the tracker.")}
         </p>
         <Button className="ml-auto" disabled={!data?.enabled} onClick={() => setAdding(true)}>
-          <Plus /> Add film
+          <Plus /> {t("Add film")}
         </Button>
       </div>
 
       {data && !data.enabled && (
         <AlertBox>
           <TriangleAlert />
-          <AlertTitle>You can't add films</AlertTitle>
+          <AlertTitle>{t("You can't add films")}</AlertTitle>
           <AlertDescription>{data.disabledReason}</AlertDescription>
         </AlertBox>
       )}
       {data && data.enabled && !data.searchEnabled && (
         <AlertBox>
           <SearchX />
-          <AlertTitle>Max resolution not available</AlertTitle>
+          <AlertTitle>{t("Max resolution not available")}</AlertTitle>
           <AlertDescription>{data.searchDisabledReason}</AlertDescription>
         </AlertBox>
       )}
       {best?.lastError && (
         <AlertBox variant="destructive">
           <TriangleAlert />
-          <AlertTitle>Last Prowlarr search failed</AlertTitle>
+          <AlertTitle>{t("Last Prowlarr search failed")}</AlertTitle>
           <AlertDescription>{best.lastError}</AlertDescription>
         </AlertBox>
       )}
@@ -278,7 +276,7 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search the plan…"
+          placeholder={t("Search the plan…")}
           className="pl-8"
         />
       </div>
@@ -290,10 +288,10 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Film</TableHead>
-                <TableHead>Best version</TableHead>
-                <TableHead>Download</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("Film")}</TableHead>
+                <TableHead>{t("Best version")}</TableHead>
+                <TableHead>{t("Download")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
                 <TableHead className="w-0" />
               </TableRow>
             </TableHeader>
@@ -302,8 +300,8 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground py-10 text-center">
                     {all.length === 0
-                      ? "The plan is empty: add a film by its TMDB, or from Missing."
-                      : "No films match the filters."}
+                      ? t("The plan is empty: add a film by its TMDB, or from Missing.")
+                      : t("No films match the filters.")}
                   </TableCell>
                 </TableRow>
               )}
@@ -366,7 +364,7 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
                     >
                       <SelectTrigger
                         size="sm"
-                        aria-label="Status"
+                        aria-label={t("Status")}
                         className={cn(
                           "h-7 rounded-full px-2.5 font-medium shadow-none data-[size=sm]:h-7 [&_svg:not([class*='text-'])]:text-current",
                           statusOf(it.status).pill,
@@ -394,22 +392,22 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
                       {data?.searchEnabled && (
                         <>
                           <IconAction
-                            label={it.searching ? "Searching the best version…" : "Search best version now"}
+                            label={it.searching ? t("Searching the best version…") : t("Search best version now")}
                             disabled={it.searching || search.isPending}
                             onClick={() => search.mutate(it.id)}
                           >
                             {it.searching ? <Loader2 className="animate-spin" /> : <Search />}
                           </IconAction>
-                          <IconAction label="Search Full Discs" onClick={() => setDiscsOf(it.id)}>
+                          <IconAction label={t("Search Full Discs")} onClick={() => setDiscsOf(it.id)}>
                             <Disc3 />
                           </IconAction>
                         </>
                       )}
-                      <IconAction label={it.note ? "Edit the note" : "Add a note"} active={!!it.note} onClick={() => setEditing(it)}>
+                      <IconAction label={it.note ? t("Edit the note") : "Add a note"} active={!!it.note} onClick={() => setEditing(it)}>
                         <StickyNote />
                       </IconAction>
                       <IconAction
-                        label={it.version !== null ? `Version: ${versionLabel(it.version)}` : "Choose the version"}
+                        label={it.version !== null ? `Version: ${versionLabel(it.version)}` : t("Choose the version")}
                         active={it.version !== null}
                         onClick={() => setVersionOf(it)}
                       >
@@ -417,12 +415,12 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
                       </IconAction>
                       {/* "" without a tracker, for every film. */}
                       {it.trackerUrl && (
-                        <IconAction label="The film on the tracker" href={it.trackerUrl}>
+                        <IconAction label={t("The film on the tracker")} href={it.trackerUrl}>
                           <SiteIcon url={it.trackerUrl} />
                         </IconAction>
                       )}
                       <ActionSeparator />
-                      <IconAction label="Remove from the plan" danger onClick={() => setRemoving(it)}>
+                      <IconAction label={t("Remove from the plan")} danger onClick={() => setRemoving(it)}>
                         <Trash2 />
                       </IconAction>
                     </div>
@@ -436,14 +434,13 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
 
       {best && (
         <p className="text-muted-foreground text-xs">
-          Every film still to do is searched on Prowlarr when you add it and then every {best.recheck}, with the daily
-          max resolution search;{" "}
+          {t("Every film still to do is searched on Prowlarr when you add it and then every")} {best.recheck}{t(", with the daily max resolution search;")}{" "}
           {best.running
             ? `searching: ${best.done} of ${best.total} films.`
             : best.lastRunAt
               ? `last search ${formatRelative(best.lastRunAt)}: ${best.lastResult}.`
               : "no search yet."}{" "}
-          Films not out yet are searched when they come out.
+          {t("Films not out yet are searched when they come out.")}
         </p>
       )}
 
@@ -467,19 +464,18 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
       <AlertDialog open={removing !== null} onOpenChange={(o) => !o && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove "{removing?.title}" from the plan?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Remove \"")}{removing?.title}{t("\" from the plan?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              If you just want to remember you won't do it, mark it as "Dropped": it stays in the plan and is no longer
-              searched.
+              {t("If you just want to remember you won't do it, mark it as \"Dropped\": it stays in the plan and is no longer searched.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90 text-white"
               onClick={() => removing && remove.mutate(removing.id)}
             >
-              Remove
+              {t("Remove")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -494,17 +490,17 @@ function PlanBest({ it, searchEnabled }: { it: PlanItem; searchEnabled: boolean 
   if (it.searching)
     return (
       <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-        <Loader2 className="size-3 animate-spin" /> Searching…
+        <Loader2 className="size-3 animate-spin" /> {t("Searching…")}
       </span>
     )
   if (!b) {
     if (!it.released)
       return (
         <Badge variant="outline" className="text-muted-foreground">
-          <CalendarClock /> {it.releaseDate ? `Out on ${day(it.releaseDate)}` : "Release date unknown"}
+          <CalendarClock /> {it.releaseDate ? t("Out on {value}", { value: day(it.releaseDate) }) : t("Release date unknown")}
         </Badge>
       )
-    return <span className="text-muted-foreground text-xs">{searchEnabled ? "To search" : "—"}</span>
+    return <span className="text-muted-foreground text-xs">{searchEnabled ? t("To search") : "—"}</span>
   }
   const mine = grade(b.mine, b.mineType)
   if (b.checkedAt && !b.resolution)
@@ -512,11 +508,12 @@ function PlanBest({ it, searchEnabled }: { it: PlanItem; searchEnabled: boolean 
       <Tooltip>
         <TooltipTrigger asChild>
           <Badge variant="outline" className="text-muted-foreground border-dashed">
-            <SearchX /> Not found
+            <SearchX /> {t("Not found")}
           </Badge>
         </TooltipTrigger>
         <TooltipContent>
-          Prowlarr found no release of this film with a known resolution (searched {formatRelative(b.checkedAt)})
+          
+          {t("Prowlarr found no release of this film with a known resolution (searched {formatRelative})", { formatRelative: formatRelative(b.checkedAt) })}
         </TooltipContent>
       </Tooltip>
     )
@@ -544,7 +541,7 @@ function PlanBest({ it, searchEnabled }: { it: PlanItem; searchEnabled: boolean 
           )}
         </TooltipTrigger>
         <TooltipContent className="max-w-sm break-all">
-          {b.name ? `${b.name}${b.indexer ? ` (${b.indexer})` : ""}` : `You already have it in ${mine}: no need to search`}
+          {b.name ? `${b.name}${b.indexer ? ` (${b.indexer})` : ""}` : t("You already have it in {mine}: no need to search", { mine })}
           {b.checkedAt && ` · searched ${formatRelative(b.checkedAt)}`}
         </TooltipContent>
       </Tooltip>
@@ -578,7 +575,7 @@ function TrackerHint({ it }: { it: PlanItem }) {
               className="text-muted-foreground inline-flex min-w-0 items-start gap-1 hover:underline"
             >
               <CircleCheck className="mt-0.5 size-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span>Yours on the tracker: {it.uploads.map((u) => u.quality || "?").join(", ")}</span>
+              <span>{t("Yours on the tracker:")} {it.uploads.map((u) => u.quality || "?").join(", ")}</span>
             </a>
           </TooltipTrigger>
           <TooltipContent className="max-w-sm break-all">
@@ -603,13 +600,13 @@ function TrackerHint({ it }: { it: PlanItem }) {
               {clash && <TriangleAlert className="mt-0.5 size-3 shrink-0" />}
               <span>
                 {/* With a clash the version you would release is enough: the whole quality is in the tooltip. */}
-                {clash ? `Already on the tracker: ${target}` : `On the tracker: ${other.quality || "?"}`}
+                {clash ? t("Already on the tracker: {target}", { target }) : t("On the tracker: {quality}", { quality: other.quality || "?" })}
                 {it.others.length > 1 && ` +${it.others.length - 1}`}
               </span>
             </a>
           </TooltipTrigger>
           <TooltipContent className="max-w-sm break-all">
-            {clash && <div className="mb-1">Others already uploaded the version you would release ({target}).</div>}
+            {clash && <div className="mb-1">{t("Others already uploaded the version you would release ({target}).", { target })}</div>}
             {it.others.map((r) => (
               <div key={r.id}>
                 {r.quality || "?"} · {r.name}
@@ -628,7 +625,7 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   const [note, setNote] = useState("")
   const [found, setFound] = useState<PlanLookup | null>(null)
   const [looking, setLooking] = useState(false)
-  const add = useAction((args: { q: string; note: string }) => api.addPlan(args.q, args.note), "Film added to the plan")
+  const add = useAction((args: { q: string; note: string }) => api.addPlan(args.q, args.note), t("Film added to the plan"))
 
   const reset = () => {
     setQ("")
@@ -658,9 +655,9 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     >
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add a film to the plan</DialogTitle>
+          <DialogTitle>{t("Add a film to the plan")}</DialogTitle>
           <DialogDescription>
-            The film's TMDB id (603), its themoviedb.org link or its IMDb id (tt0133093).
+            {t("The film's TMDB id (603), its themoviedb.org link or its IMDb id (tt0133093).")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -676,11 +673,11 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
               setQ(e.target.value)
               setFound(null)
             }}
-            placeholder="https://www.themoviedb.org/movie/603-the-matrix"
+            placeholder={t("https://www.themoviedb.org/movie/603-the-matrix")}
             autoFocus
           />
           <Button type="submit" variant="outline" disabled={looking || !q.trim()}>
-            {looking ? <Loader2 className="animate-spin" /> : <Search />} Search
+            {looking ? <Loader2 className="animate-spin" /> : <Search />} {t("Search")}
           </Button>
         </form>
         {found && (
@@ -714,19 +711,19 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                 </div>
                 {found.inPlan > 0 && (
                   <Badge variant="info" className="mt-1">
-                    Already in the plan
+                    {t("Already in the plan")}
                   </Badge>
                 )}
               </div>
             </div>
             {found.inPlan === 0 && (
               <div className="grid gap-1.5">
-                <Label htmlFor="plan-note">Note</Label>
+                <Label htmlFor="plan-note">{t("Note")}</Label>
                 <Textarea
                   id="plan-note"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Optional: where to get audio, subtitles…"
+                  placeholder={t("Optional: where to get audio, subtitles…")}
                   rows={2}
                 />
               </div>
@@ -735,7 +732,7 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+            {t("Close")}
           </Button>
           <Button
             disabled={!found || found.inPlan > 0 || add.isPending}
@@ -752,7 +749,7 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
               )
             }
           >
-            <Plus /> Add to the plan
+            <Plus /> {t("Add to the plan")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -767,7 +764,7 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 function PlanVersion({ it, onEdit }: { it: PlanItem; onEdit: () => void }) {
   if (it.version !== null) {
     return (
-      <button type="button" onClick={onEdit} className="mt-0.5 flex" title="The version Wayfinderr writes in the release name">
+      <button type="button" onClick={onEdit} className="mt-0.5 flex" title={t("The version Wayfinderr writes in the release name")}>
         <Badge variant="secondary" className="gap-1">
           <Clapperboard /> {versionLabel(it.version)}
         </Badge>
@@ -780,7 +777,7 @@ function PlanVersion({ it, onEdit }: { it: PlanItem; onEdit: () => void }) {
       type="button"
       onClick={onEdit}
       className="text-muted-foreground hover:text-foreground mt-0.5 flex items-center gap-1 text-xs"
-      title="Only a suggestion: choose it to send it to Wayfinderr"
+      title={t("Only a suggestion: choose it to send it to Wayfinderr")}
     >
       <Lightbulb className="size-3" /> {it.suggestedVersion}?
     </button>
@@ -805,7 +802,7 @@ function VersionDialog({ item, onClose }: { item: PlanItem | null; onClose: () =
   }
   const save = useAction(
     (args: { id: number; version: string | null }) => api.updatePlan(args.id, { version: args.version }),
-    "Version saved",
+    t("Version saved"),
   )
   const version = choice === UNSET ? null : choice === NONE ? "" : choice === OTHER ? custom.trim() : choice
   const suggestion = item?.suggestedVersion && choice === UNSET ? item.suggestedVersion : ""
@@ -813,34 +810,33 @@ function VersionDialog({ item, onClose }: { item: PlanItem | null; onClose: () =
     <Dialog open={item !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Version · {item?.title}</DialogTitle>
+          <DialogTitle>{t("Version ·")} {item?.title}</DialogTitle>
           <DialogDescription>
-            Written by Wayfinderr in the release name (Film.2010.EXTENDED…): sent with the .torrent files of the film
-            and with its merge pair, and sent again when you change it.
+            {t("Written by Wayfinderr in the release name (Film.2010.EXTENDED…): sent with the .torrent files of the film and with its merge pair, and sent again when you change it.")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
-          <Label htmlFor="plan-version">Version</Label>
+          <Label htmlFor="plan-version">{t("Version")}</Label>
           <Select value={choice} onValueChange={setChoice}>
             <SelectTrigger id="plan-version" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={UNSET}>Not chosen</SelectItem>
-              <SelectItem value={NONE}>None (standard version)</SelectItem>
+              <SelectItem value={UNSET}>{t("Not chosen")}</SelectItem>
+              <SelectItem value={NONE}>{t("None (standard version)")}</SelectItem>
               {VERSIONS.map((v) => (
                 <SelectItem key={v} value={v}>
                   {v}
                 </SelectItem>
               ))}
-              <SelectItem value={OTHER}>Other…</SelectItem>
+              <SelectItem value={OTHER}>{t("Other…")}</SelectItem>
             </SelectContent>
           </Select>
           {choice === OTHER && (
             <Input
               value={custom}
               onChange={(e) => setCustom(e.target.value.slice(0, MAX_VERSION))}
-              placeholder="Version"
+              placeholder={t("Version")}
               autoFocus
             />
           )}
@@ -852,24 +848,23 @@ function VersionDialog({ item, onClose }: { item: PlanItem | null; onClose: () =
             >
               <Lightbulb className="size-4 shrink-0" />
               <span>
-                Its torrents say <span className="text-foreground font-medium">{suggestion}</span>: use it
+                {t("Its torrents say")} <span className="text-foreground font-medium">{suggestion}</span>{t(": use it")}
               </span>
             </button>
           )}
           <p className="text-muted-foreground text-xs">
-            If Wayfinderr has another version for the same file (chosen on the rip), it asks you to choose before the
-            rename. Theatrical: Wayfinderr asks each time whether to write it in the name.
+            {t("If Wayfinderr has another version for the same file (chosen on the rip), it asks you to choose before the rename. Theatrical: Wayfinderr asks each time whether to write it in the name.")}
           </p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             disabled={save.isPending || (choice === OTHER && !custom.trim())}
             onClick={() => item && save.mutate({ id: item.id, version }, { onSuccess: onClose })}
           >
-            Save
+            {t("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -886,25 +881,25 @@ function NoteDialog({ item, onClose }: { item: PlanItem | null; onClose: () => v
   }
   const save = useAction(
     (args: { id: number; note: string }) => api.updatePlan(args.id, { note: args.note }),
-    "Note saved",
+    t("Note saved"),
   )
   return (
     <Dialog open={item !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Note · {item?.title}</DialogTitle>
-          <DialogDescription>What you need to make this release.</DialogDescription>
+          <DialogTitle>{t("Note ·")} {item?.title}</DialogTitle>
+          <DialogDescription>{t("What you need to make this release.")}</DialogDescription>
         </DialogHeader>
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} autoFocus />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             disabled={save.isPending}
             onClick={() => item && save.mutate({ id: item.id, note }, { onSuccess: onClose })}
           >
-            Save
+            {t("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -917,7 +912,7 @@ export function PlanStatusBadge({ status }: { status: PlanStatus }) {
   const s = statusOf(status)
   return (
     <Badge variant="outline" className="gap-1">
-      <s.icon className={s.tone} /> In the plan · {s.label}
+      <s.icon className={s.tone} /> {t("In the plan ·")} {s.label}
     </Badge>
   )
 }

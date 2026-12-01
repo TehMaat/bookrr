@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { api, type Archivability } from "@/lib/api"
 import { useAction } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 /** A row that can be marked as never to archive: its torrent hash and how it stands. */
 export type Pickable = { hash: string; archivable: Archivability | null }
@@ -122,29 +123,29 @@ export function NeverArchiveBar({
     <div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm">
       {chosen.length === 0 ? (
         <span className="text-muted-foreground">
-          Tick the torrents you never want to archive: they will no longer be flagged as archivable.
+          {t("Tick the torrents you never want to archive: they will no longer be flagged as archivable.")}
         </span>
       ) : (
         <>
           <span className="font-medium">{hashes.length === 1 ? "1 selected" : `${hashes.length} selected`}</span>
           {toKeep > 0 && (
             <Button size="sm" className="h-7" disabled={mark.isPending} onClick={() => run(true)}>
-              <ArchiveX /> Never archive
+              <ArchiveX /> {t("Never archive")}
             </Button>
           )}
           {toRestore > 0 && (
             <Button size="sm" variant="outline" className="h-7" disabled={mark.isPending} onClick={() => run(false)}>
-              <ArchiveRestore /> Flag again when archivable
+              <ArchiveRestore /> {t("Flag again when archivable")}
             </Button>
           )}
           <Button size="sm" variant="ghost" className="h-7" onClick={onClear}>
-            <X /> Clear selection
+            <X /> {t("Clear selection")}
           </Button>
         </>
       )}
       {kept > 0 && onShowKept && (
         <button type="button" className="text-muted-foreground ml-auto text-xs underline-offset-2 hover:underline" onClick={onShowKept}>
-          {kept === 1 ? "1 never to archive" : `${kept} never to archive`} · show
+          {kept === 1 ? "1 never to archive" : `${kept} never to archive`} {t("· show")}
         </button>
       )}
     </div>

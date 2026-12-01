@@ -90,6 +90,7 @@ import {
 import { formatDate, formatRelative, resolutionShort } from "@/lib/format"
 import { useAction, useMissingLists, useMissingSagas, useMissingSeries, usePlan } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 const PAGE_SIZE = 30
 
@@ -134,60 +135,60 @@ function filmLabel(u: GapUnit, prefix: number) {
 const kinds: Record<GapKind, KindText> = {
   series: {
     icon: Tv,
-    noun: "Series",
-    one: "series",
-    byPart: "By season",
+    noun: t("Series"),
+    one: t("series"),
+    byPart: t("By season"),
     search: "Search a series…",
     tmdbUrl: (id) => `https://www.themoviedb.org/tv/${id}`,
     units: (n) => (n === 1 ? "season out" : "seasons out"),
     mine: () => "uploaded by you",
     cellLabel: (u) => `S${String(u.number).padStart(2, "0")}`,
     intro:
-      "For every series you uploaded at least one season pack of: the missing seasons and whether others uploaded them to the tracker. By season: the best version of each season, missing only when below the minimum quality. By quality: a row for each quality (type, resolution, HDR and audio languages) you uploaded it in. Single episodes don't count.",
-    empty: "No series among your uploads: season packs are needed (S01, S01-S05, Complete).",
-    checking: "Checking your series…",
-    noMatch: "No series match the filters.",
-    unverifiableTitle: "Series that can't be checked",
+      t("For every series you uploaded at least one season pack of: the missing seasons and whether others uploaded them to the tracker. By season: the best version of each season, missing only when below the minimum quality. By quality: a row for each quality (type, resolution, HDR and audio languages) you uploaded it in. Single episodes don't count."),
+    empty: t("No series among your uploads: season packs are needed (S01, S01-S05, Complete)."),
+    checking: t("Checking your series…"),
+    noMatch: t("No series match the filters."),
+    unverifiableTitle: t("Series that can't be checked"),
     unverifiableHint:
-      "Series whose seasons are unknown: the TMDB id is missing on the tracker (and the TVDB one leads to no series on TMDB), or TMDB doesn't know it.",
+      t("Series whose seasons are unknown: the TMDB id is missing on the tracker (and the TVDB one leads to no series on TMDB), or TMDB doesn't know it."),
   },
   saga: {
     icon: Clapperboard,
-    noun: "Sagas",
-    one: "saga",
-    byPart: "By film",
-    search: "Search a saga or a film…",
+    noun: t("Sagas"),
+    one: t("saga"),
+    byPart: t("By film"),
+    search: t("Search a saga or a film…"),
     tmdbUrl: (id) => `https://www.themoviedb.org/collection/${id}`,
     units: (n) => (n === 1 ? "film out" : "films out"),
     mine: () => "uploaded by you",
     cellLabel: filmLabel,
     intro:
-      "For every film you uploaded that belongs to a saga on TMDB: the other films of the saga that are missing and whether others uploaded them to the tracker. By film: the best version of each film, missing only when below the minimum quality. By quality: a row for each quality (type, resolution, HDR and audio languages) you uploaded the saga in. Films not out yet don't count.",
-    empty: "None of your films belongs to a saga on TMDB.",
-    checking: "Checking your films…",
-    noMatch: "No sagas match the filters.",
-    unverifiableTitle: "Films that can't be checked",
+      t("For every film you uploaded that belongs to a saga on TMDB: the other films of the saga that are missing and whether others uploaded them to the tracker. By film: the best version of each film, missing only when below the minimum quality. By quality: a row for each quality (type, resolution, HDR and audio languages) you uploaded the saga in. Films not out yet don't count."),
+    empty: t("None of your films belongs to a saga on TMDB."),
+    checking: t("Checking your films…"),
+    noMatch: t("No sagas match the filters."),
+    unverifiableTitle: t("Films that can't be checked"),
     unverifiableHint:
-      "Films not known to belong to a saga or not: the TMDB id is missing on the tracker (and the IMDb one leads to no film on TMDB), or TMDB doesn't know it.",
+      t("Films not known to belong to a saga or not: the TMDB id is missing on the tracker (and the IMDb one leads to no film on TMDB), or TMDB doesn't know it."),
   },
   list: {
     icon: Library,
-    noun: "Collections",
-    one: "collection",
-    byPart: "By film",
-    search: "Search a collection or a film…",
+    noun: t("Collections"),
+    one: t("collection"),
+    byPart: t("By film"),
+    search: t("Search a collection or a film…"),
     tmdbUrl: (id) => `https://www.themoviedb.org/movie/${id}`,
     units: (n) => (n === 1 ? "film out" : "films out"),
     mine: () => "uploaded by you",
     cellLabel: filmLabel,
     intro:
-      "For every collection you follow (a list of films on MDBList: a cinematic universe, a studio's animated films, a list of classics): the missing films and whether others uploaded them to the tracker, even if you uploaded none. By film: the best version of each film, missing only when below the minimum quality. By quality: a row for each quality you uploaded films of the collection in. Films not out yet don't count. Collections are independent of sagas: the choices made here only apply here.",
-    empty: "No collections: add one above with the link of an MDBList list.",
-    checking: "Checking your collections…",
-    noMatch: "No collections match the filters.",
-    unverifiableTitle: "Lists not found",
+      t("For every collection you follow (a list of films on MDBList: a cinematic universe, a studio's animated films, a list of classics): the missing films and whether others uploaded them to the tracker, even if you uploaded none. By film: the best version of each film, missing only when below the minimum quality. By quality: a row for each quality you uploaded films of the collection in. Films not out yet don't count. Collections are independent of sagas: the choices made here only apply here."),
+    empty: t("No collections: add one above with the link of an MDBList list."),
+    checking: t("Checking your collections…"),
+    noMatch: t("No collections match the filters."),
+    unverifiableTitle: t("Lists not found"),
     unverifiableHint:
-      "Collections whose list is gone from MDBList (deleted or made private): fix the link or stop following them.",
+      t("Collections whose list is gone from MDBList (deleted or made private): fix the link or stop following them."),
   },
 }
 
@@ -211,69 +212,69 @@ const looks = {
 
 /** States of a cell of the view by quality. */
 const states: Record<GapState, Look> = {
-  mine: { label: "Mine", hint: "Uploaded by you in this quality", icon: Check, className: looks.mine },
+  mine: { label: t("Mine"), hint: t("Uploaded by you in this quality"), icon: Check, className: looks.mine },
   available: {
-    label: "There, by others",
-    hint: "Uploaded by others in the same quality",
+    label: t("There, by others"),
+    hint: t("Uploaded by others in the same quality"),
     icon: Users,
     className: looks.available,
   },
   banned: {
-    label: "Banned groups only",
-    hint: "Uploaded by others in the same quality, but only by groups you banned: missing, with less priority",
+    label: t("Banned groups only"),
+    hint: t("Uploaded by others in the same quality, but only by groups you banned: missing, with less priority"),
     icon: Ban,
     className: looks.banned,
   },
   other_quality: {
-    label: "Other quality only",
-    hint: "It's on the tracker, but only in other qualities",
+    label: t("Other quality only"),
+    hint: t("It's on the tracker, but only in other qualities"),
     icon: Shuffle,
     className: looks.other,
   },
-  absent: { label: "Absent", hint: "Not on the tracker in any quality", icon: X, className: looks.absent },
+  absent: { label: t("Absent"), hint: t("Not on the tracker in any quality"), icon: X, className: looks.absent },
 }
 
 /** States of a cell of the view by part. */
 const partStates: Record<GapPartState, Look> = {
-  mine: { label: "Yours", hint: "Uploaded by you, at least in the minimum quality", icon: Check, className: looks.mine },
+  mine: { label: t("Yours"), hint: t("Uploaded by you, at least in the minimum quality"), icon: Check, className: looks.mine },
   available: {
-    label: "There, by others",
-    hint: "Uploaded by others, at least in the minimum quality",
+    label: t("There, by others"),
+    hint: t("Uploaded by others, at least in the minimum quality"),
     icon: Users,
     className: looks.available,
   },
   banned: {
-    label: "Banned groups only",
-    hint: "Uploaded by others at least in the minimum quality, but only by groups you banned: missing, with less priority",
+    label: t("Banned groups only"),
+    hint: t("Uploaded by others at least in the minimum quality, but only by groups you banned: missing, with less priority"),
     icon: Ban,
     className: looks.banned,
   },
   below: {
-    label: "Below the threshold",
-    hint: "It's on the tracker, but only below the minimum quality",
+    label: t("Below the threshold"),
+    hint: t("It's on the tracker, but only below the minimum quality"),
     icon: ArrowDown,
     className: looks.other,
   },
-  absent: { label: "Absent", hint: "Not on the tracker in any quality", icon: X, className: looks.absent },
+  absent: { label: t("Absent"), hint: t("Not on the tracker in any quality"), icon: X, className: looks.absent },
 }
 
 /** The user's choices, shown over the state. */
 const marks: Record<Exclude<GapMarkState, "">, Look> = {
   accepted: {
-    label: "Good enough",
-    hint: "You accepted a release by others: it doesn't count as missing",
+    label: t("Good enough"),
+    hint: t("You accepted a release by others: it doesn't count as missing"),
     icon: ThumbsUp,
     className: "border-sky-500/50 bg-sky-500/10 text-sky-800 dark:text-sky-200",
   },
   ignored: {
-    label: "Ignored",
-    hint: "You ignored it: it doesn't count as missing",
+    label: t("Ignored"),
+    hint: t("You ignored it: it doesn't count as missing"),
     icon: EyeOff,
     className: "border-dashed border-muted-foreground/40 bg-transparent text-muted-foreground",
   },
   complete: {
-    label: "Marked complete",
-    hint: "You marked the collection complete: it doesn't count as missing",
+    label: t("Marked complete"),
+    hint: t("You marked the collection complete: it doesn't count as missing"),
     icon: CheckCheck,
     className: "border-muted-foreground/30 bg-muted text-muted-foreground",
   },
@@ -286,8 +287,8 @@ const noPrefs: GapPrefs = { type: "", resolution: "", lang: "", othersCount: fal
 const noGroups: string[] = []
 
 /** "Remux · 1080p · ITA", or "any". */
-function thresholdLabel(t: GapThreshold) {
-  return [t.type, t.resolution, t.lang].filter(Boolean).join(" · ") || "any"
+function thresholdLabel(item: GapThreshold) {
+  return [item.type, item.resolution, item.lang].filter(Boolean).join(" · ") || "any"
 }
 
 /**
@@ -296,7 +297,9 @@ function thresholdLabel(t: GapThreshold) {
  */
 function QualityAction({ s, one, onClick }: { s: GapGroup; one: string; onClick: () => void }) {
   const short = resolutionShort(s.threshold.resolution)
-  const label = `Minimum quality of this ${one}: ${thresholdLabel(s.threshold)}${s.customThreshold ? "" : " (the general one)"}`
+  const label = s.customThreshold
+    ? t("Minimum quality of this {one}: {quality}", { one, quality: thresholdLabel(s.threshold) })
+    : t("Minimum quality of this {one}: {quality} (the general one)", { one, quality: thresholdLabel(s.threshold) })
   return (
     <IconAction label={label} onClick={onClick} className={short ? "w-10" : undefined}>
       {short ? (
@@ -340,15 +343,15 @@ function inGroup(label: string, group: string) {
 type Totals = { missing: number; available: number; otherQuality: number; absent: number; banned: number }
 
 function totals(rows: GapRow[]): Totals {
-  const t = { missing: 0, available: 0, otherQuality: 0, absent: 0, banned: 0 }
+  const item = { missing: 0, available: 0, otherQuality: 0, absent: 0, banned: 0 }
   for (const r of rows) {
-    t.missing += r.missing
-    t.available += r.available
-    t.otherQuality += r.otherQuality
-    t.absent += r.absent
-    t.banned += r.banned
+    item.missing += r.missing
+    item.available += r.available
+    item.otherQuality += r.otherQuality
+    item.absent += r.absent
+    item.banned += r.banned
   }
-  return t
+  return item
 }
 
 /** Whether a group is shown by part: the layout asks for it and the group comes from a recent check. */
@@ -363,8 +366,8 @@ function missingIn(s: GapGroup, layout: Layout) {
 
 /** What is missing in a group, in the layout, leaving out what is there only by banned groups (less priority). */
 function urgentIn(s: GapGroup, layout: Layout) {
-  const t = byPart(s, layout) ? s.partTotals : totals(s.rows.filter((r) => !r.hidden))
-  return t.missing - t.banned
+  const item = byPart(s, layout) ? s.partTotals : totals(s.rows.filter((r) => !r.hidden))
+  return item.missing - item.banned
 }
 
 /** The release group of a torrent, for the hints. */
@@ -483,8 +486,8 @@ function CellButton({
           <look.icon className="size-3 shrink-0" />
           <span className="truncate">{label}</span>
           {quality && <span className="shrink-0 font-normal opacity-75">· {quality}</span>}
-          {own && <Gauge className="size-3 shrink-0 opacity-75" aria-label="Minimum quality of its own" />}
-          {planned && <ListTodo className="size-3 shrink-0 opacity-75" aria-label="In the release plan" />}
+          {own && <Gauge className="size-3 shrink-0 opacity-75" aria-label={t("Minimum quality of its own")} />}
+          {planned && <ListTodo className="size-3 shrink-0 opacity-75" aria-label={t("In the release plan")} />}
         </button>
       </TooltipTrigger>
       <TooltipContent className="max-w-xs">
@@ -494,8 +497,8 @@ function CellButton({
         </div>
         <div>{look.hint}</div>
         {hint && <div className="opacity-80">{hint}</div>}
-        {planned && <div className="opacity-80">In the release plan</div>}
-        <div className="opacity-80">Click for the tracker links and choices</div>
+        {planned && <div className="opacity-80">{t("In the release plan")}</div>}
+        <div className="opacity-80">{t("Click for the tracker links and choices")}</div>
       </TooltipContent>
     </Tooltip>
   )
@@ -521,7 +524,7 @@ function TorrentLinks({
   /** Bans the release group of a torrent of others, or lets it back. */
   onBan?: (group: string, ban: boolean) => void
 }) {
-  if (refs.length === 0) return <p className="text-muted-foreground text-sm">No torrents on the tracker.</p>
+  if (refs.length === 0) return <p className="text-muted-foreground text-sm">{t("No torrents on the tracker.")}</p>
   return (
     <ul className="max-h-80 divide-y overflow-y-auto rounded-lg border">
       {refs.map((r) => (
@@ -533,28 +536,28 @@ function TorrentLinks({
             <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
               {r.quality}
               {r.group && (
-                <Badge variant="outline" className="px-1.5 py-0" title="Release group">
+                <Badge variant="outline" className="px-1.5 py-0" title={t("Release group")}>
                   {r.group}
                 </Badge>
               )}
               {r.mine && (
                 <Badge variant="brand" className="px-1.5 py-0">
-                  yours
+                  {t("yours")}
                 </Badge>
               )}
               {r.banned && (
                 <Badge variant="pink" className="px-1.5 py-0">
-                  <Ban /> banned group
+                  <Ban /> {t("banned group")}
                 </Badge>
               )}
               {"meets" in r && !r.meets && (
                 <Badge variant="warning" className="px-1.5 py-0">
-                  below threshold
+                  {t("below threshold")}
                 </Badge>
               )}
               {r.id === accepted && (
                 <Badge variant="info" className="px-1.5 py-0">
-                  <ThumbsUp /> accepted
+                  <ThumbsUp /> {t("accepted")}
                 </Badge>
               )}
             </div>
@@ -574,8 +577,8 @@ function TorrentLinks({
               </TooltipTrigger>
               <TooltipContent>
                 {r.banned
-                  ? `Unban ${r.group}: its releases count like the others again`
-                  : `Ban ${r.group}: its releases flag the part as missing, with less priority`}
+                  ? t("Unban {group}: its releases count like the others again", { group: r.group })
+                  : t("Ban {group}: its releases flag the part as missing, with less priority", { group: r.group })}
               </TooltipContent>
             </Tooltip>
           )}
@@ -583,16 +586,16 @@ function TorrentLinks({
             onAccept &&
             (r.id === accepted ? (
               <Button variant="ghost" size="sm" onClick={onUnaccept}>
-                <Undo2 /> Undo
+                <Undo2 /> {t("Undo")}
               </Button>
             ) : (
               <Button variant="outline" size="sm" onClick={() => onAccept(r.id)}>
-                <ThumbsUp /> This one is fine
+                <ThumbsUp /> {t("This one is fine")}
               </Button>
             ))}
           {r.url && (
             <Button variant="ghost" size="icon-sm" asChild>
-              <a href={r.url} target="_blank" rel="noreferrer" aria-label="Open on the tracker">
+              <a href={r.url} target="_blank" rel="noreferrer" aria-label={t("Open on the tracker")}>
                 <ExternalLink />
               </a>
             </Button>
@@ -614,7 +617,7 @@ function ThresholdDialog({
   resolutions,
   onSave,
   onReset,
-  resetLabel = "Use the general one",
+  resetLabel = t("Use the general one"),
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
@@ -623,17 +626,17 @@ function ThresholdDialog({
   initial: GapThreshold
   types: string[]
   resolutions: string[]
-  onSave: (t: GapThreshold) => void
+  onSave: (item: GapThreshold) => void
   onReset?: () => void
   resetLabel?: string
 }) {
-  const [t, setT] = useState(initial)
+  const [item, setT] = useState(initial)
   const [prev, setPrev] = useState({ open, initial })
   if (prev.open !== open || prev.initial !== initial) {
     setPrev({ open, initial })
     if (open) setT(initial)
   }
-  const pick = (field: keyof GapThreshold) => (v: string) => setT({ ...t, [field]: v === ANY ? "" : v })
+  const pick = (field: keyof GapThreshold) => (v: string) => setT({ ...item, [field]: v === ANY ? "" : v })
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -643,48 +646,50 @@ function ThresholdDialog({
         </DialogHeader>
         <div className="grid gap-3">
           <div className="grid gap-1.5">
-            <Label>Minimum type</Label>
-            <Select value={t.type || ANY} onValueChange={pick("type")}>
+            <Label>{t("Minimum type")}</Label>
+            <Select value={item.type || ANY} onValueChange={pick("type")}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ANY}>Any</SelectItem>
+                <SelectItem value={ANY}>{t("Any")}</SelectItem>
                 {types.map((v) => (
                   <SelectItem key={v} value={v}>
-                    {v} or better
+                    
+                    {t("{v} or better", { v })}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5">
-            <Label>Minimum resolution</Label>
-            <Select value={t.resolution || ANY} onValueChange={pick("resolution")}>
+            <Label>{t("Minimum resolution")}</Label>
+            <Select value={item.resolution || ANY} onValueChange={pick("resolution")}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ANY}>Any</SelectItem>
+                <SelectItem value={ANY}>{t("Any")}</SelectItem>
                 {[...resolutions].reverse().map((v) => (
                   <SelectItem key={v} value={v}>
-                    {v} or higher
+                    
+                    {t("{v} or higher", { v })}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="threshold-lang">Required audio language</Label>
+            <Label htmlFor="threshold-lang">{t("Required audio language")}</Label>
             <Input
               id="threshold-lang"
-              value={t.lang}
+              value={item.lang}
               maxLength={8}
-              placeholder="Any (e.g. ITA)"
-              onChange={(e) => setT({ ...t, lang: e.target.value.toUpperCase() })}
+              placeholder={t("Any (e.g. ITA)")}
+              onChange={(e) => setT({ ...item, lang: e.target.value.toUpperCase() })}
             />
             <p className="text-muted-foreground text-xs">
-              Releases whose languages are unknown (or just MULTI) count as if they had it.
+              {t("Releases whose languages are unknown (or just MULTI) count as if they had it.")}
             </p>
           </div>
         </div>
@@ -695,9 +700,9 @@ function ThresholdDialog({
             </Button>
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
-          <Button onClick={() => onSave(t)}>Save</Button>
+          <Button onClick={() => onSave(item)}>{t("Save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -726,10 +731,10 @@ function GroupCard({
   const inFilter = s.rows.filter((r) => inGroup(r.quality.label, group))
   const rows = inFilter.filter((r) => !r.hidden)
   const hiddenRows = inFilter.filter((r) => r.hidden)
-  const t = parts
+  const item = parts
     ? { missing: s.partTotals.missing, available: s.partTotals.available, banned: s.partTotals.banned }
     : (({ missing, available, banned }) => ({ missing, available, banned }))(totals(rows))
-  const urgent = t.missing - t.banned
+  const urgent = item.missing - item.banned
   const unitOf = (n: number) => s.units.find((u) => u.number === n)
   const planned = useContext(Planned)
   const toPlan = missingFilms(s).filter((id) => !planned.has(id))
@@ -750,34 +755,35 @@ function GroupCard({
           <span>{s.title}</span>
           {s.year && <span className="text-muted-foreground font-normal">({s.year})</span>}
           {!parts && s.rows.length === 0 ? (
-            <Badge variant="secondary">None uploaded by you</Badge>
+            <Badge variant="secondary">{t("None uploaded by you")}</Badge>
           ) : urgent > 0 ? (
             <Badge variant="warning">
-              {urgent} missing
+              
+              {t("{urgent} missing", { urgent })}
             </Badge>
-          ) : t.banned > 0 ? null : s.completed ? (
+          ) : item.banned > 0 ? null : s.completed ? (
             <Badge variant="secondary">
-              <CheckCheck /> Marked complete
+              <CheckCheck /> {t("Marked complete")}
             </Badge>
           ) : (
             <Badge variant="success">
-              <Check /> Complete
+              <Check /> {t("Complete")}
             </Badge>
           )}
-          {t.banned > 0 && (
-            <Badge variant="pink" title="Missing parts that are on the tracker only by groups you banned: less priority">
-              <Ban /> {t.banned} missing, banned only
+          {item.banned > 0 && (
+            <Badge variant="pink" title={t("Missing parts that are on the tracker only by groups you banned: less priority")}>
+              <Ban /> {item.banned} {t("missing, banned only")}
             </Badge>
           )}
-          {t.available > 0 && <Badge variant="success">{t.available} by others</Badge>}
+          {item.available > 0 && <Badge variant="success">{t("{available} by others", { available: item.available })}</Badge>}
           <span className="ml-auto flex items-center gap-0.5">
             {s.searchUrl && (
-              <IconAction label={`The ${k.one} on the tracker`} href={s.searchUrl}>
+              <IconAction label={t("The {one} on the tracker", { one: k.one })} href={s.searchUrl}>
                 <SiteIcon url={s.searchUrl} />
               </IconAction>
             )}
             {s.sourceUrl && (
-              <IconAction label="The collection on MDBList" href={s.sourceUrl}>
+              <IconAction label={t("The collection on MDBList")} href={s.sourceUrl}>
                 <MdbListLogo />
               </IconAction>
             )}
@@ -796,28 +802,28 @@ function GroupCard({
                   disabled={addToPlan.isPending}
                   onClick={() => addToPlan.mutate(toPlan)}
                 >
-                  <ListPlus /> Add to plan ({toPlan.length})
+                  <ListPlus /> {t("Add to plan (")}{toPlan.length})
                 </Button>
               </>
             )}
             <ActionSeparator />
             <IconAction
-              label={s.completed ? "Marked complete: unmark" : "Mark as complete"}
+              label={s.completed ? t("Marked complete: unmark") : t("Mark as complete")}
               active={s.completed}
               onClick={() => onMark({ group: s.key, action: "complete" }, s.completed || undefined)}
             >
               <CheckCheck />
             </IconAction>
             <QualityAction s={s} one={k.one} onClick={() => onThreshold(s)} />
-            <IconAction label={`Hide this ${k.one}`} onClick={() => onMark({ group: s.key, action: "hide" })}>
+            <IconAction label={t("Hide this {one}", { one: k.one })} onClick={() => onMark({ group: s.key, action: "hide" })}>
               <EyeOff />
             </IconAction>
           </span>
         </CardTitle>
         <CardDescription>
           {s.units.length} {k.units(s.units.length)} · {s.mine.length} {k.mine(s.mine.length)}
-          {s.customThreshold && <> · minimum quality of this {k.one}: {thresholdLabel(s.threshold)}</>}
-          {layout === "parts" && s.stale && <> · {k.byPart.toLowerCase()} view after the next check</>}
+          {s.customThreshold && <>  {t("· minimum quality of this {one}: {thresholdLabel}", { one: k.one, thresholdLabel: thresholdLabel(s.threshold) })}</>}
+          {layout === "parts" && s.stale && <>  {t("· {toLowerCase} view after the next check", { toLowerCase: k.byPart.toLowerCase() })}</>}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 px-4">
@@ -841,8 +847,8 @@ function GroupCard({
                     (shown || p.threshold) && (
                       <>
                         {shown &&
-                          `${shown.mine ? "Yours" : shown.banned ? `By ${shown.group}, banned` : "By others"}: ${shown.quality}${shown.group && !shown.banned ? ` · ${shown.group}` : ""}`}
-                        {p.threshold && <div>Minimum quality of its own: {thresholdLabel(p.threshold)}</div>}
+                          `${shown.mine ? t("Yours") : shown.banned ? t("By {group}, banned", { group: shown.group ?? "" }) : t("By others")}: ${shown.quality}${shown.group && !shown.banned ? ` · ${shown.group}` : ""}`}
+                        {p.threshold && <div>{t("Minimum quality of its own: {thresholdLabel}", { thresholdLabel: thresholdLabel(p.threshold) })}</div>}
                       </>
                     )
                   }
@@ -859,10 +865,11 @@ function GroupCard({
               className="group/row grid gap-1.5 md:grid-cols-[minmax(180px,240px)_1fr] md:items-start md:gap-3"
             >
               <div className="flex flex-wrap items-center gap-1 pt-1.5 text-sm">
-                <span className="font-medium">{row.quality.label || "Unknown quality"}</span>
+                <span className="font-medium">{row.quality.label || t("Unknown quality")}</span>
                 {row.missing > 0 && (
                   <span className="text-muted-foreground text-xs whitespace-nowrap">
-                    · {row.missing} missing
+                    
+                    {t("· {missing} missing", { missing: row.missing })}
                   </span>
                 )}
                 <Tooltip>
@@ -871,13 +878,13 @@ function GroupCard({
                       variant="ghost"
                       size="icon-sm"
                       className="text-muted-foreground size-6 opacity-60 group-hover/row:opacity-100"
-                      aria-label="Hide this quality"
+                      aria-label={t("Hide this quality")}
                       onClick={() => onMark({ group: s.key, action: "hide", quality: row.quality.key })}
                     >
                       <EyeOff className="size-3.5" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Hide this quality: it no longer counts</TooltipContent>
+                  <TooltipContent>{t("Hide this quality: it no longer counts")}</TooltipContent>
                 </Tooltip>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -909,24 +916,24 @@ function GroupCard({
         )}
         {!parts && s.rows.length === 0 && (
           <p className="text-muted-foreground text-sm">
-            You haven't uploaded any film of this {k.one} yet: the rows by quality show up from the first one. The{" "}
-            {k.byPart.toLowerCase()} view already shows what is on the tracker.
+            
+            {t("You haven't uploaded any film of this {one} yet: the rows by quality show up from the first one. The {view} view already shows what is on the tracker.", { one: k.one, view: k.byPart.toLowerCase() })}
           </p>
         )}
         {!parts && hiddenRows.length > 0 && (
           <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
             <EyeOff className="size-3.5" />
-            {hiddenRows.length === 1 ? "Hidden quality:" : "Hidden qualities:"}
+            {hiddenRows.length === 1 ? t("Hidden quality:") : t("Hidden qualities:")}
             {hiddenRows.map((r) => (
               <Button
                 key={r.quality.key}
                 variant="outline"
                 size="sm"
                 className="h-6 px-2 text-xs"
-                title="Show again"
+                title={t("Show again")}
                 onClick={() => onMark({ group: s.key, action: "hide", quality: r.quality.key }, true)}
               >
-                <Eye /> {r.quality.label || "Unknown quality"}
+                <Eye /> {r.quality.label || t("Unknown quality")}
               </Button>
             ))}
           </div>
@@ -939,24 +946,24 @@ function GroupCard({
 /** A film of a saga or list in the release plan, or the buttons that add it (also with its .torrent files). */
 function PlanPart({ s, tmdbId, title }: { s: GapGroup; tmdbId: number; title: string }) {
   const entry = useContext(Planned).get(tmdbId)
-  const add = useAction(() => api.addPlan(String(tmdbId), "", planSource(s)), "Film added to the plan")
+  const add = useAction(() => api.addPlan(String(tmdbId), "", planSource(s)), t("Film added to the plan"))
   const [withTorrents, setWithTorrents] = useState(false)
   if (entry)
     return (
       <div className="flex items-center gap-2 text-sm">
         <PlanStatusBadge status={entry.status} />
         <a href="#plan" className="text-muted-foreground text-xs hover:underline">
-          Open the plan
+          {t("Open the plan")}
         </a>
       </div>
     )
   return (
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" size="sm" disabled={add.isPending} onClick={() => add.mutate(undefined)}>
-        <ListPlus /> Add to the release plan
+        <ListPlus /> {t("Add to the release plan")}
       </Button>
       <Button variant="outline" size="sm" disabled={add.isPending} onClick={() => setWithTorrents(true)}>
-        <FileUp /> Add with .torrent…
+        <FileUp /> {t("Add with .torrent…")}
       </Button>
       <AddWithTorrentsDialog
         open={withTorrents}
@@ -1018,8 +1025,8 @@ function CellDialog({
             {row
               ? `${cell!.state === "other_quality" ? ": you wanted " : " · "}${row.quality.label}`
               : part!.threshold
-                ? ` · minimum quality of this ${one}: ${thresholdLabel(part!.threshold)}`
-                : ` · minimum quality: ${thresholdLabel(s.threshold)}`}
+                ? t(" · minimum quality of this {one}: {value}", { one, value: thresholdLabel(part!.threshold) })
+                : t(" · minimum quality: {value}", { value: thresholdLabel(s.threshold) })}
           </DialogDescription>
         </DialogHeader>
         {cell?.state === "other_quality" && (
@@ -1032,7 +1039,7 @@ function CellDialog({
           </div>
         )}
         {mark && mark !== "complete" && cell && markScope === "" && (
-          <p className="text-muted-foreground text-xs">Choice made for all qualities, from the {kinds[s.kind].byPart.toLowerCase()} view.</p>
+          <p className="text-muted-foreground text-xs">{t("Choice made for all qualities, from the {kinds} view.", { kinds: kinds[s.kind].byPart.toLowerCase() })}</p>
         )}
         <TorrentLinks
           refs={refs}
@@ -1044,8 +1051,8 @@ function CellDialog({
         {!mine && (
           <p className="text-muted-foreground text-xs">
             {row
-              ? `"This one is fine" and "Ignore" only apply to ${row.quality.label || "this quality"}.`
-              : `"This one is fine" and "Ignore" apply to all qualities, also in the by-quality view.`}
+              ? t("\"This one is fine\" and \"Ignore\" only apply to {quality}.", { quality: row.quality.label || t("this quality") })
+              : t("\"This one is fine\" and \"Ignore\" apply to all qualities, also in the by-quality view.")}
           </p>
         )}
         {unit.tmdbId && !mine ? <PlanPart s={s} tmdbId={unit.tmdbId} title={unit.name} /> : null}
@@ -1053,7 +1060,7 @@ function CellDialog({
           {unit.tmdbId ? (
             <Button variant="ghost" size="sm" asChild>
               <a href={`https://www.themoviedb.org/movie/${unit.tmdbId}`} target="_blank" rel="noreferrer">
-                <ExternalLink /> The film on TMDB
+                <ExternalLink /> {t("The film on TMDB")}
               </a>
             </Button>
           ) : (
@@ -1061,17 +1068,17 @@ function CellDialog({
           )}
           {part && (
             <Button variant="outline" size="sm" className="sm:ml-auto" onClick={() => onThreshold(s, unit, part.threshold)}>
-              <Gauge /> Minimum quality of this {one}…
+              <Gauge /> {t("Minimum quality of this")} {one}…
             </Button>
           )}
           {!mine &&
             (mark === "ignored" ? (
               <Button variant="outline" size="sm" onClick={() => unset("ignore")}>
-                <Undo2 /> Stop ignoring
+                <Undo2 /> {t("Stop ignoring")}
               </Button>
             ) : (
               <Button variant="outline" size="sm" onClick={() => set("ignore")}>
-                <EyeOff /> Ignore: not missing
+                <EyeOff /> {t("Ignore: not missing")}
               </Button>
             ))}
         </DialogFooter>
@@ -1110,7 +1117,7 @@ function BannedDialog({
     }
   }
   // "FLUX, -Arc" → FLUX and Arc, once each whatever the case.
-  const words = (t: string) => t.split(/[\s,;]+/).map((w) => w.replace(/^-+/, "")).filter(Boolean)
+  const words = (item: string) => item.split(/[\s,;]+/).map((w) => w.replace(/^-+/, "")).filter(Boolean)
   const merge = (more: string[]) => {
     const seen = new Set(list.map((g) => g.toLowerCase()))
     const out = [...list]
@@ -1130,23 +1137,21 @@ function BannedDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Banned groups</DialogTitle>
+          <DialogTitle>{t("Banned groups")}</DialogTitle>
           <DialogDescription>
-            Releases by these groups are not enough: if a season or a film is on the tracker only by them, it stays missing
-            but in pink, with less priority. The group is the part after the last "-" of the name. Applies to series, sagas
-            and collections; your own releases never count as banned.
+            {t("Releases by these groups are not enough: if a season or a film is on the tracker only by them, it stays missing but in pink, with less priority. The group is the part after the last \"-\" of the name. Applies to series, sagas and collections; your own releases never count as banned.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={add} className="flex gap-2">
           <Input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="E.g. FLUX, YIFY"
-            aria-label="Groups to ban"
+            placeholder={t("E.g. FLUX, YIFY")}
+            aria-label={t("Groups to ban")}
             className="flex-1"
           />
           <Button type="submit" variant="outline" disabled={!text.trim()}>
-            <Plus /> Add
+            <Plus /> {t("Add")}
           </Button>
         </form>
         {list.length > 0 ? (
@@ -1166,14 +1171,14 @@ function BannedDialog({
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground text-sm">No banned groups.</p>
+          <p className="text-muted-foreground text-sm">{t("No banned groups.")}</p>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button disabled={saving} onClick={() => onSave(text.trim() ? merge(words(text)) : list)}>
-            Save
+            {t("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1196,7 +1201,7 @@ function ListSources({
   const [url, setUrl] = useState("")
   const [removing, setRemoving] = useState<GapListSource | null>(null)
   const add = useAction((u: string) => api.addGapList(u))
-  const remove = useAction((id: number) => api.removeGapList(id), "Collection removed")
+  const remove = useAction((id: number) => api.removeGapList(id), t("Collection removed"))
   const byKey = new Map(groups.map((g) => [g.key, g]))
 
   const submit = (e: React.FormEvent) => {
@@ -1206,7 +1211,7 @@ function ListSources({
       onSuccess: (l) => {
         setUrl("")
         toast.success(`Collection "${l.title || l.path}" added`, {
-          description: "Checking it right away: its films show up shortly.",
+          description: t("Checking it right away: its films show up shortly."),
         })
       },
     })
@@ -1216,11 +1221,10 @@ function ListSources({
     <Card className="gap-3">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Library className="text-muted-foreground size-4" /> Followed collections ({sources.length})
+          <Library className="text-muted-foreground size-4" /> {t("Followed collections (")}{sources.length})
         </CardTitle>
         <CardDescription>
-          Paste the link of a public MDBList list: made by you or by others, even copied from IMDb or Trakt. Every check
-          reads it again, so if it changes on MDBList it changes here too.
+          {t("Paste the link of a public MDBList list: made by you or by others, even copied from IMDb or Trakt. Every check reads it again, so if it changes on MDBList it changes here too.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
@@ -1229,12 +1233,12 @@ function ListSources({
             <Input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://mdblist.com/lists/user/list-name"
-              aria-label="Link of the list on MDBList"
+              placeholder={t("https://mdblist.com/lists/user/list-name")}
+              aria-label={t("Link of the list on MDBList")}
               className="min-w-[240px] flex-1"
             />
             <Button type="submit" disabled={add.isPending || !url.trim()}>
-              <Plus /> Add
+              <Plus /> {t("Add")}
             </Button>
           </form>
         ) : (
@@ -1245,9 +1249,9 @@ function ListSources({
             {sources.map((l) => {
               const g = byKey.get(`${l.source}:${l.path}`)
               const status = !g
-                ? "Waiting for the check"
+                ? t("Waiting for the check")
                 : g.status !== "ok"
-                  ? "List not found on MDBList"
+                  ? t("List not found on MDBList")
                   : `${g.units.length} ${kinds.list.units(g.units.length)} · ${g.mine.length} ${kinds.list.mine(g.mine.length)}${g.hidden ? " · hidden" : ""}`
               return (
                 <li key={l.id} className="flex items-center gap-2 py-1.5 pr-1.5 pl-3">
@@ -1263,11 +1267,11 @@ function ListSources({
                     </div>
                   </div>
                   <Button variant="ghost" size="icon-sm" asChild>
-                    <a href={l.url} target="_blank" rel="noreferrer" aria-label="Open on MDBList">
+                    <a href={l.url} target="_blank" rel="noreferrer" aria-label={t("Open on MDBList")}>
                       <ExternalLink />
                     </a>
                   </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label="Stop following" onClick={() => setRemoving(l)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Stop following")} onClick={() => setRemoving(l)}>
                     <Trash2 />
                   </Button>
                 </li>
@@ -1279,19 +1283,18 @@ function ListSources({
       <AlertDialog open={removing !== null} onOpenChange={(o) => !o && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Stop following "{removing?.title || removing?.path}"?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Stop following \"")}{removing?.title || removing?.path}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              Its results and the choices made on its films (accepted, ignored, minimum quality) go away. The list on
-              MDBList stays as it is.
+              {t("Its results and the choices made on its films (accepted, ignored, minimum quality) go away. The list on MDBList stays as it is.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90 text-white"
               onClick={() => removing && remove.mutate(removing.id)}
             >
-              Stop following
+              {t("Stop following")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1404,7 +1407,7 @@ function GapList({
   }, [visibleGroups, query, quality, onlyMissing, kind, layout])
 
   const stats = useMemo(() => {
-    const t = visibleGroups
+    const item = visibleGroups
       .map((s) => {
         if (byPart(s, layout)) {
           const p = s.partTotals
@@ -1417,12 +1420,12 @@ function GapList({
       })
       .filter((x) => x !== null)
     return {
-      groups: t.length,
-      withMissing: t.filter((x) => x.missing > x.banned).length,
-      available: t.reduce((n, x) => n + x.available, 0),
-      banned: t.reduce((n, x) => n + x.banned, 0),
-      other: t.reduce((n, x) => n + x.other, 0),
-      absent: t.reduce((n, x) => n + x.absent, 0),
+      groups: item.length,
+      withMissing: item.filter((x) => x.missing > x.banned).length,
+      available: item.reduce((n, x) => n + x.available, 0),
+      banned: item.reduce((n, x) => n + x.banned, 0),
+      other: item.reduce((n, x) => n + x.other, 0),
+      absent: item.reduce((n, x) => n + x.absent, 0),
     }
   }, [visibleGroups, quality, layout])
 
@@ -1436,29 +1439,29 @@ function GapList({
 
   const statCards: { label: string; value: number; icon: React.ElementType; tone?: string }[] = [
     { label: k.noun, value: stats.groups, icon: Layers },
-    { label: "With missing", value: stats.withMissing, icon: TriangleAlert, tone: "text-amber-600 dark:text-amber-400" },
+    { label: t("With missing"), value: stats.withMissing, icon: TriangleAlert, tone: "text-amber-600 dark:text-amber-400" },
     {
-      label: grid ? "By others, same quality" : "By others, above threshold",
+      label: grid ? t("By others, same quality") : t("By others, above threshold"),
       value: stats.available,
       icon: Users,
       tone: "text-emerald-600 dark:text-emerald-400",
     },
-    { label: "Banned groups only", value: stats.banned, icon: Ban, tone: "text-pink-600 dark:text-pink-400" },
+    { label: t("Banned groups only"), value: stats.banned, icon: Ban, tone: "text-pink-600 dark:text-pink-400" },
     {
-      label: grid ? "Other quality only" : "Below threshold",
+      label: grid ? t("Other quality only") : t("Below threshold"),
       value: stats.other,
       icon: grid ? Shuffle : ArrowDown,
       tone: "text-amber-600 dark:text-amber-400",
     },
-    { label: "Absent from the tracker", value: stats.absent, icon: X, tone: "text-destructive" },
+    { label: t("Absent from the tracker"), value: stats.absent, icon: X, tone: "text-destructive" },
   ]
 
-  const saveThreshold = (t: GapThreshold) => {
+  const saveThreshold = (item: GapThreshold) => {
     if (!editing) return
-    if (editing.key === null) savePrefs.mutate({ ...prefs, ...t }, { onSuccess: () => setEditing(null) })
+    if (editing.key === null) savePrefs.mutate({ ...prefs, ...item }, { onSuccess: () => setEditing(null) })
     else
       mark.mutate(
-        { input: { group: editing.key, action: "threshold", unit: editing.unit, threshold: t } },
+        { input: { group: editing.key, action: "threshold", unit: editing.unit, threshold: item } },
         { onSuccess: () => setEditing(null) }
       )
   }
@@ -1490,7 +1493,7 @@ function GapList({
             className={cn("h-7", grid && "bg-background")}
             onClick={() => reset(onLayout)("grid")}
           >
-            <Grid3x3 /> By quality
+            <Grid3x3 /> {t("By quality")}
           </Button>
         </div>
         <div className="relative min-w-[200px] flex-1">
@@ -1503,7 +1506,7 @@ function GapList({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All qualities</SelectItem>
+              <SelectItem value="all">{t("All qualities")}</SelectItem>
               {groups.map((g) => (
                 <SelectItem key={g} value={g}>
                   {g}
@@ -1515,14 +1518,14 @@ function GapList({
           <Button
             variant="outline"
             onClick={() =>
-              setEditing({ key: null, title: "Minimum quality", initial: prefs, custom: false })
+              setEditing({ key: null, title: t("Minimum quality"), initial: prefs, custom: false })
             }
           >
-            <Gauge /> Minimum: {thresholdLabel(prefs)}
+            <Gauge /> {t("Minimum:")} {thresholdLabel(prefs)}
           </Button>
         )}
-        <Button variant="outline" onClick={() => setEditingBanned(true)} title="Groups whose releases are not enough">
-          <Ban /> Banned groups{bannedGroups.length > 0 && `: ${bannedGroups.length}`}
+        <Button variant="outline" onClick={() => setEditingBanned(true)} title={t("Groups whose releases are not enough")}>
+          <Ban /> {t("Banned groups")}{bannedGroups.length > 0 && `: ${bannedGroups.length}`}
         </Button>
         <div className="flex items-center gap-2 px-1">
           <Switch
@@ -1531,14 +1534,14 @@ function GapList({
             disabled={savePrefs.isPending}
             onCheckedChange={(v) => savePrefs.mutate({ ...prefs, othersCount: v })}
           />
-          <Label htmlFor={`others-count-${kind}`} className="whitespace-nowrap" title="What others uploaded doesn't count as missing">
-            Count others' uploads
+          <Label htmlFor={`others-count-${kind}`} className="whitespace-nowrap" title={t("What others uploaded doesn't count as missing")}>
+            {t("Count others' uploads")}
           </Label>
         </div>
         <div className="flex items-center gap-2 px-1">
           <Switch id={`missing-only-${kind}`} checked={onlyMissing} onCheckedChange={reset(setOnlyMissing)} />
           <Label htmlFor={`missing-only-${kind}`} className="whitespace-nowrap">
-            Only with missing
+            {t("Only with missing")}
           </Label>
         </div>
       </div>
@@ -1546,14 +1549,13 @@ function GapList({
       {stale && (
         <AlertBox>
           <RefreshCw />
-          <AlertTitle>A new check is needed</AlertTitle>
+          <AlertTitle>{t("A new check is needed")}</AlertTitle>
           <AlertDescription>
             <span>
-              These results come from a check made before the {k.byPart.toLowerCase()} view: until the next check they are
-              shown by quality.{" "}
+              {t("These results come from a check made before the")} {k.byPart.toLowerCase()} {t("view: until the next check they are shown by quality.")}{" "}
               {onCheck && (
                 <Button variant="link" className="h-auto p-0" onClick={onCheck}>
-                  Check now
+                  {t("Check now")}
                 </Button>
               )}
             </span>
@@ -1573,7 +1575,7 @@ function GapList({
                 ? k.checking
                 : checkedAt
                   ? k.empty
-                  : "No check yet: start one with Check now, or wait for the nightly one."
+                  : t("No check yet: start one with Check now, or wait for the nightly one.")
               : k.noMatch}
           </CardContent>
         </Card>
@@ -1589,7 +1591,7 @@ function GapList({
           onThreshold={(g) =>
             setEditing({
               key: g.key,
-              title: `Minimum quality: ${g.title}`,
+              title: t("Minimum quality: {title}", { title: g.title }),
               initial: g.customThreshold ? g.threshold : prefs,
               custom: g.customThreshold,
             })
@@ -1617,12 +1619,12 @@ function GapList({
         <Card className="gap-3">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <EyeOff className="text-muted-foreground size-4" /> Hidden ({hidden.length})
+              <EyeOff className="text-muted-foreground size-4" /> {t("Hidden (")}{hidden.length})
               <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setShowHidden(!showHidden)}>
-                {showHidden ? "Close" : "Show the list"}
+                {showHidden ? t("Close") : t("Show the list")}
               </Button>
             </CardTitle>
-            <CardDescription>They count neither in the numbers above nor among the missing.</CardDescription>
+            <CardDescription>{t("They count neither in the numbers above nor among the missing.")}</CardDescription>
           </CardHeader>
           {showHidden && (
             <CardContent>
@@ -1635,11 +1637,12 @@ function GapList({
                     </span>
                     {missingIn(s, layout) > 0 && (
                       <span className="text-muted-foreground text-xs">
-                        {missingIn(s, layout)} missing
+                        
+                        {t("{missingIn} missing", { missingIn: missingIn(s, layout) })}
                       </span>
                     )}
                     <Button variant="outline" size="sm" onClick={() => onMark({ group: s.key, action: "hide" }, true)}>
-                      <Eye /> Show
+                      <Eye /> {t("Show")}
                     </Button>
                   </li>
                 ))}
@@ -1695,7 +1698,7 @@ function GapList({
           setEditing({
             key: g.key,
             unit: unit.id,
-            title: `Minimum quality: ${g.title} · ${unit.name}`,
+            title: t("Minimum quality: {title} · {name}", { title: g.title, name: unit.name }),
             initial: own ?? g.threshold,
             custom: !!own,
           })
@@ -1714,16 +1717,18 @@ function GapList({
         title={editing?.title ?? ""}
         description={
           editing?.key === null
-            ? `Below this quality ${kind === "series" ? "a season" : "a film"} counts as missing, even if you uploaded it. Applies to ${k.noun.toLowerCase()} without a minimum quality of their own.`
+            ? kind === "series"
+              ? t("Below this quality a season counts as missing, even if you uploaded it. Applies to {noun} without a minimum quality of their own.", { noun: k.noun.toLowerCase() })
+              : t("Below this quality a film counts as missing, even if you uploaded it. Applies to {noun} without a minimum quality of their own.", { noun: k.noun.toLowerCase() })
             : editing?.unit
-              ? `Only for this ${kind === "series" ? "season" : "film"}, instead of the minimum quality of the ${k.one} (${thresholdLabel(all.find((g) => g.key === editing.key)?.threshold ?? prefs)}): e.g. the shorts of a saga you don't want in Remux.`
-              : `Only for this ${k.one}, instead of the general minimum quality (${thresholdLabel(prefs)}).`
+              ? t(kind === "series" ? "Only for this season, instead of the minimum quality of the {one} ({quality}): e.g. the shorts of a saga you don't want in Remux." : "Only for this film, instead of the minimum quality of the {one} ({quality}): e.g. the shorts of a saga you don't want in Remux.", { one: k.one, quality: thresholdLabel(all.find((g) => g.key === editing.key)?.threshold ?? prefs) })
+              : t("Only for this {one}, instead of the general minimum quality ({value}).", { one: k.one, value: thresholdLabel(prefs) })
         }
         initial={editing?.initial ?? prefs}
         types={types}
         resolutions={resolutions}
         onSave={saveThreshold}
-        resetLabel={editing?.unit ? `Use the one of the ${k.one}` : undefined}
+        resetLabel={editing?.unit ? t("Use the one of the {one}", { one: k.one }) : undefined}
         onReset={
           editing?.key && editing.custom
             ? () =>
@@ -1763,8 +1768,8 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
   const run = () =>
     check.mutate(undefined, {
       onSuccess: () =>
-        toast.success("Check started", {
-          description: "Seasons, sagas and collections from TMDB and MDBList and torrents from the tracker are being read in the background.",
+        toast.success(t("Check started"), {
+          description: t("Seasons, sagas and collections from TMDB and MDBList and torrents from the tracker are being read in the background."),
         }),
     })
 
@@ -1773,7 +1778,7 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
   if (failed)
     return (
       <Card>
-        <CardContent className="text-destructive py-6 text-center text-sm">Loading failed: {failed.message}</CardContent>
+        <CardContent className="text-destructive py-6 text-center text-sm">{t("Loading failed: {message}", { message: failed.message })}</CardContent>
       </Card>
     )
 
@@ -1782,11 +1787,11 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CloudOff className="size-4" /> Missing seasons and films check not enabled
+            <CloudOff className="size-4" /> {t("Missing seasons and films check not enabled")}
           </CardTitle>
           <CardDescription>
-            {data.disabledReason} From then on, every night bookrr checks the series you uploaded at least one season of,
-            the sagas you uploaded at least one film of and the collections you follow.
+            
+            {t("{disabledReason} From then on, every night bookrr checks the series you uploaded at least one season of, the sagas you uploaded at least one film of and the collections you follow.", { disabledReason: data.disabledReason })}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -1800,7 +1805,7 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
         <div className="flex flex-wrap items-center gap-2">
           <TabsList>
             <TabsTrigger value="series">
-              <Tv /> TV series
+              <Tv /> {t("TV series")}
               {missingOf(seriesAll, "series") > 0 && (
                 <Badge variant="warning" className="ml-1 px-1.5">
                   {missingOf(seriesAll, "series")}
@@ -1808,7 +1813,7 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
               )}
             </TabsTrigger>
             <TabsTrigger value="sagas">
-              <Clapperboard /> Sagas
+              <Clapperboard /> {t("Sagas")}
               {missingOf(sagasAll, "saga") > 0 && (
                 <Badge variant="warning" className="ml-1 px-1.5">
                   {missingOf(sagasAll, "saga")}
@@ -1816,7 +1821,7 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
               )}
             </TabsTrigger>
             <TabsTrigger value="lists">
-              <Library /> Collections
+              <Library /> {t("Collections")}
               {missingOf(listsAll, "list") > 0 && (
                 <Badge variant="warning" className="ml-1 px-1.5">
                   {missingOf(listsAll, "list")}
@@ -1836,13 +1841,13 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
                 </span>
               </TooltipTrigger>
               <TooltipContent>
-                {state?.lastResult || "No check yet"}
-                {data?.checkAt && ` · every night at ${data.checkAt}`}
+                {state?.lastResult || t("No check yet")}
+                {data?.checkAt && t(" · every night at {checkAt}", { checkAt: data.checkAt })}
               </TooltipContent>
             </Tooltip>
             {data?.enabled && (
               <Button variant="outline" size="sm" disabled={running} onClick={run}>
-                <RefreshCw className={cn(running && "animate-spin")} /> Check now
+                <RefreshCw className={cn(running && "animate-spin")} /> {t("Check now")}
               </Button>
             )}
           </div>
@@ -1851,14 +1856,14 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
         {data && !data.enabled && (
           <AlertBox variant="warning">
             <CloudOff />
-            <AlertTitle>Check not enabled</AlertTitle>
-            <AlertDescription>These results are no longer updated. {data.disabledReason}</AlertDescription>
+            <AlertTitle>{t("Check not enabled")}</AlertTitle>
+            <AlertDescription>{t("These results are no longer updated. {disabledReason}", { disabledReason: data.disabledReason })}</AlertDescription>
           </AlertBox>
         )}
         {state?.lastError && (
           <AlertBox variant="destructive">
             <TriangleAlert />
-            <AlertTitle>Last check failed</AlertTitle>
+            <AlertTitle>{t("Last check failed")}</AlertTitle>
             <AlertDescription>{state.lastError}</AlertDescription>
           </AlertBox>
         )}

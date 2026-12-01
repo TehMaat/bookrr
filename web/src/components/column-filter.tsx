@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { parseBytes } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /** "From" and "to" of a numeric or date column, as typed: empty means no bound. */
 export type Range = { min: string; max: string }
@@ -119,10 +120,10 @@ export function ColumnFilter({
       </PopoverTrigger>
       <PopoverContent align={align} className="grid w-64 gap-3 p-3 font-normal">
         <div className="flex h-6 items-center justify-between gap-2">
-          <span className="text-sm font-medium">Filter: {label}</span>
+          <span className="text-sm font-medium">{t("Filter: {label}", { label })}</span>
           {active && (
             <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onClear}>
-              <X /> Clear
+              <X /> {t("Clear")}
             </Button>
           )}
         </div>
@@ -162,7 +163,7 @@ export function OptionsFilter({
   return (
     <div className="grid gap-1">
       {title && <div className="text-muted-foreground px-1.5 text-xs font-medium">{title}</div>}
-      {options.length === 0 && <span className="text-muted-foreground px-1.5 text-xs">No items</span>}
+      {options.length === 0 && <span className="text-muted-foreground px-1.5 text-xs">{t("No items")}</span>}
       <div className="grid max-h-56 gap-0.5 overflow-y-auto">
         {options.map((o) => (
           <label
@@ -190,7 +191,7 @@ export function RangeFilter({
   onChange,
   type = "text",
   parse,
-  placeholders = ["From", "To"],
+  placeholders = [t("From"), t("To")],
 }: {
   title?: string
   value: Range
@@ -205,23 +206,23 @@ export function RangeFilter({
     return (
       <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5">
         {title && <div className="text-muted-foreground col-span-2 text-xs font-medium">{title}</div>}
-        <span className="text-muted-foreground text-xs">From</span>
+        <span className="text-muted-foreground text-xs">{t("From")}</span>
         <Input
           autoFocus
           type="date"
           value={value.min}
           max={value.max || undefined}
           onChange={(e) => onChange({ ...value, min: e.target.value })}
-          aria-label="From day"
+          aria-label={t("From day")}
           className="h-8"
         />
-        <span className="text-muted-foreground text-xs">To</span>
+        <span className="text-muted-foreground text-xs">{t("To")}</span>
         <Input
           type="date"
           value={value.max}
           min={value.min || undefined}
           onChange={(e) => onChange({ ...value, max: e.target.value })}
-          aria-label="To day"
+          aria-label={t("To day")}
           className="h-8"
         />
       </div>
@@ -263,7 +264,7 @@ export function ActiveFilters({ count, onClear }: { count: number; onClear: () =
       <ListFilter className="text-primary size-3.5" />
       {count === 1 ? "1 column filter" : `${count} column filters`}
       <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onClear}>
-        <X /> Clear
+        <X /> {t("Clear")}
       </Button>
     </span>
   )

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { api, type Torrent } from "@/lib/api"
 import { formatBytes, formatDate } from "@/lib/format"
 import { useAction } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 /**
  * Lets the user pick on the tracker the torrent a hand-entered one refers
@@ -41,19 +42,19 @@ export function TrackerPickDialog({
     retry: false,
   })
   const choose = useAction(async (id: string) => {
-    const t = await api.trackerMatch(torrent.hash, id)
-    onPicked(t.hash)
+    const item = await api.trackerMatch(torrent.hash, id)
+    onPicked(item.hash)
     onOpenChange(false)
-    return t
-  }, "Hash and .torrent file saved")
+    return item
+  }, t("Hash and .torrent file saved"))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Pick the torrent on the tracker</DialogTitle>
+          <DialogTitle>{t("Pick the torrent on the tracker")}</DialogTitle>
           <DialogDescription className="break-all">
-            Torrent in bookrr: <span className="text-foreground font-medium">{torrent.name}</span>
+            {t("Torrent in bookrr:")} <span className="text-foreground font-medium">{torrent.name}</span>
             {torrent.size > 0 && <> · {formatBytes(torrent.size)}</>}
           </DialogDescription>
         </DialogHeader>
@@ -68,21 +69,21 @@ export function TrackerPickDialog({
           <Input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Search the tracker for something else (empty = by name, e.g. Starfall Courier 2019)"
+            placeholder={t("Search the tracker for something else (empty = by name, e.g. Starfall Courier 2019)")}
           />
           <Button type="submit" variant="outline">
-            <Search /> Search
+            <Search /> {t("Search")}
           </Button>
         </form>
 
         <div className="max-h-96 overflow-auto">
           {candidates.isFetching ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">Searching the tracker…</p>
+            <p className="text-muted-foreground py-6 text-center text-sm">{t("Searching the tracker…")}</p>
           ) : candidates.isError ? (
             <p className="text-destructive py-6 text-center text-sm">{candidates.error.message}</p>
           ) : candidates.data?.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">
-              No torrents found: try searching only title and year.
+              {t("No torrents found: try searching only title and year.")}
             </p>
           ) : (
             <ul className="grid gap-2">
@@ -93,13 +94,13 @@ export function TrackerPickDialog({
                     <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                       {c.match ? (
                         <Badge variant="success">
-                          <Check /> Same release
+                          <Check /> {t("Same release")}
                         </Badge>
                       ) : (
-                        <Badge variant="secondary">{c.score}% words in common</Badge>
+                        <Badge variant="secondary">{t("{score}% words in common", { score: c.score })}</Badge>
                       )}
                       <span>{formatBytes(c.size)}</span>
-                      {c.createdAt && <span>uploaded on {formatDate(c.createdAt)}</span>}
+                      {c.createdAt && <span>{t("uploaded on {formatDate}", { formatDate: formatDate(c.createdAt) })}</span>}
                       {c.detailsLink && (
                         <a
                           href={c.detailsLink}
@@ -107,13 +108,13 @@ export function TrackerPickDialog({
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 underline-offset-2 hover:underline"
                         >
-                          <ExternalLink className="size-3" /> Open on the tracker
+                          <ExternalLink className="size-3" /> {t("Open on the tracker")}
                         </a>
                       )}
                     </div>
                   </div>
                   <Button size="sm" disabled={choose.isPending} onClick={() => choose.mutate(c.id)}>
-                    <Check /> Use this
+                    <Check /> {t("Use this")}
                   </Button>
                 </li>
               ))}

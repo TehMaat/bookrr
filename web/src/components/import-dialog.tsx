@@ -14,9 +14,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { api, type Adopter, type Disk, type ImportResult, type TorrentInput } from "@/lib/api"
 import { parseCsv, toCsv } from "@/lib/csv"
-import { formatBytes, parseBytes, plural } from "@/lib/format"
+import { formatBytes, parseBytes } from "@/lib/format"
 import { buildTorrentInput, isValidHash, type ManualFields } from "@/lib/manual"
 import { useAdopters, useDisks, useInfo, useRefreshAll } from "@/lib/queries"
+import { t, tn } from "@/lib/i18n"
 
 /**
  * Accepted header names for each field, compared without case, accents, spaces and punctuation. The Italian ones are
@@ -77,7 +78,7 @@ function parse(text: string, disks: Disk[], adopters: Adopter[], defaultDisk: nu
     }
   })
   if (idx.name === undefined) {
-    return { rows: [], error: 'The first line must hold the column headers, at least "Name".' }
+    return { rows: [], error: t("The first line must hold the column headers, at least \"Name\".") }
   }
 
   const rows = table.slice(1).map((cells, i): ParsedRow => {
@@ -97,8 +98,8 @@ function parse(text: string, disks: Disk[], adopters: Adopter[], defaultDisk: nu
         diskLabel = diskValue
         errors.push(
           found.length === 0
-            ? `disk "${diskValue}" not found: create it first in the Disks page`
-            : `"${diskValue}" matches several disks: use the serial number`
+            ? t("disk \"{diskValue}\" not found: create it first in the Disks page", { diskValue })
+            : t("\"{diskValue}\" matches several disks: use the serial number", { diskValue })
         )
       }
     }
@@ -108,14 +109,14 @@ function parse(text: string, disks: Disk[], adopters: Adopter[], defaultDisk: nu
     if (adopterValue) {
       const a = adopters.find((a) => a.name.toLowerCase() === adopterValue.toLowerCase())
       if (a) adopterId = a.id
-      else errors.push(`adopter "${adopterValue}" not found: create it first in the Adopters page`)
+      else errors.push(t("adopter \"{adopterValue}\" not found: create it first in the Adopters page", { adopterValue }))
     }
 
     let personal = defaultPersonal
     const personalValue = get("personal").toLowerCase()
     if (truthy.has(personalValue)) personal = true
     else if (falsy.has(personalValue)) personal = false
-    else if (personalValue) errors.push(`Personal Release "${get("personal")}" not recognized (use yes/no)`)
+    else if (personalValue) errors.push(t("Personal Release \"{value}\" not recognized (use yes/no)", { value: get("personal") }))
 
     const fields: ManualFields = {
       name: get("name"),
@@ -129,7 +130,7 @@ function parse(text: string, disks: Disk[], adopters: Adopter[], defaultDisk: nu
     }
     if (!fields.name) errors.push("name missing")
     if (!isValidHash(fields.hash)) errors.push("invalid info hash: 40 or 64 hex characters needed")
-    if (fields.size && parseBytes(fields.size) === 0) errors.push(`size "${fields.size}" not readable`)
+    if (fields.size && parseBytes(fields.size) === 0) errors.push(t("size \"{size}\" not readable", { size: fields.size }))
     if (!diskId && !fields.archive.path && !diskValue) errors.push("disk or path missing")
 
     return { line: i + 2, fields, diskLabel, errors }
@@ -204,12 +205,12 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     mutationFn: () => api.importTorrents(items, false),
     onSuccess: (res) => {
       if (res.imported > 0) {
-        toast.success(`${plural(res.imported, "torrent")} imported`)
+        toast.success(`${tn(res.imported, "{n} torrent", "{n} torrents")} imported`)
         refresh()
         onOpenChange(false)
       } else {
         setRejected(res)
-        toast.error("Import cancelled: fix the flagged rows")
+        toast.error(t("Import cancelled: fix the flagged rows"))
       }
     },
     onError: (err: Error) => toast.error(err.message),
@@ -226,19 +227,17 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Import archived torrents</DialogTitle>
+          <DialogTitle>{t("Import archived torrents")}</DialogTitle>
           <DialogDescription>
-            Load or paste a CSV file (also exported from Excel): each row is saved exactly as if you entered it with
-            "Add". Columns: Name (required), Hash, Size, Tags, Personal Release, Notes, Disk (name or serial number),
-            Path, Archive notes, Adopted by.
+            {t("Load or paste a CSV file (also exported from Excel): each row is saved exactly as if you entered it with \"Add\". Columns: Name (required), Hash, Size, Tags, Personal Release, Notes, Disk (name or serial number), Path, Archive notes, Adopted by.")}
             {info.data?.unit3d &&
-              " If the hash is missing, after the import bookrr looks it up by name on the configured UNIT3D tracker."}
+              t(" If the hash is missing, after the import bookrr looks it up by name on the configured UNIT3D tracker.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
-            <Label htmlFor="import-file">CSV file</Label>
+            <Label htmlFor="import-file">{t("CSV file")}</Label>
             <Input
               id="import-file"
               type="file"
@@ -248,11 +247,11 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           </div>
           <div className="flex items-end">
             <Button type="button" variant="outline" onClick={downloadTemplate}>
-              <Download /> Download template
+              <Download /> {t("Download template")}
             </Button>
           </div>
           <div className="grid gap-2 sm:col-span-2">
-            <Label htmlFor="import-text">Or paste here</Label>
+            <Label htmlFor="import-text">{t("Or paste here")}</Label>
             <Textarea
               id="import-text"
               value={text}
@@ -262,7 +261,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             />
           </div>
           <div className="grid gap-2">
-            <Label>Disk for rows without a disk</Label>
+            <Label>{t("Disk for rows without a disk")}</Label>
             <Select
               value={defaultDisk ? String(defaultDisk) : "none"}
               onValueChange={(v) => setDefaultDisk(v === "none" ? null : Number(v))}
@@ -271,11 +270,11 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">None (given in the file)</SelectItem>
+                <SelectItem value="none">{t("None (given in the file)")}</SelectItem>
                 {disks.data?.map((d) => (
                   <SelectItem key={d.id} value={String(d.id)}>
                     {d.label}
-                    {d.serial && <span className="text-muted-foreground font-mono text-xs">SN {d.serial}</span>}
+                    {d.serial && <span className="text-muted-foreground font-mono text-xs">{t("SN {serial}", { serial: d.serial })}</span>}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -287,7 +286,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               checked={defaultPersonal}
               onCheckedChange={setDefaultPersonal}
             />
-            <Label htmlFor="import-personal">Personal Release when the column is empty</Label>
+            <Label htmlFor="import-personal">{t("Personal Release when the column is empty")}</Label>
           </div>
         </div>
 
@@ -298,11 +297,11 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
-                  <TableHead>Row</TableHead>
-                  <TableHead className="w-full">Name</TableHead>
-                  <TableHead className="text-right">Size</TableHead>
-                  <TableHead>Archived on</TableHead>
-                  <TableHead className="min-w-[260px]">Result</TableHead>
+                  <TableHead>{t("Row")}</TableHead>
+                  <TableHead className="w-full">{t("Name")}</TableHead>
+                  <TableHead className="text-right">{t("Size")}</TableHead>
+                  <TableHead>{t("Archived on")}</TableHead>
+                  <TableHead className="min-w-[260px]">{t("Result")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -325,10 +324,10 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                           </span>
                         ) : server ? (
                           <Badge variant="success">
-                            <CircleCheck /> OK
+                            <CircleCheck /> {t("OK")}
                           </Badge>
                         ) : (
-                          <span className="text-muted-foreground text-xs">checking…</span>
+                          <span className="text-muted-foreground text-xs">{t("checking…")}</span>
                         )}
                       </TableCell>
                     </TableRow>
@@ -338,25 +337,25 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             </Table>
             {parsed.rows.length > PREVIEW_LIMIT && (
               <p className="text-muted-foreground border-t px-3 py-2 text-xs">
-                Preview of the first {PREVIEW_LIMIT} rows of {parsed.rows.length}
-                {errorCount > 0 && ` · rows with errors in total: ${errorCount}`}.
+                {t("Preview of the first")} {PREVIEW_LIMIT} {t("rows of")} {parsed.rows.length}
+                {errorCount > 0 && t(" · rows with errors in total: {errorCount}", { errorCount })}.
               </p>
             )}
           </div>
         )}
-        {check.isError && <p className="text-destructive text-sm">Check failed: {check.error.message}</p>}
+        {check.isError && <p className="text-destructive text-sm">{t("Check failed: {message}", { message: check.error.message })}</p>}
 
         <DialogFooter className="items-center">
           {parsed.rows.length > 0 && (
             <span className="text-muted-foreground mr-auto text-sm">
-              {plural(parsed.rows.length, "row")}{errorCount > 0 && <span className="text-destructive"> · {errorCount} with errors</span>}
+              {tn(parsed.rows.length, "{n} row", "{n} rows")}{errorCount > 0 && <span className="text-destructive">  {t("· {errorCount} with errors", { errorCount })}</span>}
             </span>
           )}
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="button" disabled={!ready || run.isPending} onClick={() => run.mutate()}>
-            <Upload /> Import {items.length > 0 ? items.length : ""}
+            <Upload /> {t("Import")} {items.length > 0 ? items.length : ""}
           </Button>
         </DialogFooter>
       </DialogContent>

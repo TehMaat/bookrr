@@ -4,6 +4,11 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-12-01
+
+### New
+- The interface is getting ready for Italian (#95): every text now goes through the translations, dates and numbers included. Nothing changes yet: bookrr stays in English until the language can be chosen in the Settings.
+
 ## [0.44.0] - 2026-12-01
 
 ### New

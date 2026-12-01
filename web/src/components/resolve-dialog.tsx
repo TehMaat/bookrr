@@ -11,14 +11,15 @@ import { api, type Alert, type ArchiveInput, type ResolveInput } from "@/lib/api
 import { formatDate } from "@/lib/format"
 import { useAction, useAdopters, useDisks } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 type Kind = "disk" | "adopted" | "deleted" | "other"
 
 const kinds: { value: Kind; label: string; icon: React.ElementType }[] = [
-  { value: "disk", label: "Moved to a disk", icon: Archive },
-  { value: "adopted", label: "Adopted by someone", icon: HandHeart },
-  { value: "deleted", label: "Deleted", icon: Trash2 },
-  { value: "other", label: "Other", icon: MessageSquareText },
+  { value: "disk", label: t("Moved to a disk"), icon: Archive },
+  { value: "adopted", label: t("Adopted by someone"), icon: HandHeart },
+  { value: "deleted", label: t("Deleted"), icon: Trash2 },
+  { value: "other", label: t("Other"), icon: MessageSquareText },
 ]
 
 /** Asks where the torrents of one or more alerts went; `alerts` empty means closed. */
@@ -45,7 +46,7 @@ export function ResolveDialog({ alerts, onClose }: { alerts: Alert[]; onClose: (
   const resolve = useAction(
     (r: ResolveInput) =>
       alerts.length === 1 ? api.resolveAlert(alerts[0].id, r) : api.resolveAlerts(alerts.map((a) => a.id), r),
-    alerts.length === 1 ? "Location saved" : `Location saved for ${alerts.length} releases`
+    alerts.length === 1 ? t("Location saved") : t("Location saved for {length} releases", { length: alerts.length })
   )
 
   const disk = disks.data?.find((d) => d.id === archive.diskId)
@@ -62,13 +63,14 @@ export function ResolveDialog({ alerts, onClose }: { alerts: Alert[]; onClose: (
     const r: ResolveInput = { resolution: "" }
     if (kind === "disk") {
       r.archive = archive
-      parts.push(`Moved to ${disk ? `${disk.label}${disk.serial ? ` (SN ${disk.serial})` : ""}` : "archive"}${archive.path ? ` · ${archive.path}` : ""}`)
+      const where = disk ? `${disk.label}${disk.serial ? ` (SN ${disk.serial})` : ""}` : t("archive")
+      parts.push(t("Moved to {where}", { where }) + (archive.path ? ` · ${archive.path}` : ""))
     }
     if ((kind === "disk" || kind === "adopted") && adopter) {
       r.adoption = { adopterId: adopter.id, notes: "" }
-      parts.push(`Adopted by ${adopter.name}`)
+      parts.push(t("Adopted by {name}", { name: adopter.name }))
     }
-    if (kind === "deleted") parts.push("Permanently deleted")
+    if (kind === "deleted") parts.push(t("Permanently deleted"))
     if (note.trim()) parts.push(note.trim())
     r.resolution = parts.join(" — ")
     resolve.mutate(r, { onSuccess: onClose })
@@ -79,17 +81,17 @@ export function ResolveDialog({ alerts, onClose }: { alerts: Alert[]; onClose: (
       <DialogContent className="sm:max-w-xl">
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>{alert ? "Where was it moved?" : `Where were ${alerts.length} releases moved?`}</DialogTitle>
+            <DialogTitle>{alert ? t("Where was it moved?") : t("Where were {length} releases moved?", { length: alerts.length })}</DialogTitle>
             {alert ? (
               <DialogDescription className="break-all">
                 <span className="text-foreground font-medium">{alert.torrentName}</span>
                 <br />
-                {alert.message} · {formatDate(alert.createdAt)} · via {alert.source === "s3" ? "bucket read" : alert.source === "webhook" ? "webhook" : "sync"}
+                {alert.message} · {formatDate(alert.createdAt)} {t("· via")} {alert.source === "s3" ? "bucket read" : alert.source === "webhook" ? "webhook" : "sync"}
               </DialogDescription>
             ) : (
               <DialogDescription asChild>
                 <div>
-                  The same location will be saved for all of them:
+                  {t("The same location will be saved for all of them:")}
                   <ul className="mt-1.5 max-h-32 overflow-y-auto rounded-md border px-3 py-1.5">
                     {alerts.map((a) => (
                       <li key={a.id} className="text-foreground truncate text-xs font-medium" title={a.torrentName}>
@@ -123,22 +125,22 @@ export function ResolveDialog({ alerts, onClose }: { alerts: Alert[]; onClose: (
 
           {(kind === "disk" || kind === "adopted") && (
             <div className="grid gap-2">
-              <Label htmlFor="adopted-by">{kind === "adopted" ? "Who adopted it? *" : "Also adopted by (optional)"}</Label>
+              <Label htmlFor="adopted-by">{kind === "adopted" ? t("Who adopted it? *") : t("Also adopted by (optional)")}</Label>
               <AdopterSelect id="adopted-by" value={adopterId} onChange={setAdopterId} />
             </div>
           )}
 
           <div className="grid gap-2">
-            <Label htmlFor="resolve-note">{kind === "other" ? "What happened? *" : "Notes"}</Label>
+            <Label htmlFor="resolve-note">{kind === "other" ? t("What happened? *") : t("Notes")}</Label>
             <Textarea id="resolve-note" value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Later
+              {t("Later")}
             </Button>
             <Button type="submit" disabled={!valid || resolve.isPending}>
-              Confirm
+              {t("Confirm")}
             </Button>
           </DialogFooter>
         </form>

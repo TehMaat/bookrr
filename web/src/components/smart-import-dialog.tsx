@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { api, type Disk, type SmartResult } from "@/lib/api"
 import { formatBytes, formatHours, healthVariant } from "@/lib/format"
 import { useAction, useDisks } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 const NEW = "new"
 
@@ -46,7 +47,7 @@ export function SmartImportDialog({
 
   const save = useAction(
     () => api.importSmart(report, target === NEW ? { newLabel: label } : { id: Number(target) }),
-    target === NEW ? "Disk created from SMART data" : "Disk updated from SMART data"
+    target === NEW ? t("Disk created from SMART data") : t("Disk updated from SMART data")
   )
 
   const analyze = async (e: React.FormEvent) => {
@@ -89,12 +90,11 @@ export function SmartImportDialog({
         {!preview ? (
           <form onSubmit={analyze} className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>{disk ? `Update "${disk.label}" from SMART` : "Import from SMART"}</DialogTitle>
+              <DialogTitle>{disk ? `Update "${disk.label}" from SMART` : t("Import from SMART")}</DialogTitle>
               <DialogDescription>
-                Run <code className="font-mono">sudo smartctl -a /dev/sdX</code> (or <code className="font-mono">-x</code>,{" "}
-                <code className="font-mono">-j</code> for JSON) and paste the output here. Text copied from CrystalDiskInfo
-                works too.
-                {!disk && " If a disk with the same serial number already exists it is updated, otherwise a new one is created."}
+                {t("Run")} <code className="font-mono">sudo smartctl -a /dev/sdX</code> {t("(or")} <code className="font-mono">-x</code>,{" "}
+                <code className="font-mono">-j</code> {t("for JSON) and paste the output here. Text copied from CrystalDiskInfo works too.")}
+                {!disk && t(" If a disk with the same serial number already exists it is updated, otherwise a new one is created.")}
               </DialogDescription>
             </DialogHeader>
             <Textarea
@@ -108,14 +108,14 @@ export function SmartImportDialog({
             <input ref={fileInput} type="file" accept=".txt,.log,.json,text/*,application/json" hidden onChange={loadFile} />
             <DialogFooter className="sm:justify-between">
               <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
-                <Upload /> Load file
+                <Upload /> {t("Load file")}
               </Button>
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button type="submit" disabled={analyzing || report.trim() === ""}>
-                  Analyze
+                  {t("Analyze")}
                 </Button>
               </div>
             </DialogFooter>
@@ -123,53 +123,53 @@ export function SmartImportDialog({
         ) : (
           <form onSubmit={confirm} className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>SMART data read</DialogTitle>
+              <DialogTitle>{t("SMART data read")}</DialogTitle>
               <DialogDescription>
-                Model, serial, capacity, firmware, health and power-on hours are copied to the disk; name, location and notes
-                stay as they are.
+                {t("Model, serial, capacity, firmware, health and power-on hours are copied to the disk; name, location and notes stay as they are.")}
               </DialogDescription>
             </DialogHeader>
             {s && (
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                <dt className="text-muted-foreground">Model</dt>
+                <dt className="text-muted-foreground">{t("Model")}</dt>
                 <dd className="min-w-0 break-words">{s.model || "—"}</dd>
-                <dt className="text-muted-foreground">Serial number</dt>
+                <dt className="text-muted-foreground">{t("Serial number")}</dt>
                 <dd className="font-mono break-all">{s.serial || "—"}</dd>
-                <dt className="text-muted-foreground">Capacity</dt>
+                <dt className="text-muted-foreground">{t("Capacity")}</dt>
                 <dd>{formatBytes(s.capacity)}</dd>
-                <dt className="text-muted-foreground">Kind</dt>
+                <dt className="text-muted-foreground">{t("Kind")}</dt>
                 <dd>{s.kind || "—"}</dd>
-                <dt className="text-muted-foreground">Firmware</dt>
+                <dt className="text-muted-foreground">{t("Firmware")}</dt>
                 <dd className="font-mono">{s.firmware || "—"}</dd>
-                <dt className="text-muted-foreground">SMART health</dt>
+                <dt className="text-muted-foreground">{t("SMART health")}</dt>
                 <dd>{s.health ? <Badge variant={healthVariant(s.health)}>{s.health}</Badge> : "—"}</dd>
-                <dt className="text-muted-foreground">Power-on hours</dt>
+                <dt className="text-muted-foreground">{t("Power-on hours")}</dt>
                 <dd>{formatHours(s.powerOnHours)}</dd>
               </dl>
             )}
             {s && !s.serial && (
               <Alert variant="warning">
                 <TriangleAlert />
-                <AlertDescription>No serial number in the data: choose the disk to update yourself.</AlertDescription>
+                <AlertDescription>{t("No serial number in the data: choose the disk to update yourself.")}</AlertDescription>
               </Alert>
             )}
             {otherSerial && (
               <Alert variant="warning">
                 <TriangleAlert />
                 <AlertDescription>
-                  "{chosen.label}" has a different serial number ({chosen.serial}): it will be replaced with the one read.
+                  
+                  {t("\"{label}\" has a different serial number ({serial}): it will be replaced with the one read.", { label: chosen.label, serial: chosen.serial })}
                 </AlertDescription>
               </Alert>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label>Disk</Label>
+                <Label>{t("Disk")}</Label>
                 <Select value={target} onValueChange={setTarget}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NEW}>New disk</SelectItem>
+                    <SelectItem value={NEW}>{t("New disk")}</SelectItem>
                     {disks.data?.map((d) => (
                       <SelectItem key={d.id} value={String(d.id)}>
                         {d.label}
@@ -179,22 +179,22 @@ export function SmartImportDialog({
                   </SelectContent>
                 </Select>
                 {matched && target === String(matched.id) && (
-                  <p className="text-muted-foreground text-xs">Recognized by its serial number.</p>
+                  <p className="text-muted-foreground text-xs">{t("Recognized by its serial number.")}</p>
                 )}
               </div>
               {target === NEW && (
                 <div className="grid gap-2">
-                  <Label htmlFor="smart-label">Name *</Label>
+                  <Label htmlFor="smart-label">{t("Name *")}</Label>
                   <Input id="smart-label" value={label} onChange={(e) => setLabel(e.target.value)} required />
                 </div>
               )}
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setPreview(null)}>
-                Back
+                {t("Back")}
               </Button>
               <Button type="submit" disabled={save.isPending}>
-                {target === NEW ? "Create disk" : "Update disk"}
+                {target === NEW ? t("Create disk") : t("Update disk")}
               </Button>
             </DialogFooter>
           </form>

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { api, type PlanTorrent } from "@/lib/api"
+import { t } from "@/lib/i18n"
 
 export const keys = {
   torrents: ["torrents"] as const,
@@ -24,8 +25,8 @@ export const keys = {
 }
 
 /** Being downloaded, or sent and not listed by the client yet. */
-export const torrentPending = (t: PlanTorrent) =>
-  (t.downloads.length > 0 && !t.downloads.some((d) => d.progress >= 1)) || (!!t.sentAt && t.downloads.length === 0 && !t.gone)
+export const torrentPending = (item: PlanTorrent) =>
+  (item.downloads.length > 0 && !item.downloads.some((d) => d.progress >= 1)) || (!!item.sentAt && item.downloads.length === 0 && !item.gone)
 
 export const useTorrents = () => useQuery({ queryKey: keys.torrents, queryFn: api.torrents, refetchInterval: 30_000 })
 export const useAlerts = (open = true) =>
@@ -109,12 +110,12 @@ export function useScanDisk() {
       ].filter(Boolean)
       const unmatched = r.disk.s3?.unmatched ? `unrecognized: ${r.disk.s3.unmatched}` : ""
       toast.success(`Bucket "${r.disk.label}" read`, {
-        description: [changes.length ? `Torrent ${changes.join(", ")}` : "Nothing new", unmatched].filter(Boolean).join(" · "),
+        description: [changes.length ? `Torrent ${changes.join(", ")}` : t("Nothing new"), unmatched].filter(Boolean).join(" · "),
       })
       refresh()
     },
     onError: (err: Error) => {
-      toast.error("Reading the bucket failed", { description: err.message })
+      toast.error(t("Reading the bucket failed"), { description: err.message })
       refresh()
     },
   })

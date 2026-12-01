@@ -1,3 +1,4 @@
+import { locale, t } from "@/lib/i18n"
 const units = ["B", "KB", "MB", "GB", "TB", "PB"]
 
 export function formatBytes(n: number): string {
@@ -20,7 +21,7 @@ export function parseBytes(s: string): number {
   return Math.round(v * 1024 ** Math.max(exp, 0))
 }
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short" })
+const dateFmt = new Intl.DateTimeFormat(locale(), { dateStyle: "short", timeStyle: "short" })
 
 export function formatDate(s: string | null | undefined): string {
   if (!s) return "—"
@@ -28,7 +29,7 @@ export function formatDate(s: string | null | undefined): string {
   return isNaN(d.getTime()) ? s : dateFmt.format(d)
 }
 
-const dayFmt = new Intl.DateTimeFormat("en-GB", { dateStyle: "short" })
+const dayFmt = new Intl.DateTimeFormat(locale(), { dateStyle: "short" })
 
 /** Only the day, as "13/11/2026". */
 export function formatDay(s: string | null | undefined): string {
@@ -37,10 +38,10 @@ export function formatDay(s: string | null | undefined): string {
   return isNaN(d.getTime()) ? s : dayFmt.format(d)
 }
 
-const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
+const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" })
 
 export function formatRelative(s: string | null | undefined): string {
-  if (!s) return "never"
+  if (!s) return t("never")
   const diff = (new Date(s).getTime() - Date.now()) / 1000
   const abs = Math.abs(diff)
   if (abs < 60) return rtf.format(Math.round(diff), "second")
@@ -50,26 +51,26 @@ export function formatRelative(s: string | null | undefined): string {
 }
 
 const states: Record<string, string> = {
-  uploading: "Seeding",
-  stalledUP: "Seeding (stalled)",
-  forcedUP: "Forced seeding",
-  queuedUP: "Queued (seed)",
-  pausedUP: "Paused",
-  stoppedUP: "Stopped",
-  checkingUP: "Checking",
-  downloading: "Downloading",
-  stalledDL: "Download stalled",
-  forcedDL: "Forced download",
-  queuedDL: "Queued",
-  pausedDL: "Paused (incomplete)",
-  stoppedDL: "Stopped (incomplete)",
-  checkingDL: "Checking",
-  metaDL: "Metadata",
-  forcedMetaDL: "Metadata",
-  checkingResumeData: "Checking",
-  moving: "Moving",
-  missingFiles: "Missing files",
-  error: "Error",
+  uploading: t("Seeding"),
+  stalledUP: t("Seeding (stalled)"),
+  forcedUP: t("Forced seeding"),
+  queuedUP: t("Queued (seed)"),
+  pausedUP: t("Paused"),
+  stoppedUP: t("Stopped"),
+  checkingUP: t("Checking"),
+  downloading: t("Downloading"),
+  stalledDL: t("Download stalled"),
+  forcedDL: t("Forced download"),
+  queuedDL: t("Queued"),
+  pausedDL: t("Paused (incomplete)"),
+  stoppedDL: t("Stopped (incomplete)"),
+  checkingDL: t("Checking"),
+  metaDL: t("Metadata"),
+  forcedMetaDL: t("Metadata"),
+  checkingResumeData: t("Checking"),
+  moving: t("Moving"),
+  missingFiles: t("Missing files"),
+  error: t("Error"),
 }
 
 export function formatState(s: string): string {
@@ -102,14 +103,14 @@ export function isErrorState(s: string): boolean {
   return s === "missingFiles" || s === "error"
 }
 
-const intFmt = new Intl.NumberFormat("en-GB")
-const yearsFmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 })
+const intFmt = new Intl.NumberFormat(locale())
+const yearsFmt = new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 })
 
 /** Power-on hours, e.g. "28,734 h (3.3 years)". */
 export function formatHours(h: number): string {
   if (!h || h <= 0) return "—"
   const years = h / (24 * 365)
-  return years >= 0.1 ? `${intFmt.format(h)} h (${yearsFmt.format(years)} years)` : `${intFmt.format(h)} h`
+  return years >= 0.1 ? t("{hours} h ({years} years)", { hours: intFmt.format(h), years: yearsFmt.format(years) }) : `${intFmt.format(h)} h`
 }
 
 /** Badge variant for a SMART health status (PASSED, OK, Good, FAILED, Caution…). */
@@ -117,11 +118,6 @@ export function healthVariant(h: string): "success" | "destructive" | "warning" 
   if (/pass|^ok|good|buon/i.test(h)) return "success"
   if (/fail|bad|cattiv/i.test(h)) return "destructive"
   return "warning"
-}
-
-/** "1 torrent", "3 torrents": a count with its noun, singular or plural. */
-export function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`
 }
 
 /** A minimum resolution as a badge: "1080p" → "FHD", "2160p" → "4K"; "" when none. */

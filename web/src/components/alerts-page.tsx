@@ -24,6 +24,7 @@ import type { Alert } from "@/lib/api"
 import { formatDate } from "@/lib/format"
 import { useAlerts } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 const sourceLabels: Record<Alert["source"], string> = { sync: "sync", webhook: "webhook", s3: "bucket" }
 
@@ -81,12 +82,12 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-muted-foreground text-sm">
-          Personal Releases removed from a client and no longer anywhere else.
+          {t("Personal Releases removed from a client and no longer anywhere else.")}
         </p>
         <Tabs value={show} onValueChange={(v) => setShow(v as "open" | "all")} className="ml-auto">
           <TabsList>
-            <TabsTrigger value="open">To handle</TabsTrigger>
-            <TabsTrigger value="all">History</TabsTrigger>
+            <TabsTrigger value="open">{t("To handle")}</TabsTrigger>
+            <TabsTrigger value="all">{t("History")}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -96,10 +97,10 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
             {selected.length === 1 ? "1 selected" : `${selected.length} selected`}
           </span>
           <Button size="sm" className="ml-auto h-7" onClick={() => onResolve(selected)}>
-            <TriangleAlert /> Set location
+            <TriangleAlert /> {t("Set location")}
           </Button>
           <Button size="sm" variant="ghost" className="h-7" onClick={() => setChecked(new Set())}>
-            <X /> Clear selection
+            <X /> {t("Clear selection")}
           </Button>
         </div>
       )}
@@ -110,7 +111,7 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
               <TableHead className="w-8">
                 <input
                   type="checkbox"
-                  aria-label="Select all"
+                  aria-label={t("Select all")}
                   className="accent-primary size-4 cursor-pointer align-middle disabled:cursor-default"
                   checked={allSelected}
                   ref={(el) => {
@@ -122,18 +123,18 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
               </TableHead>
               <TableHead className="w-full">
                 <div className="flex items-center gap-1">
-                  Torrent
-                  <ColumnFilter label="Torrent" active={isActive(cf.torrent)} onClear={() => columns.clear("torrent")}>
-                    <TextFilter value={cf.torrent} onChange={(v) => columns.set("torrent", v)} placeholder="Name or hash…" />
+                  {t("Torrent")}
+                  <ColumnFilter label={t("Torrent")} active={isActive(cf.torrent)} onClear={() => columns.clear("torrent")}>
+                    <TextFilter value={cf.torrent} onChange={(v) => columns.set("torrent", v)} placeholder={t("Name or hash…")} />
                   </ColumnFilter>
                 </div>
               </TableHead>
               <TableHead>
                 <div className="flex items-center gap-1">
-                  Event
-                  <ColumnFilter label="Event" active={isActive(cf.event)} onClear={() => columns.clear("event")}>
+                  {t("Event")}
+                  <ColumnFilter label={t("Event")} active={isActive(cf.event)} onClear={() => columns.clear("event")}>
                     <OptionsFilter
-                      title="Detected by"
+                      title={t("Detected by")}
                       options={(Object.keys(sourceLabels) as Alert["source"][]).map((s) => ({ value: s, label: sourceLabels[s] }))}
                       value={cf.event}
                       onChange={(v) => columns.set("event", v)}
@@ -143,25 +144,25 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
               </TableHead>
               <TableHead>
                 <div className="flex items-center gap-1">
-                  When
-                  <ColumnFilter label="When" active={isActive(cf.date)} onClear={() => columns.clear("date")}>
+                  {t("When")}
+                  <ColumnFilter label={t("When")} active={isActive(cf.date)} onClear={() => columns.clear("date")}>
                     <RangeFilter type="date" value={cf.date} onChange={(v) => columns.set("date", v)} />
                   </ColumnFilter>
                 </div>
               </TableHead>
               <TableHead>
                 <div className="flex items-center gap-1">
-                  Outcome
+                  {t("Outcome")}
                   <ColumnFilter
-                    label="Outcome"
+                    label={t("Outcome")}
                     align="end"
                     active={isActive(cf.outcome) || isActive(cf.resolution)}
                     onClear={() => columns.clear("outcome", "resolution")}
                   >
                     <OptionsFilter
                       options={[
-                        { value: "open", label: "To handle" },
-                        { value: "resolved", label: "Handled" },
+                        { value: "open", label: t("To handle") },
+                        { value: "resolved", label: t("Handled") },
                       ]}
                       value={cf.outcome}
                       onChange={(v) => columns.set("outcome", v)}
@@ -169,7 +170,7 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
                     <TextFilter
                       value={cf.resolution}
                       onChange={(v) => columns.set("resolution", v)}
-                      placeholder="Outcome contains (e.g. a disk)…"
+                      placeholder={t("Outcome contains (e.g. a disk)…")}
                     />
                   </ColumnFilter>
                 </div>
@@ -187,7 +188,7 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
             {alerts.data && alerts.data.length > 0 && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="text-muted-foreground py-10 text-center">
-                  No alerts match the filters.
+                  {t("No alerts match the filters.")}
                 </TableCell>
               </TableRow>
             )}
@@ -195,7 +196,7 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
               <TableRow>
                 <TableCell colSpan={5} className="text-muted-foreground py-10 text-center">
                   <CircleCheck className="mx-auto mb-2 size-6 text-emerald-500" />
-                  No alerts{show === "open" ? " to handle" : ""}.
+                  {t("No alerts")}{show === "open" ? " to handle" : ""}.
                 </TableCell>
               </TableRow>
             )}
@@ -234,12 +235,12 @@ export function AlertsPage({ onResolve }: { onResolve: (as: Alert[]) => void }) 
                   {a.resolvedAt ? (
                     <div className="min-w-[200px] text-sm">
                       <span className="text-emerald-600 dark:text-emerald-400">✓ </span>
-                      {a.resolution || "Handled"}
+                      {a.resolution || t("Handled")}
                       <div className="text-muted-foreground text-xs">{formatDate(a.resolvedAt)}</div>
                     </div>
                   ) : (
                     <Button size="sm" variant="outline" className="h-7" onClick={() => onResolve([a])}>
-                      <TriangleAlert className="text-amber-600" /> Set location
+                      <TriangleAlert className="text-amber-600" /> {t("Set location")}
                     </Button>
                   )}
                 </TableCell>
