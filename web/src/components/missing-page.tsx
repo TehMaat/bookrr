@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  FileUp,
   Gauge,
   Grid3x3,
   Layers,
@@ -37,6 +38,7 @@ import { MdbListLogo, SiteIcon, TmdbLogo } from "@/components/brand-icons"
 import { ActionSeparator, IconAction } from "@/components/icon-action"
 import { NavbarStats, StatCard } from "@/components/navbar-stats"
 import { PlanStatusBadge } from "@/components/plan-page"
+import { AddWithTorrentsDialog } from "@/components/plan-torrents"
 import { Alert as AlertBox, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   AlertDialog,
@@ -934,10 +936,11 @@ function GroupCard({
   )
 }
 
-/** A film of a saga or list in the release plan, or the button that adds it. */
-function PlanPart({ s, tmdbId }: { s: GapGroup; tmdbId: number }) {
+/** A film of a saga or list in the release plan, or the buttons that add it (also with its .torrent files). */
+function PlanPart({ s, tmdbId, title }: { s: GapGroup; tmdbId: number; title: string }) {
   const entry = useContext(Planned).get(tmdbId)
   const add = useAction(() => api.addPlan(String(tmdbId), "", planSource(s)), "Film added to the plan")
+  const [withTorrents, setWithTorrents] = useState(false)
   if (entry)
     return (
       <div className="flex items-center gap-2 text-sm">
@@ -948,10 +951,20 @@ function PlanPart({ s, tmdbId }: { s: GapGroup; tmdbId: number }) {
       </div>
     )
   return (
-    <div>
+    <div className="flex flex-wrap gap-2">
       <Button variant="outline" size="sm" disabled={add.isPending} onClick={() => add.mutate(undefined)}>
         <ListPlus /> Add to the release plan
       </Button>
+      <Button variant="outline" size="sm" disabled={add.isPending} onClick={() => setWithTorrents(true)}>
+        <FileUp /> Add with .torrent…
+      </Button>
+      <AddWithTorrentsDialog
+        open={withTorrents}
+        tmdbId={tmdbId}
+        title={title}
+        source={planSource(s)}
+        onClose={() => setWithTorrents(false)}
+      />
     </div>
   )
 }
@@ -1035,7 +1048,7 @@ function CellDialog({
               : `"This one is fine" and "Ignore" apply to all qualities, also in the by-quality view.`}
           </p>
         )}
-        {unit.tmdbId && !mine ? <PlanPart s={s} tmdbId={unit.tmdbId} /> : null}
+        {unit.tmdbId && !mine ? <PlanPart s={s} tmdbId={unit.tmdbId} title={unit.name} /> : null}
         <DialogFooter className="sm:justify-between">
           {unit.tmdbId ? (
             <Button variant="ghost" size="sm" asChild>

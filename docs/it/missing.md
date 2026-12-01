@@ -87,6 +87,7 @@ Le tue scelte restano anche dopo i controlli successivi:
 | **Mark as complete** | icona del doppio segno di spunta accanto alla serie o saga (accesa finché è segnata) | le parti uscite finora non contano come mancanti; una stagione o un film usciti dopo sì |
 | **Hide** | icona dell'occhio accanto alla serie o saga, icona accanto a una qualità | sparisce dai numeri e dalla lista; si ripristina da *Hidden* o dal link sotto la griglia |
 | **Add the missing ones to the plan** | pulsante **Add to plan (N)** di una saga o collezione, quando ne mancano | i film mancanti vanno nel [piano release](prowlarr-and-plan.md#piano-release) |
+| **Add a film to the plan** | dettagli di un film che non hai caricato tu: **Add to the release plan**, oppure **Add with .torrent…** | il film va nel [piano release](prowlarr-and-plan.md#piano-release); con *Add with .torrent…* insieme al file .torrent della sua sorgente, o ai due di un [merge](prowlarr-and-plan.md#scaricare-la-sorgente) |
 
 *This one is fine* e *Ignore* dalla vista per parte valgono per tutte le qualità; dalla vista per qualità solo per quella riga.
 

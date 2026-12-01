@@ -87,6 +87,7 @@ Your choices stay after the next checks:
 | **Mark as complete** | double check icon next to the series or saga (lit while marked) | the parts out so far don't count as missing; a season or film out later does |
 | **Hide** | eye icon next to the series or saga, icon next to a quality | gone from the numbers and from the list; brought back from *Hidden* or from the link under the grid |
 | **Add the missing ones to the plan** | **Add to plan (N)** button of a saga or collection, when some are missing | the missing films go to the [release plan](prowlarr-and-plan.md#release-plan) |
+| **Add a film to the plan** | details of a film not uploaded by you: **Add to the release plan**, or **Add with .torrent…** | the film goes to the [release plan](prowlarr-and-plan.md#release-plan); with *Add with .torrent…* together with the .torrent file of its source, or the two of a [merge](prowlarr-and-plan.md#downloading-the-source) |
 
 *This one is fine* and *Ignore* from the view by part apply to every quality; from the view by quality only to that row.
 

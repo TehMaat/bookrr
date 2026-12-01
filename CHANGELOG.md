@@ -4,9 +4,12 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-01
+
 ### New
 - **License**: bookrr is released under the [AGPL-3.0](LICENSE) (#94).
 - **Documentation**: installation and configuration have their own pages, a new page explains how bookrr is made, and the Italian pages have the same names as the English ones (#94).
+- **Add with .torrent**: from the details of a missing film, add it to the release plan with the .torrent file of its source already loaded, or the two of a merge (#102).
 
 ## [0.43.0] - 2026-11-27
 

@@ -36,7 +36,7 @@ Se Prowlarr non risponde o rifiuta la chiave, la ricerca si ferma (l'errore comp
 
 ![Il piano release](../img/screenshot/en/plan-light.png)
 
-La pagina **Plan** è la lista dei film che vuoi rilasciare. Li aggiungi con **Add film** dal loro id TMDB, dal link su themoviedb.org o dall'id IMDb (serve `BOOKRR_TMDB_API_KEY`), oppure da **Missing**: il singolo film di una saga o collezione, o tutti i mancanti in un colpo con **Add to plan (N)** sulla saga.
+La pagina **Plan** è la lista dei film che vuoi rilasciare. Li aggiungi con **Add film** dal loro id TMDB, dal link su themoviedb.org o dall'id IMDb (serve `BOOKRR_TMDB_API_KEY`), oppure da **Missing**: il singolo film di una saga o collezione, o tutti i mancanti in un colpo con **Add to plan (N)** sulla saga. Per un singolo film, **Add with .torrent…** lo aggiunge con il file .torrent della sua sorgente già caricato, e con **Second .torrent (merge)** i due di un merge (vedi [Scaricare la sorgente](#scaricare-la-sorgente)): i file si caricano nell'ordine in cui li hai scelti, e se uno viene rifiutato il film resta nel piano con gli altri, così lo ricarichi dal piano.
 
 Per ogni film bookrr mostra:
 
