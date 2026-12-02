@@ -80,14 +80,28 @@ let patterns: [RegExp, string][] | null = null
 
 /**
  * Translates a message that is already filled in, such as an error from the server ("Disk 3 not
- * found."): first the exact text, then the keys with placeholders. Unknown messages stay as they are.
+ * found."): first the exact text, then the keys with placeholders, whose values are translated in
+ * turn ("sending to qbit failed: invalid token"); a summary made of known parts is translated part by
+ * part. Unknown messages stay as they are.
  */
 export function tr(message: string): string {
-  const dict = DICTIONARIES[current]
-  if (!dict || !message) return message
+  return (DICTIONARIES[current] && message && known(message, 0)) || message
+}
+
+/** The translation of a message, or null when no key matches it. */
+function known(message: string, depth: number): string | null {
+  const dict = DICTIONARIES[current]!
   if (message in dict) return dict[message]
+  if (depth > 4) return null
+  // A summary made of parts ("3 clients synced, 0 with errors · 12 releases"), when every part is known
+  if (depth === 0 && /, | · |; /.test(message)) {
+    const parts = message.split(/(, | · |; )/)
+    const out = parts.map((p, i) => (i % 2 ? p : known(p, 1)))
+    if (out.every((p) => p !== null)) return out.join("")
+  }
   patterns ??= Object.entries(dict)
-    .filter(([k]) => k.includes("{") && !k.startsWith("{"))
+    // a key made only of placeholders and punctuation would match anything
+    .filter(([k]) => k.includes("{") && /[A-Za-z]{3}/.test(k.replace(/\{\w+\}/g, "")))
     .map(([k, v]): [RegExp, string] => {
       const re = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{(\w+)\\\}/g, "(?<$1>.+?)")
       return [new RegExp(`^${re}$`, "s"), v]
@@ -95,7 +109,11 @@ export function tr(message: string): string {
     .sort((a, b) => b[0].source.length - a[0].source.length)
   for (const [re, value] of patterns) {
     const m = re.exec(message)
-    if (m) return fill(value, m.groups as Params)
+    if (m) {
+      const groups: Params = {}
+      for (const [k, v] of Object.entries(m.groups ?? {})) groups[k] = known(v, depth + 1) ?? v
+      return fill(value, groups)
+    }
   }
-  return message
+  return null
 }

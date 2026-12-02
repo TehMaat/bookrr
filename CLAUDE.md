@@ -25,7 +25,8 @@ bookrr è l'inventario dei torrent: backend Go (`cmd/`, `internal/`) e interfacc
   - test: `go test ./...` e `cd web && npm run lint`;
   - build: `cd web && npm ci && npm run build && cd .. && go build -o bookrr ./cmd/bookrr`;
   - demo con dati inventati: `go run ./scripts/demo -listen 127.0.0.1:8080`.
-- **Screenshot**: con la demo avviata, `node scripts/demo/screenshots.mjs http://127.0.0.1:8080`. Finiscono in `docs/img/screenshot/en/`; una schermata nuova si aggiunge nello script.
+- **Screenshot**: con la demo appena avviata, `node scripts/demo/screenshots.mjs http://127.0.0.1:8080`. Finiscono in `docs/img/screenshot/en/` e `it/`; una schermata nuova si aggiunge nello script.
+- **Traduzioni** (#95): il testo inglese è la chiave (`t()`, `tn()`, `tk()` di `web/src/lib/i18n.ts`), la traduzione italiana va in `web/src/lib/i18n/it.ts`. I messaggi del server restano in inglese nel codice Go e li traduce `tr()` nel browser; `npm run lint` fallisce se manca una traduzione, anche di un messaggio del server.
 - **Diagrammi**: sorgenti in `docs/diagrams/*.mmd`, immagini in `docs/img/diagrams/` (`readme.md` dello standard).
 - **Banner e anteprima**: dati in `.github/progetto.json`, `node .github/standard/immagini.mjs`.
 - **Variabili d'ambiente**: ogni variabile letta dal backend sta nella tabella di `docs/<lingua>/configuration.md`.
@@ -33,4 +34,4 @@ bookrr è l'inventario dei torrent: backend Go (`cmd/`, `internal/`) e interfacc
 
 ## Eccezioni allo standard
 
-- **Screenshot solo in inglese**: l'interfaccia è in inglese finché non si chiude #95, e `README.it.md` usa gli screenshot di `docs/img/screenshot/en/`.
+Nessuna.

@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { api, type Archivability } from "@/lib/api"
 import { useAction } from "@/lib/queries"
-import { t } from "@/lib/i18n"
+import { t, tn } from "@/lib/i18n"
 
 /** A row that can be marked as never to archive: its torrent hash and how it stands. */
 export type Pickable = { hash: string; archivable: Archivability | null }
@@ -86,8 +86,8 @@ export function useNeverArchive() {
 }
 
 export function neverArchiveDone(n: number, never: boolean) {
-  if (never) toast.success(n === 1 ? "1 torrent will no longer be flagged to archive" : `${n} torrents will no longer be flagged to archive`)
-  else toast.success(n === 1 ? "1 torrent flagged again when archivable" : `${n} torrents flagged again when archivable`)
+  if (never) toast.success(tn(n, "{n} torrent will no longer be flagged to archive", "{n} torrents will no longer be flagged to archive"))
+  else toast.success(tn(n, "{n} torrent flagged again when archivable", "{n} torrents flagged again when archivable"))
 }
 
 /**
@@ -145,7 +145,7 @@ export function NeverArchiveBar({
       )}
       {kept > 0 && onShowKept && (
         <button type="button" className="text-muted-foreground ml-auto text-xs underline-offset-2 hover:underline" onClick={onShowKept}>
-          {kept === 1 ? "1 never to archive" : `${kept} never to archive`} {t("· show")}
+          {tn(kept, "{n} never to archive", "{n} never to archive")} {t("· show")}
         </button>
       )}
     </div>

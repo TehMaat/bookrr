@@ -81,7 +81,7 @@ import { api, type Alert, type Location, type ReleaseStatus, type Torrent, type 
 import { formatBytes, formatDate, formatDay, formatRelative, formatState, formatUnix, isDownloading } from "@/lib/format"
 import { useAction, useAdopters, useClients, useDisks, useInfo, useReleases, useTorrents } from "@/lib/queries"
 import { cn } from "@/lib/utils"
-import { t, tn } from "@/lib/i18n"
+import { t, tn, tr } from "@/lib/i18n"
 
 /** The counters on top, each a filter: besides "all", the torrents with something to do. "dead" needs the tracker. */
 const torrentFilters = ["all", "duplicate", "missing", "dead", "archivable", "better"] as const
@@ -901,7 +901,7 @@ export function TorrentsPage({
                         )
                       ) : (
                         <div className="text-muted-foreground truncate text-xs">
-                          {[r?.category, r?.hash ? null : r?.hashError ? `hash not computed: ${r.hashError}` : "hash to compute"]
+                          {[r?.category, r?.hash ? null : r?.hashError ? t("hash not computed: {error}", { error: tr(r.hashError) }) : t("hash to compute")]
                             .filter(Boolean)
                             .join(" · ")}
                         </div>

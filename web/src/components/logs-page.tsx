@@ -30,7 +30,7 @@ import { api, type LogEntry, type LogFile, type LogLevel, type LogResult } from 
 import { formatBytes } from "@/lib/format"
 import { useLogFiles } from "@/lib/queries"
 import { cn } from "@/lib/utils"
-import { locale, t } from "@/lib/i18n"
+import { locale, t, tn } from "@/lib/i18n"
 
 const PAGE_SIZE = 100
 /** Lines kept while following today's file: the oldest drop out. */
@@ -309,8 +309,8 @@ export function LogsPage() {
         </Table>
         <div className="text-muted-foreground flex flex-wrap items-center gap-2 border-t px-4 py-2 text-xs sm:px-6">
           <span>
-            {rows.length === 1 ? "1 message" : `${rows.length} messages`}
-            {data?.truncated && ` (only the last ${MAX_ENTRIES}: narrow the search or download the file)`}
+            {tn(rows.length, "{n} message", "{n} messages")}
+            {data?.truncated && ` ${t("(only the last {max}: narrow the search or download the file)", { max: MAX_ENTRIES })}`}
           </span>
           {following && <span className="text-emerald-600 dark:text-emerald-400">{t("· live")}</span>}
           <ActiveFilters count={columns.active} onClear={() => columns.clear()} />

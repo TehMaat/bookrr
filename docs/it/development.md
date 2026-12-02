@@ -26,7 +26,7 @@ cd web && npm run lint
 ```bash
 cd web && npm run build && cd ..
 go run ./scripts/demo -listen 127.0.0.1:8080       # aspetta le ricerche finte, poi scrive "demo ready"
-node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # scrive docs/img/screenshot/en/*.png
+node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # scrive docs/img/screenshot/en/ e it/*.png
 ```
 
 Lo script degli screenshot richiede [Playwright](https://playwright.dev) con Chromium (`npm i -g playwright && npx playwright install chromium`). Il demo usa ogni volta una nuova cartella dati temporanea (`-data` per sceglierla).
@@ -67,7 +67,11 @@ Il logo e i suoi colori sono definiti in `web/src/lib/accent.ts`; dopo averli ca
 
 ## Traduzioni
 
-L'interfaccia sarà in inglese e in italiano (#95). Ogni testo visibile passa da una funzione di [`web/src/lib/i18n.ts`](../../web/src/lib/i18n.ts): `t("testo inglese")`, con i segnaposto `{nome}` (`t("Moved to {where}", { where })`), e `tn(n, "{n} torrent", "{n} torrents")` per singolare e plurale. Date e numeri usano `locale()`. Il testo inglese fa da chiave: la traduzione italiana sta in [`web/src/lib/i18n/it.ts`](../../web/src/lib/i18n/it.ts). `npm run lint` lancia anche `web/scripts/i18n-check.mjs`, che fallisce se un testo non ha la traduzione o se i segnaposto non coincidono. La lingua si legge una volta all'avvio; per ora l'interfaccia resta in inglese per tutti, finché non si potrà scegliere nelle Impostazioni.
+L'interfaccia è in inglese e in italiano (#95). Ogni testo visibile passa da una funzione di [`web/src/lib/i18n.ts`](../../web/src/lib/i18n.ts): `t("testo inglese")`, con i segnaposto `{nome}` (`t("Moved to {where}", { where })`), e `tn(n, "{n} torrent", "{n} torrents")` per singolare e plurale. Date e numeri usano `locale()`. Il testo inglese fa da chiave: la traduzione italiana sta in [`web/src/lib/i18n/it.ts`](../../web/src/lib/i18n/it.ts). `npm run lint` lancia anche `web/scripts/i18n-check.mjs`, che fallisce se un testo non ha la traduzione o se i segnaposto non coincidono. La lingua è quella scelta in fondo alla barra laterale (tenuta nel browser, `bookrr-lang`), altrimenti quella del browser; si legge una volta all'avvio (`web/src/lib/i18n-boot.ts`, importato per primo da `main.tsx`), e sceglierne un'altra ricarica la pagina.
+
+I messaggi del server restano in inglese nel codice Go e si traducono nel browser con `tr()`: `request()` in `web/src/lib/api.ts` traduce i campi `error`, `errors`, `message`, `reason`, `result`, `lastResult` e `lastError` di ogni risposta. `web/scripts/server-messages.mjs` li trova nel codice Go (`writeError`, `errors.New`, `fmt.Errorf`, le parti dei riepiloghi) con i loro valori come `{a}`, `{b}`…, e il controllo fallisce se uno non ha la traduzione italiana. Un messaggio nuovo vuole solo la sua traduzione in `it.ts`.
+
+Gli screenshot si fanno nelle due lingue: lo script preme i pulsanti con il loro nome nella lingua dello scatto.
 
 ## Versioni e rilasci
 

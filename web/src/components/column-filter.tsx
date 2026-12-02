@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { parseBytes } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { t } from "@/lib/i18n"
+import { t, tn } from "@/lib/i18n"
 
 /** "From" and "to" of a numeric or date column, as typed: empty means no bound. */
 export type Range = { min: string; max: string }
@@ -262,7 +262,7 @@ export function ActiveFilters({ count, onClear }: { count: number; onClear: () =
   return (
     <span className="flex items-center gap-1">
       <ListFilter className="text-primary size-3.5" />
-      {count === 1 ? "1 column filter" : `${count} column filters`}
+      {tn(count, "{n} column filter", "{n} column filters")}
       <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onClear}>
         <X /> {t("Clear")}
       </Button>

@@ -38,6 +38,7 @@ The inventory of your torrents: **where they are** (on which qBittorrent client,
 - 📦 **Archivable releases**: your releases still on a client that others are already seeding.
 - 📜 **Logs** page, with one file per day kept in the data folder.
 - 🌗 Light and dark theme and six **lightsaber colors** for the logo and the buttons.
+- 🌍 In **English and Italian**: the browser's language, or the one chosen at the bottom of the sidebar.
 - 🐳 One container of about 9 MB, for **amd64, 386, arm64, armv7 and armv6** (Raspberry Pi included).
 
 ### How it fits together

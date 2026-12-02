@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Check, Laptop, Moon, Palette, RefreshCw, Settings, Sun } from "lucide-react"
+import { Check, Languages, Laptop, Moon, Palette, RefreshCw, Settings, Sun } from "lucide-react"
 import { toast } from "sonner"
 
 import { SettingsDialog } from "@/components/settings-dialog"
@@ -19,7 +19,7 @@ import { formatRelative } from "@/lib/format"
 import { useAction, useInfo, useSyncState } from "@/lib/queries"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
-import { t } from "@/lib/i18n"
+import { chooseLang, lang, t, type Lang } from "@/lib/i18n"
 
 export type NavItem = { id: string; label: string; icon: React.ElementType; count?: number }
 
@@ -59,6 +59,12 @@ export function Sidebar({ items, active, onSelect }: { items: NavItem[]; active:
     </div>
   )
 }
+
+// Each language in its own name, as language pickers usually show them.
+const LANG_NAMES: [Lang, string][] = [
+  ["en", "English"],
+  ["it", "Italiano"],
+]
 
 function SidebarFooter() {
   const { setTheme, accent, setAccent } = useTheme()
@@ -136,6 +142,27 @@ function SidebarFooter() {
             <DropdownMenuItem onClick={() => setTheme("system")}>
               <Laptop /> {t("System")}
             </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon-sm" aria-label={t("Language")}>
+                  <Languages />
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent>{t("Language")}</TooltipContent>
+          </Tooltip>
+          <DropdownMenuContent side="top" align="start">
+            <DropdownMenuLabel>{t("Language")}</DropdownMenuLabel>
+            {LANG_NAMES.map(([id, name]) => (
+              <DropdownMenuItem key={id} lang={id} onClick={() => id !== lang() && chooseLang(id)}>
+                <span>{name}</span>
+                {id === lang() && <Check className="ml-auto" />}
+              </DropdownMenuItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
         {info.data && (

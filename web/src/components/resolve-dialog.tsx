@@ -86,7 +86,7 @@ export function ResolveDialog({ alerts, onClose }: { alerts: Alert[]; onClose: (
               <DialogDescription className="break-all">
                 <span className="text-foreground font-medium">{alert.torrentName}</span>
                 <br />
-                {alert.message} · {formatDate(alert.createdAt)} {t("· via")} {alert.source === "s3" ? "bucket read" : alert.source === "webhook" ? "webhook" : "sync"}
+                {alert.message} · {formatDate(alert.createdAt)} {t("· via")} {alert.source === "s3" ? t("bucket read") : alert.source === "webhook" ? "webhook" : t("sync")}
               </DialogDescription>
             ) : (
               <DialogDescription asChild>

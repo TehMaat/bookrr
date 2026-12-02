@@ -4,11 +4,11 @@
 
 ## Risoluzione massima
 
-Con `BOOKRR_PROWLARR_URL` e `BOOKRR_PROWLARR_API_KEY` (e il tracker UNIT3D, da cui vengono i film) la pagina **Torrents** ha la colonna **Max**: la versione migliore che esiste di ogni film che hai caricato, **in qualsiasi lingua** (l'audio nella tua lingua lo aggiungi tu con un mux). «Migliore» vuol dire prima il **tipo** (Remux > Encode > WEB-DL > WEBRip > HDTV; un tuo Full Disc conta come un Remux), poi la **risoluzione**: un 1080p Remux batte un 2160p WEB-DL. Mostra:
+Con `BOOKRR_PROWLARR_URL` e `BOOKRR_PROWLARR_API_KEY` (e il tracker UNIT3D, da cui vengono i film) la pagina **Torrent** ha la colonna **Max**: la versione migliore che esiste di ogni film che hai caricato, **in qualsiasi lingua** (l'audio nella tua lingua lo aggiungi tu con un mux). «Migliore» vuol dire prima il **tipo** (Remux > Encode > WEB-DL > WEBRip > HDTV; un tuo Full Disc conta come un Remux), poi la **risoluzione**: un 1080p Remux batte un 2160p WEB-DL. Mostra:
 
-- **↑ 2160p Remux** (in giallo): il film esiste in una versione migliore della tua migliore release di quel film (un tipo migliore, o lo stesso tipo in una risoluzione più alta); il tooltip dice quale release e su quale indexer, e con un clic si apre la sua pagina. Il contatore **Upgradable** in alto filtra questi film;
+- **↑ 2160p Remux** (in giallo): il film esiste in una versione migliore della tua migliore release di quel film (un tipo migliore, o lo stesso tipo in una risoluzione più alta); il tooltip dice quale release e su quale indexer, e con un clic si apre la sua pagina. Il contatore **Migliorabili** in alto filtra questi film;
 - **✓**: hai già la versione migliore che esiste (i film che hai già in 2160p Remux o Full Disc non vengono cercati);
-- **Not found**: Prowlarr non ha trovato release del film con una risoluzione nota;
+- **Non trovato**: Prowlarr non ha trovato release del film con una risoluzione nota;
 - **—**: non è un film (le serie non vengono cercate) o non è ancora stato cercato.
 
 ```mermaid
@@ -34,43 +34,43 @@ Se Prowlarr non risponde o rifiuta la chiave, la ricerca si ferma (l'errore comp
 
 ## Piano release
 
-![Il piano release](../img/screenshot/en/plan-light.png)
+![Il piano release](../img/screenshot/it/plan-light.png)
 
-La pagina **Plan** è la lista dei film che vuoi rilasciare. Li aggiungi con **Add film** dal loro id TMDB, dal link su themoviedb.org o dall'id IMDb (serve `BOOKRR_TMDB_API_KEY`), oppure da **Missing**: il singolo film di una saga o collezione, o tutti i mancanti in un colpo con **Add to plan (N)** sulla saga. Per un singolo film, **Add with .torrent…** lo aggiunge con il file .torrent della sua sorgente già caricato, e con **Second .torrent (merge)** i due di un merge (vedi [Scaricare la sorgente](#scaricare-la-sorgente)): i file si caricano nell'ordine in cui li hai scelti, e se uno viene rifiutato il film resta nel piano con gli altri, così lo ricarichi dal piano.
+La pagina **Piano** è la lista dei film che vuoi rilasciare. Li aggiungi con **Aggiungi film** dal loro id TMDB, dal link su themoviedb.org o dall'id IMDb (serve `BOOKRR_TMDB_API_KEY`), oppure da **Mancanti**: il singolo film di una saga o collezione, o tutti i mancanti in un colpo con **Add to plan (N)** sulla saga. Per un singolo film, **Aggiungi con .torrent…** lo aggiunge con il file .torrent della sua sorgente già caricato, e con **Secondo .torrent (merge)** i due di un merge (vedi [Scaricare la sorgente](#scaricare-la-sorgente)): i file si caricano nell'ordine in cui li hai scelti, e se uno viene rifiutato il film resta nel piano con gli altri, così lo ricarichi dal piano.
 
 Per ogni film bookrr mostra:
 
 - la **versione migliore** che esiste, cercata con Prowlarr quando lo aggiungi e poi ogni `BOOKRR_PROWLARR_RECHECK` insieme alla ricerca giornaliera della risoluzione massima; il badge è giallo quando è migliore di quanto hai già caricato di quel film. I film non ancora usciti mostrano la data di uscita e vengono cercati quando escono;
 - sotto il titolo, cosa c'è già **sul tracker**, solo quando c'è qualcosa: i tuoi upload del film e i torrent degli altri, con la loro qualità. Diventa arancione (*Already on the tracker*) quando altri hanno caricato la versione che faresti tu, cioè tipo e risoluzione della versione migliore trovata;
 - il suo **download**: i file .torrent che hai caricato e come vanno sui client (vedi sotto);
-- il suo **stato**: *To do*, *In progress*, *Downloaded*, *Done* o *Dropped*, un badge colorato che cambi con un clic, e una nota facoltativa (da dove prendere l'audio, i sottotitoli…).
+- il suo **stato**: *Da fare*, *In corso*, *Scaricato*, *Fatto* o *Lasciato perdere*, un badge colorato che cambi con un clic, e una nota facoltativa (da dove prendere l'audio, i sottotitoli…).
 
 Le icone in alto a destra della riga sono attenuate finché non passi sulla riga (sul telefono sempre piene); quelle di ogni .torrent compaiono solo allora.
 
-Quando carichi il film sul tracker, la lettura successiva dello storico release (ogni `BOOKRR_UNIT3D_RELEASES_INTERVAL`) lo segna **Done** da sola, anche quando era *Downloaded*. *Dropped* lo tiene nel piano senza cercarlo più. I contatori in alto filtrano i film da rilasciare, quelli trovati in una versione migliore, in corso, scaricati, fatti o tutti.
+Quando carichi il film sul tracker, la lettura successiva dello storico release (ogni `BOOKRR_UNIT3D_RELEASES_INTERVAL`) lo segna **Fatto** da sola, anche quando era *Scaricato*. *Lasciato perdere* lo tiene nel piano senza cercarlo più. I contatori in alto filtrano i film da rilasciare, quelli trovati in una versione migliore, in corso, scaricati, fatti o tutti.
 
 ### Full disc
 
-**Search Full Discs**, l'icona del disco di un film (accanto alla lente di *Search best version now*, alla nota, al tracker e al cestino in alto a destra della riga), elenca i **dischi Blu-ray e UHD Blu-ray** del film che hanno gli indexer del tuo Prowlarr, i migliori prima (risoluzione, poi seeder), con indexer, dimensione e seeder; un film mai cercato viene cercato quando si apre la finestra, **Search again** lo cerca di nuovo. La ricerca chiede a tutti gli indexer come quella della versione migliore (fino a 500 risultati), quindi può metterci qualche minuto; i risultati restano finché bookrr non si riavvia.
+**Cerca dischi completi**, l'icona del disco di un film (accanto alla lente di *Cerca adesso la versione migliore*, alla nota, al tracker e al cestino in alto a destra della riga), elenca i **dischi Blu-ray e UHD Blu-ray** del film che hanno gli indexer del tuo Prowlarr, i migliori prima (risoluzione, poi seeder), con indexer, dimensione e seeder; un film mai cercato viene cercato quando si apre la finestra, **Cerca di nuovo** lo cerca di nuovo. La ricerca chiede a tutti gli indexer come quella della versione migliore (fino a 500 risultati), quindi può metterci qualche minuto; i risultati restano finché bookrr non si riavvia.
 
 Un disco si riconosce dal nome, perché pochi scrivono "Full Disc": `BD25`/`BD50`/`BD66`/`BD100`, `BDFull`, `Full Disc`, `BDMV`, `COMPLETE.BLURAY` / `COMPLETE.UHD.BLURAY`; oppure un `BluRay` messo dal suo indexer in Movies/BluRay (2050) o, senza, con il video di un disco (`AVC`, `HEVC`, `VC-1`, `MPEG-2`) e la dimensione di un disco (almeno 15 GB, 35 GB in 2160p). Mai con un encoder (`x264`, `x265`, `H.264`, `H.265`), `REMUX`, un rip o una sorgente web.
 
-**Load into plan** scarica il suo .torrent tramite Prowlarr (sempre dall'indirizzo di Prowlarr che hai impostato, qualunque host Prowlarr scriva nei suoi link; la chiave non arriva mai al browser) e lo carica sul film come farebbe **Load .torrent**, come secondo di un merge se il film ne ha già uno. Le release che Prowlarr ha solo come magnet link non si possono caricare.
+**Carica nel piano** scarica il suo .torrent tramite Prowlarr (sempre dall'indirizzo di Prowlarr che hai impostato, qualunque host Prowlarr scriva nei suoi link; la chiave non arriva mai al browser) e lo carica sul film come farebbe **Carica .torrent**, come secondo di un merge se il film ne ha già uno. Le release che Prowlarr ha solo come magnet link non si possono caricare.
 
 ### Scaricare la sorgente
 
-Con **Load .torrent** carichi su un film il file .torrent della sua sorgente: bookrr lo tiene, anche dopo averlo inviato, così puoi rimandarlo. Quando la release è un **merge** di due sorgenti (il video da una, l'audio o i sottotitoli dall'altra) ne carichi un secondo con **Second .torrent (merge)**; ognuno può avere un'etichetta (*video*, *audio ITA*) per ricordare cosa prenderne. Accanto a ogni torrent, passando sulla riga, **Details in Torrents** lo apre in Torrents (quando è su un client) e il suo menu **⋯** lo manda a un client (a un altro, se è già su uno), ne cambia l'etichetta, lo sostituisce, salva il file, lo manda a Wayfinderr o lo toglie dal film (non dai client; prima chiede conferma).
+Con **Carica .torrent** carichi su un film il file .torrent della sua sorgente: bookrr lo tiene, anche dopo averlo inviato, così puoi rimandarlo. Quando la release è un **merge** di due sorgenti (il video da una, l'audio o i sottotitoli dall'altra) ne carichi un secondo con **Secondo .torrent (merge)**; ognuno può avere un'etichetta (*video*, *audio ITA*) per ricordare cosa prenderne. Accanto a ogni torrent, passando sulla riga, **Dettagli in Torrent** lo apre in Torrents (quando è su un client) e il suo menu **⋯** lo manda a un client (a un altro, se è già su uno), ne cambia l'etichetta, lo sostituisce, salva il file, lo manda a Wayfinderr o lo toglie dal film (non dai client; prima chiede conferma).
 
-**Download** manda i torrent non ancora su un client a uno dei tuoi client qBittorrent:
+**Scarica** manda i torrent non ancora su un client a uno dei tuoi client qBittorrent:
 
-- di base chiede quale, con **Advanced** per categoria, tag e percorso (vuoti, i default del client);
-- con un **client predefinito** (Settings → Plan) li manda lì senza chiedere; *Send to a client…* (nel menu ⋯ di un torrent) permette comunque di sceglierne un altro, e le opzioni avanzate.
+- di base chiede quale, con **Avanzate** per categoria, tag e percorso (vuoti, i default del client);
+- con un **client predefinito** (Settings → Plan) li manda lì senza chiedere; *Manda a un client…* (nel menu ⋯ di un torrent) permette comunque di sceglierne un altro, e le opzioni avanzate.
 
-Il film passa *In progress* e la sua riga mostra, per ogni torrent, il client, lo stato e l'avanzamento, letti con i client ogni `BOOKRR_SYNC_INTERVAL` (e subito dopo l'invio). Quando tutti i torrent del film sono completi diventa **Downloaded** da solo; con un merge, finché non sono completi entrambi mostra "1 of 2 downloaded". Se lo rimetti a mano a *To do* o *In progress* resta lì, finché non rimandi i suoi torrent. Un torrent tolto dal client dopo l'invio viene segnalato, e *Download* può rimandarlo.
+Il film passa *In corso* e la sua riga mostra, per ogni torrent, il client, lo stato e l'avanzamento, letti con i client ogni `BOOKRR_SYNC_INTERVAL` (e subito dopo l'invio). Quando tutti i torrent del film sono completi diventa **Scaricato** da solo; con un merge, finché non sono completi entrambi mostra "1 of 2 downloaded". Se lo rimetti a mano a *Da fare* o *In corso* resta lì, finché non rimandi i suoi torrent. Un torrent tolto dal client dopo l'invio viene segnalato, e *Scarica* può rimandarlo.
 
 ### Passare il .torrent a Wayfinderr
 
-Quando [Wayfinderr](https://github.com/TehMaat/wayfinderr) (dalla 0.25.0) fa il rip e carica quello che un client scarica, dai a quel client il suo indirizzo e la sua chiave API (Clients → modifica → *Wayfinderr*; la chiave è nel menu dell'account di Wayfinderr, *API key*; **Test connection** prova anche lei). Ogni client ha il suo Wayfinderr, o nessuno.
+Quando [Wayfinderr](https://github.com/TehMaat/wayfinderr) (dalla 0.25.0) fa il rip e carica quello che un client scarica, dai a quel client il suo indirizzo e la sua chiave API (Clients → modifica → *Wayfinderr*; la chiave è nel menu dell'account di Wayfinderr, *Chiave API*; **Prova il collegamento** prova anche lei). Ogni client ha il suo Wayfinderr, o nessuno.
 
 ```mermaid
 flowchart LR
@@ -82,8 +82,8 @@ flowchart LR
   E -- no o non risponde --> G[Tenuto, ricontrollato alla lettura dopo]
 ```
 
-- Dopo ogni lettura dei client (`BOOKRR_SYNC_INTERVAL`), ogni .torrent di un film aperto **completo** su un client con un Wayfinderr gli viene mandato come **.torrent sorgente** del film, con l'id TMDB e l'etichetta; Wayfinderr lo tiene e lo copia nell'upload appena il rip di quel download è fatto. Con un merge ognuno dei due va da solo, quando è completo. Un errore (Wayfinderr spento, chiave sbagliata) si vede sul torrent, con **Retry**, e si riprova alla lettura dopo. *Send to Wayfinderr* (nel menu ⋯ di un torrent) lo manda a mano, anche di nuovo.
-- Quando il film diventa **Done perché la tua release è stata trovata sul tracker** (non quando lo metti tu a mano), bookrr chiede a Wayfinderr se ha il .torrent e, se sì, **cancella il suo file**: il torrent resta sul film con nome, hash ed etichetta, segnato *On Wayfinderr only*. I torrent mai mandati a Wayfinderr non vengono mai cancellati.
+- Dopo ogni lettura dei client (`BOOKRR_SYNC_INTERVAL`), ogni .torrent di un film aperto **completo** su un client con un Wayfinderr gli viene mandato come **.torrent sorgente** del film, con l'id TMDB e l'etichetta; Wayfinderr lo tiene e lo copia nell'upload appena il rip di quel download è fatto. Con un merge ognuno dei due va da solo, quando è completo. Un errore (Wayfinderr spento, chiave sbagliata) si vede sul torrent, con **Riprova**, e si riprova alla lettura dopo. *Manda a Wayfinderr* (nel menu ⋯ di un torrent) lo manda a mano, anche di nuovo.
+- Quando il film diventa **Done perché la tua release è stata trovata sul tracker** (non quando lo metti tu a mano), bookrr chiede a Wayfinderr se ha il .torrent e, se sì, **cancella il suo file**: il torrent resta sul film con nome, hash ed etichetta, segnato *Solo su Wayfinderr*. I torrent mai mandati a Wayfinderr non vengono mai cancellati.
 - Un file cancellato viene ripreso da Wayfinderr quando lo salvi o lo rimandi a un client; ricaricare lo stesso file lo rimette in bookrr.
 
 #### La coppia di un merge
@@ -98,17 +98,17 @@ flowchart LR
   D --> E[Merge confermato a mano su Wayfinderr]
 ```
 
-- La coppia viene pianificata appena **Download** manda i due torrent, e dopo ogni lettura dei client per un film i cui due torrent sono (o sono stati mandati) su client con lo **stesso Wayfinderr**: un client solo, o due il cui Wayfinderr ha lo stesso indirizzo. Ogni lato è l'info hash e il nome del torrent, con la sua etichetta e l'id TMDB del film; Wayfinderr riconosce il download da uno dei due, anche prima che gli arrivi il .torrent sorgente. Mandarla di nuovo non fa danni: Wayfinderr restituisce la coppia già pianificata.
-- La riga del film mostra come va la coppia, sotto *Merge*: *Pair planned on Wayfinderr* (aspetta i file), *Paired on Wayfinderr*, *Pair in error on Wayfinderr* (sono arrivati entrambi i file, ma la coppia non si è potuta creare: il tooltip dice perché), *Pair no longer on Wayfinderr* (rimossa lì), *Pair removed from Wayfinderr*, oppure *Pair not planned on Wayfinderr* con il motivo: Wayfinderr spento o troppo vecchio, merge spento, i due torrent su client con Wayfinderr diversi (o uno senza)... Un errore si riprova alla lettura dopo. Finché aspetta, la coppia viene riletta da Wayfinderr a ogni lettura.
-- Il menu ⋯ accanto a *Merge* pianifica la coppia a mano (**Plan the pair on Wayfinderr**, anche di nuovo) o la rimuove (**Remove the pair from Wayfinderr**, prima chiede conferma: i file che Wayfinderr ha trattenuto restano trattenuti lì, da accoppiare, caricare o cancellare a mano); una coppia rimossa non viene ripianificata da sola. Dopo un errore, **Retry** accanto allo stato ricrea la coppia.
+- La coppia viene pianificata appena **Scarica** manda i due torrent, e dopo ogni lettura dei client per un film i cui due torrent sono (o sono stati mandati) su client con lo **stesso Wayfinderr**: un client solo, o due il cui Wayfinderr ha lo stesso indirizzo. Ogni lato è l'info hash e il nome del torrent, con la sua etichetta e l'id TMDB del film; Wayfinderr riconosce il download da uno dei due, anche prima che gli arrivi il .torrent sorgente. Mandarla di nuovo non fa danni: Wayfinderr restituisce la coppia già pianificata.
+- La riga del film mostra come va la coppia, sotto *Merge*: *Coppia pianificata su Wayfinderr* (aspetta i file), *Accoppiati su Wayfinderr*, *Coppia in errore su Wayfinderr* (sono arrivati entrambi i file, ma la coppia non si è potuta creare: il tooltip dice perché), *Coppia non più su Wayfinderr* (rimossa lì), *Coppia tolta da Wayfinderr*, oppure *Coppia non pianificata su Wayfinderr* con il motivo: Wayfinderr spento o troppo vecchio, merge spento, i due torrent su client con Wayfinderr diversi (o uno senza)... Un errore si riprova alla lettura dopo. Finché aspetta, la coppia viene riletta da Wayfinderr a ogni lettura.
+- Il menu ⋯ accanto a *Merge* pianifica la coppia a mano (**Pianifica la coppia su Wayfinderr**, anche di nuovo) o la rimuove (**Togli la coppia da Wayfinderr**, prima chiede conferma: i file che Wayfinderr ha trattenuto restano trattenuti lì, da accoppiare, caricare o cancellare a mano); una coppia rimossa non viene ripianificata da sola. Dopo un errore, **Riprova** accanto allo stato ricrea la coppia.
 - Quando un .torrent del film viene **sostituito o rimosso**, la coppia pianificata per i vecchi viene tolta subito da Wayfinderr (se non è già stata creata), e quella nuova viene pianificata appena il nuovo torrent è mandato. Togliere il film dal piano toglie anche la sua coppia.
 
 #### La versione della release
 
-Wayfinderr scrive la versione del film nel nome della release (`Film.2019.EXTENDED…`). La scegli sul film con l'icona **versione** della sua riga (Wayfinderr dalla 0.43.0): *Extended*, *Director's Cut*, *Unrated*… dalla stessa lista di Wayfinderr, *None (standard version)* o *Other…* per un testo qualsiasi. Si vede come badge sotto il titolo, ed è una per film: con un merge è la versione della release unita, mandata con entrambi i torrent.
+Wayfinderr scrive la versione del film nel nome della release (`Film.2019.EXTENDED…`). La scegli sul film con l'icona **versione** della sua riga (Wayfinderr dalla 0.43.0): *Extended*, *Director's Cut*, *Unrated*… dalla stessa lista di Wayfinderr, *Nessuna (versione standard)* o *Altra…* per un testo qualsiasi. Si vede come badge sotto il titolo, ed è una per film: con un merge è la versione della release unita, mandata con entrambi i torrent.
 
 - Va a Wayfinderr con ogni .torrent del film (come .torrent sorgente) e con la coppia di un merge, e il suo dialogo di rinomina si apre con quella.
-- Se la cambi dopo averli mandati, i torrent ancora in bookrr vengono rimandati con la nuova versione alla lettura dopo, e una coppia ancora aperta viene ripianificata con lei. *Not chosen* non manda niente (Wayfinderr tiene la versione che ha).
+- Se la cambi dopo averli mandati, i torrent ancora in bookrr vengono rimandati con la nuova versione alla lettura dopo, e una coppia ancora aperta viene ripianificata con lei. *Non scelta* non manda niente (Wayfinderr tiene la versione che ha).
 - Quando i nomi dei suoi torrent o della versione migliore ne dicono una (`…Extended.Cut…`), viene proposta sotto il titolo (*Extended?*) e nel dialogo, mai scelta da sola.
 - Se Wayfinderr ha un'altra versione per lo stesso file (scelta sul suo rip), chiede di scegliere prima della rinomina; per *Theatrical* chiede ogni volta se scriverla nel nome.
 

@@ -25,7 +25,7 @@ L'interfaccia è in inglese: nelle guide i nomi di pagine, pulsanti e filtri son
 
 ## L'interfaccia
 
-Il menu a sinistra ha una pagina per ogni parte di bookrr; i contatori in cima a una pagina filtrano il suo elenco. In **Torrents**, oltre a *Total*, sono i torrent con qualcosa da fare (*Duplicates*, *To locate*, *Dead*, *Archivable*, *Upgradable*) e compaiono solo quando ce ne sono; dove sta un torrent, o il suo stato, lo filtri dalla colonna **Location** (anche *Any client*, *Any disk*, *Any adopter*) e dalla colonna **Status**. ⚙️ in basso a sinistra apre **Settings**, 🎨 sceglie il colore del logo e dei pulsanti (il colore di una spada laser, ricordato dal browser), ☀️ il tema chiaro, scuro o di sistema.
+Il menu a sinistra ha una pagina per ogni parte di bookrr; i contatori in cima a una pagina filtrano il suo elenco. In **Torrent**, oltre a *Totale*, sono i torrent con qualcosa da fare (*Doppioni*, *Da localizzare*, *Morti*, *Archiviabili*, *Migliorabili*) e compaiono solo quando ce ne sono; dove sta un torrent, o il suo stato, lo filtri dalla colonna **Posizione** (anche *Qualsiasi client*, *Qualsiasi disco*, *Qualsiasi adottante*) e dalla colonna **Stato**. ⚙️ in basso a sinistra apre **Impostazioni**, 🎨 sceglie il colore del logo e dei pulsanti (il colore di una spada laser, ricordato dal browser), ☀️ il tema chiaro, scuro o di sistema.
 
 <p align="center">
   <img src="../img/logo/bookrr-viola.svg" alt="Viola" width="48">
@@ -36,4 +36,4 @@ Il menu a sinistra ha una pagina per ogni parte di bookrr; i contatori in cima a
   <img src="../img/logo/bookrr-darksaber.svg" alt="Nero" width="48">
 </p>
 
-![Settings](../img/screenshot/en/settings-light.png)
+![Settings](../img/screenshot/it/settings-light.png)

@@ -167,7 +167,7 @@ export function SortPanel<K extends string>({
                   variant="ghost"
                   size="icon-sm"
                   className="size-7"
-                  aria-label={`Move ${label(s.key)} up`}
+                  aria-label={t("Move {name} up", { name: label(s.key) })}
                   title={t("Move up")}
                   disabled={i === 0}
                   onClick={() => sort.move(s.key, -1)}
@@ -178,7 +178,7 @@ export function SortPanel<K extends string>({
                   variant="ghost"
                   size="icon-sm"
                   className="size-7"
-                  aria-label={`Move ${label(s.key)} down`}
+                  aria-label={t("Move {name} down", { name: label(s.key) })}
                   title={t("Move down")}
                   disabled={i === sort.sorts.length - 1}
                   onClick={() => sort.move(s.key, 1)}

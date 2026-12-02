@@ -2,7 +2,7 @@
 
 [Documentazione](README.md) · [English](../en/configuration.md)
 
-Quasi tutte le opzioni si impostano da **Settings** nell'interfaccia e si applicano subito, senza riavviare; ogni scheda ha un pulsante **Test** per verificare indirizzo e chiave prima di salvare. Un'opzione impostata come variabile d'ambiente (vedi [`docker-compose.yml`](../../docker-compose.yml)) **ha la precedenza**: in Settings compare bloccata. Indirizzo, cartella dati, login e token del webhook sono solo variabili d'ambiente.
+Quasi tutte le opzioni si impostano da **Impostazioni** nell'interfaccia e si applicano subito, senza riavviare; ogni scheda ha un pulsante **Test** per verificare indirizzo e chiave prima di salvare. Un'opzione impostata come variabile d'ambiente (vedi [`docker-compose.yml`](../../docker-compose.yml)) **ha la precedenza**: in Settings compare bloccata. Indirizzo, cartella dati, login e token del webhook sono solo variabili d'ambiente.
 
 | Variabile | Default | Descrizione |
 |---|---|---|

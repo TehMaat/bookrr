@@ -96,7 +96,7 @@ export function DiskFormDialog({
       const r = await api.testS3({ ...s3Payload(), id: disk?.id })
       if (!r.ok) toast.error(t("Bucket not readable"), { description: r.error })
       else if (r.objects === 0) toast.success(t("Bucket reachable"), { description: t("The folder is empty.") })
-      else toast.success(t("Bucket reachable"), { description: `${r.objects}${r.more ? "+" : ""} files in the folder` })
+      else toast.success(t("Bucket reachable"), { description: t("{count} files in the folder", { count: `${r.objects}${r.more ? "+" : ""}` }) })
     } catch (e) {
       toast.error((e as Error).message)
     } finally {

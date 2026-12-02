@@ -128,10 +128,10 @@ function parse(text: string, disks: Disk[], adopters: Adopter[], defaultDisk: nu
       adopterId,
       archive: { diskId, path: get("path"), notes: get("archiveNotes") },
     }
-    if (!fields.name) errors.push("name missing")
-    if (!isValidHash(fields.hash)) errors.push("invalid info hash: 40 or 64 hex characters needed")
+    if (!fields.name) errors.push(t("name missing"))
+    if (!isValidHash(fields.hash)) errors.push(t("invalid info hash: 40 or 64 hex characters needed"))
     if (fields.size && parseBytes(fields.size) === 0) errors.push(t("size \"{size}\" not readable", { size: fields.size }))
-    if (!diskId && !fields.archive.path && !diskValue) errors.push("disk or path missing")
+    if (!diskId && !fields.archive.path && !diskValue) errors.push(t("disk or path missing"))
 
     return { line: i + 2, fields, diskLabel, errors }
   })

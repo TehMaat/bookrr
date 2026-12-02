@@ -1,3 +1,5 @@
+import { lang, tr } from "@/lib/i18n"
+
 export type Location = {
   clientId: number
   clientName: string
@@ -942,6 +944,25 @@ export class ApiError extends Error {
   }
 }
 
+// The fields in which the server writes a message for the user: translated with tr() (#95).
+const MESSAGE_KEYS = new Set(["error", "errors", "message", "reason", "result", "lastResult", "lastError"])
+
+/** Translates in place the messages of the server in a response. */
+function translateMessages(value: unknown): unknown {
+  if (lang() === "en" || !value || typeof value !== "object") return value
+  if (Array.isArray(value)) {
+    value.forEach(translateMessages)
+    return value
+  }
+  const obj = value as Record<string, unknown>
+  for (const [k, v] of Object.entries(obj)) {
+    if (MESSAGE_KEYS.has(k) && typeof v === "string") obj[k] = tr(v)
+    else if (MESSAGE_KEYS.has(k) && Array.isArray(v)) obj[k] = v.map((x) => (typeof x === "string" ? tr(x) : translateMessages(x)))
+    else if (v && typeof v === "object") translateMessages(v)
+  }
+  return value
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const text = typeof body === "string"
   // A form (files) sets its own content type.
@@ -955,7 +976,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     let msg = `HTTP ${res.status}`
     let data: unknown
     try {
-      data = await res.json()
+      data = translateMessages(await res.json())
       if (data && typeof data === "object" && "error" in data && data.error) msg = String(data.error)
     } catch {
       /* not JSON */
@@ -963,7 +984,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(res.status, msg, data)
   }
   if (res.status === 204) return undefined as T
-  return res.json() as Promise<T>
+  return translateMessages(await res.json()) as T
 }
 
 const enc = encodeURIComponent

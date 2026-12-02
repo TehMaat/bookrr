@@ -436,10 +436,10 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
         <p className="text-muted-foreground text-xs">
           {t("Every film still to do is searched on Prowlarr when you add it and then every")} {best.recheck}{t(", with the daily max resolution search;")}{" "}
           {best.running
-            ? `searching: ${best.done} of ${best.total} films.`
+            ? t("searching: {done} of {total} films.", { done: best.done, total: best.total })
             : best.lastRunAt
-              ? `last search ${formatRelative(best.lastRunAt)}: ${best.lastResult}.`
-              : "no search yet."}{" "}
+              ? t("last search {when}: {result}.", { when: formatRelative(best.lastRunAt), result: best.lastResult })
+              : t("no search yet.")}{" "}
           {t("Films not out yet are searched when they come out.")}
         </p>
       )}
@@ -546,7 +546,7 @@ function PlanBest({ it, searchEnabled }: { it: PlanItem; searchEnabled: boolean 
         </TooltipContent>
       </Tooltip>
       {mine && (
-        <span className="text-muted-foreground text-xs">{b.better ? `yours: ${mine}` : "you have the best"}</span>
+        <span className="text-muted-foreground text-xs">{b.better ? t("yours: {mine}", { mine }) : t("you have the best")}</span>
       )}
     </div>
   )
@@ -704,7 +704,7 @@ function AddPlanDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                 <div className="text-muted-foreground text-sm">
                   {[
                     found.movie.originalTitle !== found.movie.title && found.movie.originalTitle,
-                    found.movie.releaseDate ? day(found.movie.releaseDate) : "release date unknown",
+                    found.movie.releaseDate ? day(found.movie.releaseDate) : t("release date unknown"),
                   ]
                     .filter(Boolean)
                     .join(" · ")}

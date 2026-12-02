@@ -143,7 +143,7 @@ export function DiskArchivesPage({
                           <FolderOpen className="size-3.5 shrink-0" /> {a.path}
                         </span>
                       )}
-                      <span>{a.source === "s3" ? "found in the bucket on" : "archived on"} {formatDate(a.createdAt)}</span>
+                      <span>{a.source === "s3" ? t("found in the bucket on {date}", { date: formatDate(a.createdAt) }) : t("archived on {date}", { date: formatDate(a.createdAt) })}</span>
                     </div>
                     {a.notes && <p className="text-muted-foreground text-xs whitespace-pre-wrap">{a.notes}</p>}
                   </button>

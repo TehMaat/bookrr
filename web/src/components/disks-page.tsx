@@ -24,7 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { api, type Alert, type Disk } from "@/lib/api"
 import { formatBytes, formatDate, formatHours, healthVariant } from "@/lib/format"
 import { useAction, useDisks, useScanDisk } from "@/lib/queries"
-import { t } from "@/lib/i18n"
+import { t, tn } from "@/lib/i18n"
 
 export function DisksPage({
   diskId,
@@ -209,7 +209,7 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
             <AlertDialogTitle>{t("Delete the disk \"")}{deleting?.label}"?</AlertDialogTitle>
             <AlertDialogDescription>
               {deleting?.archiveCount
-                ? `${deleting.archiveCount} archives will be kept with their path only, without a disk.`
+                ? tn(deleting.archiveCount, "{n} archive will be kept with its path only, without a disk.", "{n} archives will be kept with their path only, without a disk.")
                 : t("No torrents are on this disk.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
