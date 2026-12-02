@@ -30,6 +30,7 @@ import { api, type LogEntry, type LogFile, type LogLevel, type LogResult } from 
 import { formatBytes } from "@/lib/format"
 import { useLogFiles } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { locale, t } from "@/lib/i18n"
 
 const PAGE_SIZE = 100
 /** Lines kept while following today's file: the oldest drop out. */
@@ -37,7 +38,7 @@ const MAX_ENTRIES = 5000
 const POLL_MS = 5_000
 
 const levels: LogLevel[] = ["DEBUG", "INFO", "WARN", "ERROR"]
-const levelLabels: Record<LogLevel, string> = { DEBUG: "Debug", INFO: "Info", WARN: "Warning", ERROR: "Error" }
+const levelLabels: Record<LogLevel, string> = { DEBUG: t("Debug"), INFO: t("Info"), WARN: t("Warning"), ERROR: t("Error") }
 const ALL = "all"
 
 /** The base level of a level as slog writes it ("WARN+2" → "WARN"). */
@@ -67,8 +68,8 @@ function flatten(attrs: Record<string, unknown>, prefix = ""): [string, string][
   return out
 }
 
-const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-const dayFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+const timeFmt = new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+const dayFmt = new Intl.DateTimeFormat(locale(), { weekday: "short", day: "numeric", month: "short", year: "numeric" })
 
 function formatTime(s: string) {
   const d = new Date(s)
@@ -76,7 +77,7 @@ function formatTime(s: string) {
 }
 
 function formatDay(day: string, today: string) {
-  if (day === today) return "Today"
+  if (day === today) return t("Today")
   const d = new Date(`${day}T12:00:00`)
   return isNaN(d.getTime()) ? day : dayFmt.format(d)
 }
@@ -85,8 +86,8 @@ function formatDay(day: string, today: string) {
 function useDebounced<T>(value: T, ms: number) {
   const [v, setV] = useState(value)
   useEffect(() => {
-    const t = setTimeout(() => setV(value), ms)
-    return () => clearTimeout(t)
+    const item = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(item)
   }, [value, ms])
   return v
 }
@@ -134,7 +135,7 @@ export function LogsPage() {
   useEffect(() => {
     if (!following) return
     const gen = generation.current
-    const t = setInterval(() => {
+    const item = setInterval(() => {
       api
         .logs({ day, level, q, after: next })
         .then((r) => {
@@ -150,7 +151,7 @@ export function LogsPage() {
           /* the next poll tries again */
         })
     }, POLL_MS)
-    return () => clearInterval(t)
+    return () => clearInterval(item)
   }, [following, day, level, q, next])
 
   const rows = useMemo(() => {
@@ -179,7 +180,7 @@ export function LogsPage() {
   if (files.isError)
     return (
       <Card>
-        <CardContent className="text-destructive text-sm">Error: {files.error.message}</CardContent>
+        <CardContent className="text-destructive text-sm">{t("Error: {message}", { message: files.error.message })}</CardContent>
       </Card>
     )
   if (!enabled)
@@ -188,8 +189,7 @@ export function LogsPage() {
         <CardContent className="flex items-start gap-3 text-sm">
           <FileWarning className="text-amber-600 mt-0.5 size-5 shrink-0" />
           <div>
-            File logs are not active: bookrr could not create the <code>logs/</code> folder in the data folder. Messages
-            only go to the container's stderr (<code>docker logs</code>).
+            {t("File logs are not active: bookrr could not create the")} <code>logs/</code> {t("folder in the data folder. Messages only go to the container's stderr (")}<code>docker logs</code>).
           </div>
         </CardContent>
       </Card>
@@ -199,7 +199,7 @@ export function LogsPage() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Select value={day} onValueChange={(d) => setDay(d === today ? "" : d)}>
-          <SelectTrigger className="w-[190px]" aria-label="Day">
+          <SelectTrigger className="w-[190px]" aria-label={t("Day")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -211,14 +211,15 @@ export function LogsPage() {
           </SelectContent>
         </Select>
         <Select value={minLevel} onValueChange={setMinLevel}>
-          <SelectTrigger className="w-[160px]" aria-label="Minimum level">
+          <SelectTrigger className="w-[160px]" aria-label={t("Minimum level")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All levels</SelectItem>
+            <SelectItem value={ALL}>{t("All levels")}</SelectItem>
             {levels.slice(1).map((l) => (
               <SelectItem key={l} value={l}>
-                {levelLabels[l]} or above
+                
+                {t("{value} or above", { value: levelLabels[l] })}
               </SelectItem>
             ))}
           </SelectContent>
@@ -228,14 +229,14 @@ export function LogsPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search messages and attributes (client, hash, error…)"
+            placeholder={t("Search messages and attributes (client, hash, error…)")}
             className="pl-8"
           />
         </div>
         {day === today && (
           <Button variant="outline" onClick={() => setLive(!live)} aria-pressed={live}>
             {live ? <Pause /> : <Play />}
-            {live ? "Pause" : "Live"}
+            {live ? t("Pause") : t("Live")}
           </Button>
         )}
         <DownloadButton files={dayFiles} />
@@ -243,7 +244,7 @@ export function LogsPage() {
 
       {error && (
         <Card>
-          <CardContent className="text-destructive text-sm">Error: {error}</CardContent>
+          <CardContent className="text-destructive text-sm">{t("Error: {error}", { error })}</CardContent>
         </Card>
       )}
 
@@ -251,11 +252,11 @@ export function LogsPage() {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead className="w-24">Time</TableHead>
+              <TableHead className="w-24">{t("Time")}</TableHead>
               <TableHead className="w-24">
                 <div className="flex items-center gap-1">
-                  Level
-                  <ColumnFilter label="Level" active={isActive(cf.level)} onClear={() => columns.clear("level")}>
+                  {t("Level")}
+                  <ColumnFilter label={t("Level")} active={isActive(cf.level)} onClear={() => columns.clear("level")}>
                     <OptionsFilter
                       options={levels.map((l) => ({ value: l, label: levelLabels[l] }))}
                       value={cf.level}
@@ -266,17 +267,17 @@ export function LogsPage() {
               </TableHead>
               <TableHead>
                 <div className="flex items-center gap-1">
-                  Message
-                  <ColumnFilter label="Message" active={isActive(cf.msg)} onClear={() => columns.clear("msg")}>
+                  {t("Message")}
+                  <ColumnFilter label={t("Message")} active={isActive(cf.msg)} onClear={() => columns.clear("msg")}>
                     <TextFilter value={cf.msg} onChange={(v) => columns.set("msg", v)} />
                   </ColumnFilter>
                 </div>
               </TableHead>
               <TableHead className="w-full">
                 <div className="flex items-center gap-1">
-                  Attributes
-                  <ColumnFilter label="Attributes" align="end" active={isActive(cf.attrs)} onClear={() => columns.clear("attrs")}>
-                    <TextFilter value={cf.attrs} onChange={(v) => columns.set("attrs", v)} placeholder="E.g. client=nas…" />
+                  {t("Attributes")}
+                  <ColumnFilter label={t("Attributes")} align="end" active={isActive(cf.attrs)} onClear={() => columns.clear("attrs")}>
+                    <TextFilter value={cf.attrs} onChange={(v) => columns.set("attrs", v)} placeholder={t("E.g. client=nas…")} />
                   </ColumnFilter>
                 </div>
               </TableHead>
@@ -295,9 +296,9 @@ export function LogsPage() {
                 <TableCell colSpan={4} className="text-muted-foreground py-10 text-center">
                   {data.entries.length === 0
                     ? q || level
-                      ? "No messages match the search."
-                      : "No messages on this day."
-                    : "No messages match the filters."}
+                      ? t("No messages match the search.")
+                      : t("No messages on this day.")
+                    : t("No messages match the filters.")}
                 </TableCell>
               </TableRow>
             )}
@@ -311,7 +312,7 @@ export function LogsPage() {
             {rows.length === 1 ? "1 message" : `${rows.length} messages`}
             {data?.truncated && ` (only the last ${MAX_ENTRIES}: narrow the search or download the file)`}
           </span>
-          {following && <span className="text-emerald-600 dark:text-emerald-400">· live</span>}
+          {following && <span className="text-emerald-600 dark:text-emerald-400">{t("· live")}</span>}
           <ActiveFilters count={columns.active} onClear={() => columns.clear()} />
           {pages > 1 && (
             <div className="ml-auto flex items-center gap-1">
@@ -330,7 +331,7 @@ export function LogsPage() {
       </TableCard>
       {files.data?.dir && (
         <p className="text-muted-foreground text-xs">
-          Files in <code>{files.data.dir}</code>, one per day in JSON Lines format.
+          {t("Files in")} <code>{files.data.dir}</code>{t(", one per day in JSON Lines format.")}
         </p>
       )}
     </div>
@@ -373,14 +374,14 @@ function DownloadButton({ files }: { files: LogFile[] }) {
   if (files.length === 0)
     return (
       <Button variant="outline" disabled>
-        <Download /> Download
+        <Download /> {t("Download")}
       </Button>
     )
   if (files.length === 1)
     return (
       <Button variant="outline" asChild>
         <a href={api.logFileUrl(files[0].name)} download title={`${files[0].name} · ${formatBytes(files[0].size)}`}>
-          <Download /> Download
+          <Download /> {t("Download")}
         </a>
       </Button>
     )
@@ -388,11 +389,11 @@ function DownloadButton({ files }: { files: LogFile[] }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
-          <Download /> Download
+          <Download /> {t("Download")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Files of the day</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("Files of the day")}</DropdownMenuLabel>
         {files.map((f) => (
           <DropdownMenuItem key={f.name} asChild>
             <a href={api.logFileUrl(f.name)} download>

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { api, type Adopter } from "@/lib/api"
 import { useAction } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 export function AdopterFormDialog({
   open,
@@ -27,7 +28,7 @@ export function AdopterFormDialog({
 
   const save = useAction(
     (a: Partial<Adopter>) => (adopter ? api.updateAdopter(adopter.id, a) : api.createAdopter(a)),
-    adopter ? "Adopter updated" : "Adopter added"
+    adopter ? t("Adopter updated") : t("Adopter added")
   )
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -49,34 +50,34 @@ export function AdopterFormDialog({
       <DialogContent>
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>{adopter ? "Edit adopter" : "New adopter"}</DialogTitle>
-            <DialogDescription>Someone who adopted (and keeps seeding) your releases.</DialogDescription>
+            <DialogTitle>{adopter ? t("Edit adopter") : t("New adopter")}</DialogTitle>
+            <DialogDescription>{t("Someone who adopted (and keeps seeding) your releases.")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="adopter-name">Name *</Label>
-              <Input id="adopter-name" value={form.name} onChange={set("name")} placeholder="Username" required autoFocus />
+              <Label htmlFor="adopter-name">{t("Name *")}</Label>
+              <Input id="adopter-name" value={form.name} onChange={set("name")} placeholder={t("Username")} required autoFocus />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="adopter-contact">Contact</Label>
+              <Label htmlFor="adopter-contact">{t("Contact")}</Label>
               <Input
                 id="adopter-contact"
                 value={form.contact}
                 onChange={set("contact")}
-                placeholder="Tracker profile, Telegram, e-mail…"
+                placeholder={t("Tracker profile, Telegram, e-mail…")}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="adopter-notes">Notes</Label>
+              <Label htmlFor="adopter-notes">{t("Notes")}</Label>
               <Textarea id="adopter-notes" value={form.notes} onChange={set("notes")} />
             </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={!form.name.trim() || save.isPending}>
-              Save
+              {t("Save")}
             </Button>
           </DialogFooter>
         </form>

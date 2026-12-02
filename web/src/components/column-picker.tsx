@@ -9,6 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { t } from "@/lib/i18n"
 
 /** The columns hidden by the user, remembered in this browser under key. Every column is visible at first. */
 export function useHiddenColumns<K extends string>(key: string) {
@@ -49,11 +50,11 @@ export function ColumnPicker<K extends string>({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
-          <Columns3 /> Columns
+          <Columns3 /> {t("Columns")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Columns to show</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("Columns to show")}</DropdownMenuLabel>
         {columns.map((c) => (
           <DropdownMenuCheckboxItem
             key={c.id}

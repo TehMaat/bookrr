@@ -78,9 +78,10 @@ import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { api, type Alert, type Location, type ReleaseStatus, type Torrent, type TrackerRelease } from "@/lib/api"
-import { formatBytes, formatDate, formatDay, formatRelative, formatState, formatUnix, isDownloading, plural } from "@/lib/format"
+import { formatBytes, formatDate, formatDay, formatRelative, formatState, formatUnix, isDownloading } from "@/lib/format"
 import { useAction, useAdopters, useClients, useDisks, useInfo, useReleases, useTorrents } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t, tn } from "@/lib/i18n"
 
 /** The counters on top, each a filter: besides "all", the torrents with something to do. "dead" needs the tracker. */
 const torrentFilters = ["all", "duplicate", "missing", "dead", "archivable", "better"] as const
@@ -88,13 +89,13 @@ type Filter = (typeof torrentFilters)[number]
 type SortKey = "name" | "size" | "date" | "seeders" | "completed" | "archivable" | "status"
 /** The names of the sort keys, in the Sort panel. */
 const sortLabels: Record<SortKey, string> = {
-  name: "Name",
-  size: "Size",
-  date: "Uploaded",
-  seeders: "Seeds",
-  completed: "Completed",
-  archivable: "Archivable",
-  status: "Status",
+  name: t("Name"),
+  size: t("Size"),
+  date: t("Uploaded"),
+  seeders: t("Seeds"),
+  completed: t("Completed"),
+  archivable: t("Archivable"),
+  status: t("Status"),
 }
 /** The archivable ones held the longest first and, held as long, those with more seeds. */
 const archivableSort: SortBy<SortKey> = [
@@ -166,23 +167,23 @@ const colSorts: Partial<Record<Col, SortKey[]>> = {
  * A torrent of bookrr with its upload on the tracker (same hash), if any, or an upload bookrr has no torrent for.
  * key is the hash of the torrent, or "r:<id>" of the upload.
  */
-type Row = { key: string; t: Torrent | null; r: TrackerRelease | null }
+type Row = { key: string; item: Torrent | null; r: TrackerRelease | null }
 
-const statusOf = (x: Row): ReleaseStatus => x.t?.status ?? "untracked"
+const statusOf = (x: Row): ReleaseStatus => x.item?.status ?? "untracked"
 /** The counters of the upload: those of the torrent, or the last known of an upload no longer on the tracker. */
-const peersOf = (x: Row) => x.t?.peers ?? x.r
-const archivableOf = (x: Row) => (x.t ? x.t.archivable : (x.r?.archivable ?? null))
-const nameOf = (x: Row) => x.t?.name ?? x.r?.name ?? ""
-const sizeOf = (x: Row) => x.t?.size || x.r?.size || 0
+const peersOf = (x: Row) => x.item?.peers ?? x.r
+const archivableOf = (x: Row) => (x.item ? x.item.archivable : (x.r?.archivable ?? null))
+const nameOf = (x: Row) => x.item?.name ?? x.r?.name ?? ""
+const sizeOf = (x: Row) => x.item?.size || x.r?.size || 0
 
 /** The values a row has for the "Location" filter: each place, and "c:*", "d:*", "a:*" when on any of that kind. */
-function places(t: Torrent | null) {
-  if (!t) return ["none"]
+function places(item: Torrent | null) {
+  if (!item) return ["none"]
   const any = (prefix: string, ids: (number | null)[]) => (ids.length > 0 ? [`${prefix}:*`, ...ids.map((id) => `${prefix}:${id}`)] : [])
   const out = [
-    ...any("c", t.locations.map((l) => l.clientId)),
-    ...any("d", t.archives.map((a) => a.diskId)),
-    ...any("a", t.adoptions.map((a) => a.adopterId)),
+    ...any("c", item.locations.map((l) => l.clientId)),
+    ...any("d", item.archives.map((a) => a.diskId)),
+    ...any("a", item.adoptions.map((a) => a.adopterId)),
   ]
   return out.length > 0 ? out : ["none"]
 }
@@ -194,14 +195,14 @@ function uploadFlags(r: TrackerRelease | null) {
 }
 
 function matches(x: Row, f: Filter) {
-  const { t, r } = x
+  const { item, r } = x
   switch (f) {
     case "all":
       return true
     case "duplicate":
-      return !!t?.duplicate
+      return !!item?.duplicate
     case "missing":
-      return t?.status === "missing"
+      return item?.status === "missing"
     case "dead":
       return !!r && !r.removedAt && r.seeders === 0
     case "archivable":
@@ -217,9 +218,9 @@ function distinct(values: string[]) {
 }
 
 /** Per-client download state, used in the duplicates view to pick which copy to keep. */
-function DownloadCell({ t }: { t: Torrent }) {
-  const downloading = t.locations.filter(isDownloading)
-  if (downloading.length === 0) return <RemoveDuplicate t={t} />
+function DownloadCell({ item }: { item: Torrent }) {
+  const downloading = item.locations.filter(isDownloading)
+  if (downloading.length === 0) return <RemoveDuplicate item={item} />
   return (
     <div className="flex flex-wrap gap-1">
       {downloading.map((l) => (
@@ -230,7 +231,8 @@ function DownloadCell({ t }: { t: Torrent }) {
             </Badge>
           </TooltipTrigger>
           <TooltipContent>
-            {formatState(l.state)} · added on {formatUnix(l.addedOn)}
+            
+            {t("{formatState} · added on {formatUnix}", { formatState: formatState(l.state), formatUnix: formatUnix(l.addedOn) })}
           </TooltipContent>
         </Tooltip>
       ))}
@@ -239,22 +241,22 @@ function DownloadCell({ t }: { t: Torrent }) {
 }
 
 /** "Complete everywhere" plus a menu to delete the torrent from one of the clients. */
-function RemoveDuplicate({ t }: { t: Torrent }) {
+function RemoveDuplicate({ item }: { item: Torrent }) {
   const [removing, setRemoving] = useState<Location | null>(null)
   return (
     // Events from the menu and the dialog (portals included) must not open the sheet.
     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-      <span className="text-muted-foreground text-xs whitespace-nowrap">Complete everywhere</span>
-      {canRemoveDuplicate(t) && (
+      <span className="text-muted-foreground text-xs whitespace-nowrap">{t("Complete everywhere")}</span>
+      {canRemoveDuplicate(item) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="h-7">
-              <Trash2 /> Remove from…
+              <Trash2 /> {t("Remove from…")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Remove the duplicate from</DropdownMenuLabel>
-            {t.locations.map((l) => (
+            <DropdownMenuLabel>{t("Remove the duplicate from")}</DropdownMenuLabel>
+            {item.locations.map((l) => (
               <DropdownMenuItem key={l.clientId} onSelect={() => setRemoving(l)}>
                 <Server /> {l.clientName}
               </DropdownMenuItem>
@@ -262,7 +264,7 @@ function RemoveDuplicate({ t }: { t: Torrent }) {
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-      <RemoveFromClientDialog torrent={t} location={removing} onClose={() => setRemoving(null)} />
+      <RemoveFromClientDialog torrent={item} location={removing} onClose={() => setRemoving(null)} />
     </div>
   )
 }
@@ -333,17 +335,17 @@ export function TorrentsPage({
     const loose: Row[] = []
     for (const r of allReleases) {
       if (!r.torrentHash) {
-        loose.push({ key: `r:${r.id}`, t: null, r })
+        loose.push({ key: `r:${r.id}`, item: null, r })
         continue
       }
       // An upload still on the tracker wins over a removed one with the same hash.
       const prev = linked.get(r.torrentHash)
       if (!prev || (prev.removedAt && !r.removedAt)) linked.set(r.torrentHash, r)
     }
-    return [...allTorrents.map((t) => ({ key: t.hash, t, r: linked.get(t.hash) ?? null })), ...loose]
+    return [...allTorrents.map((item) => ({ key: item.hash, item, r: linked.get(item.hash) ?? null })), ...loose]
   }, [allTorrents, allReleases])
   const scoped = useMemo(
-    () => (onlyPersonal ? all.filter((x) => x.t?.personalRelease ?? x.r?.personalRelease) : all),
+    () => (onlyPersonal ? all.filter((x) => x.item?.personalRelease ?? x.r?.personalRelease) : all),
     [all, onlyPersonal]
   )
   const types = useMemo(() => distinct(allReleases.map((r) => r.type)), [allReleases])
@@ -358,13 +360,13 @@ export function TorrentsPage({
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
     const out = scoped.filter((x) => {
-      const { t, r } = x
+      const { item, r } = x
       if (!matches(x, filter)) return false
-      const texts = [t?.name, t?.hash, t?.category, t?.notes, ...(t?.tags ?? []), r?.name, r?.category, r?.hash, r && String(r.id)]
+      const texts = [item?.name, item?.hash, item?.category, item?.notes, ...(item?.tags ?? []), r?.name, r?.category, r?.hash, r && String(r.id)]
       if (!textMatch(cf.name, ...texts.filter((s): s is string => !!s))) return false
       if (!rangeMatch(sizeOf(x), cf.size, parseSize)) return false
-      if (!optionsMatch(cf.where, ...places(t))) return false
-      if (!optionsMatch(cf.download, t?.locations.some(isDownloading) ? "yes" : "no")) return false
+      if (!optionsMatch(cf.where, ...places(item))) return false
+      if (!optionsMatch(cf.download, item?.locations.some(isDownloading) ? "yes" : "no")) return false
       if (!optionsMatch(cf.type, r?.type ?? "")) return false
       if (!optionsMatch(cf.resolution, r?.resolution ?? "")) return false
       const kind = bestKind(r?.best)
@@ -378,7 +380,7 @@ export function TorrentsPage({
       if (!optionsMatch(cf.archivable, a?.archivable ? "yes" : "no", ...(a?.neverArchive ? ["never"] : []))) return false
       // Only the days shown in the column: a bound leaves out those that don't meet the thresholds or are never to archive.
       if (!rangeMatch(archivableDays(a), cf.archivableDays, parseCount)) return false
-      const flags = [statusOf(x), ...(t?.openAlert ? ["alert"] : [])]
+      const flags = [statusOf(x), ...(item?.openAlert ? ["alert"] : [])]
       if (!optionsMatch(cf.status, ...flags)) return false
       if (!optionsMatch(cf.upload, ...uploadFlags(r))) return false
       if (!q) return true
@@ -386,14 +388,14 @@ export function TorrentsPage({
         texts.some((s) => !!s && s.toLowerCase().includes(q)) ||
         !!r?.type.toLowerCase().includes(q) ||
         !!r?.resolution.toLowerCase().includes(q) ||
-        !!t?.adoptions.some((a) => a.adopterName.toLowerCase().includes(q)) ||
-        !!t?.archives.some(
+        !!item?.adoptions.some((a) => a.adopterName.toLowerCase().includes(q)) ||
+        !!item?.archives.some(
           (a) =>
             a.diskLabel.toLowerCase().includes(q) ||
             a.diskSerial.toLowerCase().includes(q) ||
             a.path.toLowerCase().includes(q)
         ) ||
-        !!t?.locations.some((l) => l.savePath.toLowerCase().includes(q))
+        !!item?.locations.some((l) => l.savePath.toLowerCase().includes(q))
       )
     })
     // Each key compares only what its column shows, so that the next criterion decides between equal ones.
@@ -421,13 +423,13 @@ export function TorrentsPage({
   }, [scoped, filter, cf, query, sort.sorts])
 
   const optional: { id: Col; label: string }[] = [
-    { id: "size", label: "Size" },
-    { id: "location", label: "Location" },
-    ...(hasTracker ? [{ id: "type" as const, label: "Type" }] : []),
-    ...(best ? [{ id: "best" as const, label: "Max" }] : []),
-    ...(hasTracker ? [{ id: "uploaded" as const, label: "Uploaded" }] : []),
-    { id: "peers", label: "Seeds / Completed" },
-    { id: "archivable", label: "Archivable" },
+    { id: "size", label: t("Size") },
+    { id: "location", label: t("Location") },
+    ...(hasTracker ? [{ id: "type" as const, label: t("Type") }] : []),
+    ...(best ? [{ id: "best" as const, label: t("Max") }] : []),
+    ...(hasTracker ? [{ id: "uploaded" as const, label: t("Uploaded") }] : []),
+    { id: "peers", label: t("Seeds / Completed") },
+    { id: "archivable", label: t("Archivable") },
   ]
   // A column with a filter set shows also when hidden, e.g. Location opened from #torrents/adopted.
   const show = (c: Col) =>
@@ -445,17 +447,17 @@ export function TorrentsPage({
   const showDownload = filter === "duplicate"
   // Ticks to mark uploads as never to archive, among the archivable ones or those already marked.
   const picking = filter === "archivable" || cf.archivable.includes("never")
-  const picker = usePicker(picking ? rows.flatMap((x) => (x.t ? [{ hash: x.t.hash, archivable: archivableOf(x) }] : [])) : [])
+  const picker = usePicker(picking ? rows.flatMap((x) => (x.item ? [{ hash: x.item.hash, archivable: archivableOf(x) }] : [])) : [])
   const kept = scoped.filter((x) => archivableOf(x)?.neverArchive).length
   // The ticked torrents, once each, and the space they take up together.
-  const picked = new Map(rows.flatMap((x) => (x.t && picker.isPicked(x.t.hash) ? [[x.t.hash, sizeOf(x)] as const] : [])))
+  const picked = new Map(rows.flatMap((x) => (x.item && picker.isPicked(x.item.hash) ? [[x.item.hash, sizeOf(x)] as const] : [])))
   const pickedSize = [...picked.values()].reduce((s, n) => s + n, 0)
   // The columns the table can be sorted by: those shown.
   const sortable = (Object.keys(sortLabels) as SortKey[]).filter(
     (k) => !Object.entries(colSorts).some(([c, keys]) => keys.includes(k) && !show(c as Col))
   )
   const cols = 2 + optional.filter((o) => show(o.id)).length + (showDownload ? 1 : 0) + (picking ? 1 : 0)
-  const selectedTorrent = selected ? (allTorrents.find((t) => t.hash === selected) ?? null) : null
+  const selectedTorrent = selected ? (allTorrents.find((item) => item.hash === selected) ?? null) : null
 
   const reset = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v)
@@ -465,19 +467,19 @@ export function TorrentsPage({
   const addOne = (r: TrackerRelease) =>
     add.mutate([r.id], {
       onSuccess: () => {
-        toast.success("Upload added to bookrr", { description: "Set where it is in its details." })
+        toast.success(t("Upload added to bookrr"), { description: t("Set where it is in its details.") })
         setSelected(r.hash)
       },
     })
 
   // Besides Total, a counter shows only with something to do (or when chosen): at 0 it would be noise.
   const counters: { key: Filter; label: string; icon: React.ElementType; tone?: string }[] = [
-    { key: "all", label: "Total", icon: Layers },
-    { key: "duplicate", label: "Duplicates", icon: Copy, tone: "text-destructive" },
-    { key: "missing", label: "To locate", icon: TriangleAlert, tone: "text-amber-600 dark:text-amber-400" },
-    ...(hasTracker ? [{ key: "dead" as const, label: "Dead", icon: Skull, tone: "text-destructive" }] : []),
-    { key: "archivable", label: "Archivable", icon: Archive, tone: archivableTone },
-    ...(best ? [{ key: "better" as const, label: "Upgradable", icon: CircleArrowUp, tone: "text-amber-600 dark:text-amber-400" }] : []),
+    { key: "all", label: t("Total"), icon: Layers },
+    { key: "duplicate", label: t("Duplicates"), icon: Copy, tone: "text-destructive" },
+    { key: "missing", label: t("To locate"), icon: TriangleAlert, tone: "text-amber-600 dark:text-amber-400" },
+    ...(hasTracker ? [{ key: "dead" as const, label: t("Dead"), icon: Skull, tone: "text-destructive" }] : []),
+    { key: "archivable", label: t("Archivable"), icon: Archive, tone: archivableTone },
+    ...(best ? [{ key: "better" as const, label: t("Upgradable"), icon: CircleArrowUp, tone: "text-amber-600 dark:text-amber-400" }] : []),
   ]
   const stats = counters.filter((s) => s.key === "all" || s.key === filter || counts[s.key] > 0)
 
@@ -508,7 +510,7 @@ export function TorrentsPage({
 
       {filter === "dead" && (
         <p className="text-muted-foreground text-sm">
-          Your uploads still on the tracker that nobody is seeding: seed them again from a client or an archive.
+          {t("Your uploads still on the tracker that nobody is seeding: seed them again from a client or an archive.")}
         </p>
       )}
 
@@ -518,14 +520,14 @@ export function TorrentsPage({
           <Input
             value={query}
             onChange={(e) => reset(setQuery)(e.target.value)}
-            placeholder="Search by name, hash, type, disk, serial, adopter, path…"
+            placeholder={t("Search by name, hash, type, disk, serial, adopter, path…")}
             className="pl-8"
           />
         </div>
         <div className="flex items-center gap-2 px-1">
           <Switch id="only-personal" checked={onlyPersonal} onCheckedChange={reset(setOnlyPersonal)} />
           <Label htmlFor="only-personal" className="whitespace-nowrap">
-            Only {info.data?.releaseTag ?? "Personal Release"}
+            {t("Only")} {info.data?.releaseTag ?? "Personal Release"}
           </Label>
         </div>
         <SortPanel
@@ -536,10 +538,10 @@ export function TorrentsPage({
         />
         <ColumnPicker columns={optional} shows={show} onToggle={toggleColumn} />
         <Button variant="outline" onClick={() => setImporting(true)}>
-          <Upload /> Import
+          <Upload /> {t("Import")}
         </Button>
         <Button onClick={() => setAdding(true)}>
-          <Plus /> Add
+          <Plus /> {t("Add")}
         </Button>
       </div>
 
@@ -567,19 +569,19 @@ export function TorrentsPage({
             <TableRow className="bg-muted/40 hover:bg-muted/40">
               {picking && (
                 <TableHead className="w-0">
-                  <PickBox label="Select all" checked={picker.all} indeterminate={picker.some} onChange={picker.toggleAll} />
+                  <PickBox label={t("Select all")} checked={picker.all} indeterminate={picker.some} onChange={picker.toggleAll} />
                 </TableHead>
               )}
               <TableHead className="w-full">
                 <div className="flex items-center gap-1">
                   <SortButton sort={sort} k="name">
-                    Name
+                    {t("Name")}
                   </SortButton>
-                  <ColumnFilter label="Name" active={isActive(cf.name)} onClear={() => columns.clear("name")}>
+                  <ColumnFilter label={t("Name")} active={isActive(cf.name)} onClear={() => columns.clear("name")}>
                     <TextFilter
                       value={cf.name}
                       onChange={(v) => columns.set("name", v)}
-                      placeholder="Name, hash, category, tags, notes, ID…"
+                      placeholder={t("Name, hash, category, tags, notes, ID…")}
                     />
                   </ColumnFilter>
                 </div>
@@ -588,9 +590,9 @@ export function TorrentsPage({
                 <TableHead className="text-right">
                   <div className="flex items-center justify-end gap-1">
                     <SortButton sort={sort} k="size">
-                      Size
+                      {t("Size")}
                     </SortButton>
-                    <ColumnFilter label="Size" active={isActive(cf.size)} onClear={() => columns.clear("size")}>
+                    <ColumnFilter label={t("Size")} active={isActive(cf.size)} onClear={() => columns.clear("size")}>
                       <RangeFilter
                         value={cf.size}
                         onChange={(v) => columns.set("size", v)}
@@ -604,13 +606,13 @@ export function TorrentsPage({
               {show("location") && (
                 <TableHead>
                   <div className="flex items-center gap-1">
-                    Location
-                    <ColumnFilter label="Location" active={isActive(cf.where)} onClear={() => columns.clear("where")}>
+                    {t("Location")}
+                    <ColumnFilter label={t("Location")} active={isActive(cf.where)} onClear={() => columns.clear("where")}>
                       {(
                         [
-                          ["Client", "c", "Any client", (clients.data ?? []).map((c) => ({ value: `c:${c.id}`, label: <><Server /> {c.name}</> }))],
-                          ["Disks", "d", "Any disk", (disks.data ?? []).map((d) => ({ value: `d:${d.id}`, label: <><HardDrive /> {d.label}</> }))],
-                          ["Adopters", "a", "Any adopter", (adopters.data ?? []).map((a) => ({ value: `a:${a.id}`, label: <><HandHeart /> {a.name}</> }))],
+                          [t("Client"), "c", t("Any client"), (clients.data ?? []).map((c) => ({ value: `c:${c.id}`, label: <><Server /> {c.name}</> }))],
+                          [t("Disks"), "d", t("Any disk"), (disks.data ?? []).map((d) => ({ value: `d:${d.id}`, label: <><HardDrive /> {d.label}</> }))],
+                          [t("Adopters"), "a", t("Any adopter"), (adopters.data ?? []).map((a) => ({ value: `a:${a.id}`, label: <><HandHeart /> {a.name}</> }))],
                         ] as const
                       )
                         .filter(([, , , options]) => options.length > 0)
@@ -624,7 +626,7 @@ export function TorrentsPage({
                           />
                         ))}
                       <OptionsFilter
-                        options={[{ value: "none", label: "Nowhere" }]}
+                        options={[{ value: "none", label: t("Nowhere") }]}
                         value={cf.where}
                         onChange={(v) => columns.set("where", v)}
                       />
@@ -635,12 +637,12 @@ export function TorrentsPage({
               {showDownload && (
                 <TableHead>
                   <div className="flex items-center gap-1">
-                    Downloading
-                    <ColumnFilter label="Downloading" active={isActive(cf.download)} onClear={() => columns.clear("download")}>
+                    {t("Downloading")}
+                    <ColumnFilter label={t("Downloading")} active={isActive(cf.download)} onClear={() => columns.clear("download")}>
                       <OptionsFilter
                         options={[
-                          { value: "yes", label: <><Download /> Downloading on at least one client</> },
-                          { value: "no", label: "Complete everywhere" },
+                          { value: "yes", label: <><Download /> {t("Downloading on at least one client")}</> },
+                          { value: "no", label: t("Complete everywhere") },
                         ]}
                         value={cf.download}
                         onChange={(v) => columns.set("download", v)}
@@ -652,21 +654,21 @@ export function TorrentsPage({
               {show("type") && (
                 <TableHead className="hidden md:table-cell">
                   <div className="flex items-center gap-1">
-                    Type
+                    {t("Type")}
                     <ColumnFilter
-                      label="Type"
+                      label={t("Type")}
                       active={isActive(cf.type) || isActive(cf.resolution)}
                       onClear={() => columns.clear("type", "resolution")}
                     >
                       <OptionsFilter
-                        title="Type"
-                        options={types.map((t) => ({ value: t, label: t }))}
+                        title={t("Type")}
+                        options={types.map((item) => ({ value: item, label: item }))}
                         value={cf.type}
                         onChange={(v) => columns.set("type", v)}
                       />
                       <OptionsFilter
-                        title="Resolution"
-                        options={resolutions.map((t) => ({ value: t, label: t }))}
+                        title={t("Resolution")}
+                        options={resolutions.map((item) => ({ value: item, label: item }))}
                         value={cf.resolution}
                         onChange={(v) => columns.set("resolution", v)}
                       />
@@ -679,25 +681,23 @@ export function TorrentsPage({
                   <div className="flex items-center gap-1">
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <span>Max</span>
+                        <span>{t("Max")}</span>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-sm">
-                        The best existing version of each film, in any language, searched with Prowlarr once a day (each film
-                        every {best.recheck}): the type counts first (Remux &gt; Encode &gt; WEB-DL &gt; WEBRip &gt; HDTV), then the
-                        resolution, so a 1080p Remux beats a 2160p WEB-DL.{" "}
+                        {t("The best existing version of each film, in any language, searched with Prowlarr once a day (each film every")} {best.recheck}{t("): the type counts first (Remux > Encode > WEB-DL > WEBRip > HDTV), then the resolution, so a 1080p Remux beats a 2160p WEB-DL.")}{" "}
                         {best.running
                           ? `Searching: ${best.done} of ${best.total} films.`
                           : best.lastRunAt
-                            ? `Last search ${formatRelative(best.lastRunAt)}: ${best.lastResult}.`
-                            : `First search ${formatRelative(best.nextRunAt)}.`}
+                            ? t("Last search {value}: {lastResult}.", { value: formatRelative(best.lastRunAt), lastResult: best.lastResult })
+                            : t("First search {value}.", { value: formatRelative(best.nextRunAt) })}
                       </TooltipContent>
                     </Tooltip>
-                    <ColumnFilter label="Max" active={isActive(cf.best)} onClear={() => columns.clear("best")}>
+                    <ColumnFilter label={t("Max")} active={isActive(cf.best)} onClear={() => columns.clear("best")}>
                       <OptionsFilter
                         options={[
-                          { value: "better", label: "Exists in a better version" },
-                          { value: "max", label: "You have the best" },
-                          { value: "none", label: "Not found" },
+                          { value: "better", label: t("Exists in a better version") },
+                          { value: "max", label: t("You have the best") },
+                          { value: "none", label: t("Not found") },
                         ]}
                         value={cf.best}
                         onChange={(v) => columns.set("best", v)}
@@ -710,9 +710,9 @@ export function TorrentsPage({
                 <TableHead className="hidden 2xl:table-cell">
                   <div className="flex items-center gap-1">
                     <SortButton sort={sort} k="date">
-                      Uploaded
+                      {t("Uploaded")}
                     </SortButton>
-                    <ColumnFilter label="Uploaded" active={isActive(cf.date)} onClear={() => columns.clear("date")}>
+                    <ColumnFilter label={t("Uploaded")} active={isActive(cf.date)} onClear={() => columns.clear("date")}>
                       <RangeFilter type="date" value={cf.date} onChange={(v) => columns.set("date", v)} />
                     </ColumnFilter>
                   </div>
@@ -721,21 +721,21 @@ export function TorrentsPage({
               {show("peers") && (
                 <TableHead className="hidden sm:table-cell">
                   <span className="flex items-center gap-1.5">
-                    <SortButton sort={sort} k="seeders" hint="Seeders" className="gap-0.5">
+                    <SortButton sort={sort} k="seeders" hint={t("Seeders")} className="gap-0.5">
                       <ArrowUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                      Seeds
+                      {t("Seeds")}
                     </SortButton>
-                    <SortButton sort={sort} k="completed" hint="Completed" className="gap-0.5">
+                    <SortButton sort={sort} k="completed" hint={t("Completed")} className="gap-0.5">
                       <CheckCheck className="text-muted-foreground size-3.5" />
                     </SortButton>
                     <ColumnFilter
-                      label="Seeds / Completed"
+                      label={t("Seeds / Completed")}
                       active={isActive(cf.seeders) || isActive(cf.completed)}
                       onClear={() => columns.clear("seeders", "completed")}
                     >
-                      <RangeFilter title="Seeders" value={cf.seeders} onChange={(v) => columns.set("seeders", v)} parse={parseCount} />
+                      <RangeFilter title={t("Seeders")} value={cf.seeders} onChange={(v) => columns.set("seeders", v)} parse={parseCount} />
                       <RangeFilter
-                        title="Completed"
+                        title={t("Completed")}
                         value={cf.completed}
                         onChange={(v) => columns.set("completed", v)}
                         parse={parseCount}
@@ -747,25 +747,25 @@ export function TorrentsPage({
               {show("archivable") && (
                 <TableHead className="hidden md:table-cell">
                   <div className="flex items-center gap-1">
-                    <SortButton sort={sort} k="archivable" hint="Days the thresholds hold">
-                      Archivable
+                    <SortButton sort={sort} k="archivable" hint={t("Days the thresholds hold")}>
+                      {t("Archivable")}
                     </SortButton>
                     <ColumnFilter
-                      label="Archivable"
+                      label={t("Archivable")}
                       active={isActive(cf.archivable) || isActive(cf.archivableDays)}
                       onClear={() => columns.clear("archivable", "archivableDays")}
                     >
                       <OptionsFilter
                         options={[
-                          { value: "yes", label: <><Archive className={archivableTone} /> Archivable</> },
-                          { value: "no", label: "Not archivable" },
-                          { value: "never", label: <><ArchiveX /> Never archive</> },
+                          { value: "yes", label: <><Archive className={archivableTone} /> {t("Archivable")}</> },
+                          { value: "no", label: t("Not archivable") },
+                          { value: "never", label: <><ArchiveX /> {t("Never archive")}</> },
                         ]}
                         value={cf.archivable}
                         onChange={(v) => columns.set("archivable", v)}
                       />
                       <RangeFilter
-                        title="Days the thresholds hold"
+                        title={t("Days the thresholds hold")}
                         value={cf.archivableDays}
                         onChange={(v) => columns.set("archivableDays", v)}
                         parse={parseCount}
@@ -777,10 +777,10 @@ export function TorrentsPage({
               <TableHead>
                 <div className="flex items-center gap-1">
                   <SortButton sort={sort} k="status">
-                    Status
+                    {t("Status")}
                   </SortButton>
                   <ColumnFilter
-                    label="Status"
+                    label={t("Status")}
                     align="end"
                     active={isActive(cf.status) || isActive(cf.upload)}
                     onClear={() => columns.clear("status", "upload")}
@@ -796,7 +796,7 @@ export function TorrentsPage({
                           value: "alert",
                           label: (
                             <Badge variant="warning">
-                              <TriangleAlert /> Where did it go?
+                              <TriangleAlert /> {t("Where did it go?")}
                             </Badge>
                           ),
                         },
@@ -806,10 +806,10 @@ export function TorrentsPage({
                     />
                     {(hasTracker || isActive(cf.upload)) && (
                       <OptionsFilter
-                        title="Tracker"
+                        title={t("Tracker")}
                         options={[
-                          { value: "yes", label: <><CloudUpload /> Uploaded</> },
-                          { value: "no", label: "Not uploaded" },
+                          { value: "yes", label: <><CloudUpload /> {t("Uploaded")}</> },
+                          { value: "no", label: t("Not uploaded") },
                           { value: "removed", label: <RemovedBadge /> },
                         ]}
                         value={cf.upload}
@@ -833,7 +833,8 @@ export function TorrentsPage({
             {torrents.isError && (
               <TableRow>
                 <TableCell colSpan={cols} className="text-destructive py-10 text-center">
-                  Loading failed: {torrents.error.message}
+                  
+                  {t("Loading failed: {message}", { message: torrents.error.message })}
                 </TableCell>
               </TableRow>
             )}
@@ -841,50 +842,50 @@ export function TorrentsPage({
               <TableRow>
                 <TableCell colSpan={cols} className="text-muted-foreground py-10 text-center">
                   {all.length === 0
-                    ? "No torrents. Add a qBittorrent client in the Clients page or enter a torrent by hand."
-                    : "No torrents match the filters."}
+                    ? t("No torrents. Add a qBittorrent client in the Clients page or enter a torrent by hand.")
+                    : t("No torrents match the filters.")}
                 </TableCell>
               </TableRow>
             )}
             {!torrents.isLoading &&
               visible.map((x) => {
-                const { t, r } = x
+                const { item, r } = x
                 const peers = peersOf(x)
                 const archivable = archivableOf(x)
-                const link = r?.detailsLink || t?.trackerUrl
+                const link = r?.detailsLink || item?.trackerUrl
                 return (
                   <TableRow
                     key={x.key}
-                    onClick={t ? () => setSelected(t.hash) : undefined}
+                    onClick={item ? () => setSelected(item.hash) : undefined}
                     className={cn(
-                      t && "cursor-pointer",
-                      t?.openAlert && "bg-warning/10 hover:bg-warning/20 shadow-[inset_3px_0_0_var(--warning)]",
-                      !t?.openAlert && t?.duplicate && "bg-destructive/5 hover:bg-destructive/10 shadow-[inset_3px_0_0_var(--destructive)]",
-                      !t && r?.removedAt && "opacity-70"
+                      item && "cursor-pointer",
+                      item?.openAlert && "bg-warning/10 hover:bg-warning/20 shadow-[inset_3px_0_0_var(--warning)]",
+                      !item?.openAlert && item?.duplicate && "bg-destructive/5 hover:bg-destructive/10 shadow-[inset_3px_0_0_var(--destructive)]",
+                      !item && r?.removedAt && "opacity-70"
                     )}
                   >
                     {picking && (
                       <TableCell>
-                        {t && archivable && (
-                          <PickBox label={`Select ${t.name}`} checked={picker.isPicked(t.hash)} onChange={(on, shift) => picker.toggle(t.hash, on, shift)} />
+                        {item && archivable && (
+                          <PickBox label={`Select ${item.name}`} checked={picker.isPicked(item.hash)} onChange={(on, shift) => picker.toggle(item.hash, on, shift)} />
                         )}
                       </TableCell>
                     )}
                     <TableCell className="max-w-0 min-w-[260px] whitespace-normal">
                       <div className="flex items-center gap-1.5">
-                        <span className={cn("truncate font-medium", !t && r?.removedAt && "line-through")} title={nameOf(x)}>
+                        <span className={cn("truncate font-medium", !item && r?.removedAt && "line-through")} title={nameOf(x)}>
                           {nameOf(x)}
                         </span>
-                        {(t?.personalRelease ?? r?.personalRelease) && <PersonalBadge />}
-                        {t?.duplicate && <DuplicateBadge count={t.locations.length} />}
+                        {(item?.personalRelease ?? r?.personalRelease) && <PersonalBadge />}
+                        {item?.duplicate && <DuplicateBadge count={item.locations.length} />}
                         {r?.removedAt && <RemovedBadge since={r.removedAt} />}
                         {link && (
                           <a
                             href={link}
                             target="_blank"
                             rel="noreferrer"
-                            aria-label="Open on the tracker"
-                            title="Open on the tracker"
+                            aria-label={t("Open on the tracker")}
+                            title={t("Open on the tracker")}
                             className="text-muted-foreground hover:text-foreground shrink-0"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -892,10 +893,10 @@ export function TorrentsPage({
                           </a>
                         )}
                       </div>
-                      {t ? (
-                        (t.category || t.tags.length > 0 || t.notes) && (
+                      {item ? (
+                        (item.category || item.tags.length > 0 || item.notes) && (
                           <div className="text-muted-foreground truncate text-xs">
-                            {[t.category, t.tags.join(", "), t.notes].filter(Boolean).join(" · ")}
+                            {[item.category, item.tags.join(", "), item.notes].filter(Boolean).join(" · ")}
                           </div>
                         )
                       ) : (
@@ -907,8 +908,8 @@ export function TorrentsPage({
                       )}
                     </TableCell>
                     {show("size") && <TableCell className="text-right tabular-nums">{formatBytes(sizeOf(x))}</TableCell>}
-                    {show("location") && <TableCell className="whitespace-normal">{t ? <WhereBadges t={t} /> : <Dash />}</TableCell>}
-                    {showDownload && <TableCell className="whitespace-normal">{t && <DownloadCell t={t} />}</TableCell>}
+                    {show("location") && <TableCell className="whitespace-normal">{item ? <WhereBadges item={item} /> : <Dash />}</TableCell>}
+                    {showDownload && <TableCell className="whitespace-normal">{item && <DownloadCell item={item} />}</TableCell>}
                     {show("type") && (
                       <TableCell className="hidden md:table-cell">
                         {r && (r.type || r.resolution) ? (
@@ -940,31 +941,31 @@ export function TorrentsPage({
                       </TableCell>
                     )}
                     <TableCell>
-                      {t?.openAlert ? (
+                      {item?.openAlert ? (
                         <Button
                           size="sm"
                           variant="outline"
                           className="border-warning/60 h-7"
                           onClick={(e) => {
                             e.stopPropagation()
-                            onResolve(t.openAlert!)
+                            onResolve(item.openAlert!)
                           }}
                         >
-                          <TriangleAlert className="text-amber-600" /> Where did it go?
+                          <TriangleAlert className="text-amber-600" /> {t("Where did it go?")}
                         </Button>
                       ) : (
                         <div className="flex flex-wrap items-center gap-1.5">
                           <ReleaseStatusBadge status={statusOf(x)} />
-                          {!t && r && (
+                          {!item && r && (
                             <Button
                               size="sm"
                               variant="outline"
                               className="h-7"
                               disabled={!r.hash || add.isPending}
-                              title={r.hash ? undefined : "Hash not computed yet"}
+                              title={r.hash ? undefined : t("Hash not computed yet")}
                               onClick={() => addOne(r)}
                             >
-                              <Plus /> Add to bookrr
+                              <Plus /> {t("Add to bookrr")}
                             </Button>
                           )}
                         </div>
@@ -977,11 +978,12 @@ export function TorrentsPage({
         </Table>
         <div className="text-muted-foreground bg-card sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t px-4 py-2 text-xs sm:px-6">
           <span>
-            {plural(rows.length, "torrent")} · {formatBytes(totalSize)}
+            {tn(rows.length, "{n} torrent", "{n} torrents")} · {formatBytes(totalSize)}
           </span>
           {picked.size > 0 && (
             <span className="text-foreground font-medium">
-              {picked.size} selected · {formatBytes(pickedSize)}
+              
+              {t("{size} selected · {formatBytes}", { size: picked.size, formatBytes: formatBytes(pickedSize) })}
             </span>
           )}
           <ActiveFilters count={columns.active} onClear={() => columns.clear()} />

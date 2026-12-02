@@ -4,6 +4,7 @@ import { Alert as AlertBox, AlertDescription, AlertTitle } from "@/components/ui
 import { Button } from "@/components/ui/button"
 import type { Alert } from "@/lib/api"
 import { formatRelative } from "@/lib/format"
+import { t } from "@/lib/i18n"
 
 export function AlertsBanner({
   alerts,
@@ -21,8 +22,8 @@ export function AlertsBanner({
       <TriangleAlert />
       <AlertTitle>
         {alerts.length === 1
-          ? "1 Personal Release was removed: where did you move it?"
-          : `${alerts.length} Personal Releases were removed: where did you move them?`}
+          ? t("1 Personal Release was removed: where did you move it?")
+          : t("{length} Personal Releases were removed: where did you move them?", { length: alerts.length })}
       </AlertTitle>
       <AlertDescription>
         <ul className="w-full min-w-0 space-y-1.5 pt-1">
@@ -33,14 +34,15 @@ export function AlertsBanner({
                 {a.message} · {formatRelative(a.createdAt)}
               </span>
               <Button size="sm" variant="outline" className="h-7" onClick={() => onResolve(a)}>
-                Set location
+                {t("Set location")}
               </Button>
             </li>
           ))}
         </ul>
         {alerts.length > shown.length && (
           <Button variant="link" className="h-auto p-0 text-current" onClick={onShowAll}>
-            Show all ({alerts.length})
+            
+            {t("Show all ({length})", { length: alerts.length })}
           </Button>
         )}
       </AlertDescription>

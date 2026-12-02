@@ -19,6 +19,7 @@ import { formatRelative } from "@/lib/format"
 import { useAction, useInfo, useSyncState } from "@/lib/queries"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 export type NavItem = { id: string; label: string; icon: React.ElementType; count?: number }
 
@@ -30,7 +31,7 @@ export function Sidebar({ items, active, onSelect }: { items: NavItem[]; active:
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4 font-semibold">
         <img src={logoUrl(accent)} alt="" className="size-8" />
-        <span className="text-lg">bookrr</span>
+        <span className="text-lg">{t("bookrr")}</span>
       </div>
       <nav className="grid gap-1 overflow-y-auto p-3">
         {items.map((it) => (
@@ -71,43 +72,43 @@ function SidebarFooter() {
     <div className="mt-auto grid gap-2 border-t p-3">
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="text-muted-foreground px-1 text-xs">Sync {formatRelative(sync.data?.lastRunAt)}</span>
+          <span className="text-muted-foreground px-1 text-xs">{t("Sync")} {formatRelative(sync.data?.lastRunAt)}</span>
         </TooltipTrigger>
-        <TooltipContent side="right">{sync.data?.lastResult || "No sync yet"}</TooltipContent>
+        <TooltipContent side="right">{sync.data?.lastResult || t("No sync yet")}</TooltipContent>
       </Tooltip>
       <Button
         variant="outline"
         size="sm"
         disabled={running}
         onClick={() =>
-          syncNow.mutate(undefined, { onSuccess: (r) => toast.success("Sync complete", { description: r.result }) })
+          syncNow.mutate(undefined, { onSuccess: (r) => toast.success(t("Sync complete"), { description: r.result }) })
         }
       >
         <RefreshCw className={cn(running && "animate-spin")} />
-        Sync now
+        {t("Sync now")}
       </Button>
       <div className="flex items-center gap-1">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+            <Button variant="ghost" size="icon-sm" aria-label={t("Settings")} onClick={() => setSettingsOpen(true)}>
               <Settings />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Settings</TooltipContent>
+          <TooltipContent>{t("Settings")}</TooltipContent>
         </Tooltip>
         <DropdownMenu>
           <Tooltip>
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Color">
+                <Button variant="ghost" size="icon-sm" aria-label={t("Color")}>
                   <Palette />
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent>Color</TooltipContent>
+            <TooltipContent>{t("Color")}</TooltipContent>
           </Tooltip>
           <DropdownMenuContent side="top" align="start">
-            <DropdownMenuLabel>Saber color</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("Saber color")}</DropdownMenuLabel>
             {accents.map((a) => (
               <DropdownMenuItem key={a.id} onClick={() => setAccent(a.id)}>
                 <img src={logoUrl(a)} alt="" className="size-5" />
@@ -120,20 +121,20 @@ function SidebarFooter() {
         </DropdownMenu>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Theme">
+            <Button variant="ghost" size="icon-sm" aria-label={t("Theme")}>
               <Sun className="dark:hidden" />
               <Moon className="hidden dark:block" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start">
             <DropdownMenuItem onClick={() => setTheme("light")}>
-              <Sun /> Light
+              <Sun /> {t("Light")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setTheme("dark")}>
-              <Moon /> Dark
+              <Moon /> {t("Dark")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setTheme("system")}>
-              <Laptop /> System
+              <Laptop /> {t("System")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -144,7 +145,7 @@ function SidebarFooter() {
                 {info.data.version}
               </Badge>
             </TooltipTrigger>
-            <TooltipContent>bookrr version</TooltipContent>
+            <TooltipContent>{t("bookrr version")}</TooltipContent>
           </Tooltip>
         )}
       </div>

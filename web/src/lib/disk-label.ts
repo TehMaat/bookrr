@@ -2,6 +2,7 @@ import { encode } from "uqr"
 
 import type { Disk } from "@/lib/api"
 import { formatBytes } from "@/lib/format"
+import { t } from "@/lib/i18n"
 
 /** The label is 80×50 mm at 300 dpi, black on white for thermal label printers. */
 const DPI = 300
@@ -120,7 +121,7 @@ export function drawDiskLabel(canvas: HTMLCanvasElement, disk: Disk, url: string
   let y = pad + pt(6)
   ctx.font = `600 ${pt(6)}px ${SANS}`
   if ("letterSpacing" in ctx) ctx.letterSpacing = `${mm(0.5)}px`
-  ctx.fillText(ellipsis(ctx, (disk.kind || "Disk").toUpperCase(), textW), pad, y)
+  ctx.fillText(ellipsis(ctx, (disk.kind || t("Disk")).toUpperCase(), textW), pad, y)
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px"
 
   // As big as fits in two lines, then smaller in three; a word longer than the column is cut.

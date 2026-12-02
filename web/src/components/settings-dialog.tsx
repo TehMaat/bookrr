@@ -10,27 +10,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, type ConfigGroup, type Settings } from "@/lib/api"
 import { useAction, useClients, useInfo, useSettings } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 type ArchiveFields = Pick<Settings, "archiveMinSeeders" | "archiveMinCompleted" | "archiveDays">
 
 const MAX_DAYS = 3650
 
 const fields: { key: keyof ArchiveFields; label: string; hint: string; max?: number }[] = [
-  { key: "archiveMinSeeders", label: "Other seeders", hint: "Seeders on the tracker minus your clients seeding it complete." },
-  { key: "archiveMinCompleted", label: "Completed", hint: "Completed downloads on the tracker." },
-  { key: "archiveDays", label: "Days in a row", hint: "How long both thresholds must hold; 0 = right away.", max: MAX_DAYS },
+  { key: "archiveMinSeeders", label: t("Other seeders"), hint: t("Seeders on the tracker minus your clients seeding it complete.") },
+  { key: "archiveMinCompleted", label: t("Completed"), hint: t("Completed downloads on the tracker.") },
+  { key: "archiveDays", label: t("Days in a row"), hint: t("How long both thresholds must hold; 0 = right away."), max: MAX_DAYS },
 ]
 
 /** The groups of the options of the configuration, after the archive rule. */
 const groups: { group: ConfigGroup; label: string; intro: string }[] = [
-  { group: "general", label: "General", intro: "Releases, how often to read clients and buckets, and logs." },
-  { group: "unit3d", label: "Tracker", intro: "The UNIT3D tracker: hashes of torrents added without one, release history, archivable." },
-  { group: "missing", label: "Missing", intro: "TMDB and MDBList, for missing seasons, sagas and collections." },
-  { group: "prowlarr", label: "Prowlarr", intro: "The best existing version of your uploaded films." },
+  { group: "general", label: t("General"), intro: t("Releases, how often to read clients and buckets, and logs.") },
+  { group: "unit3d", label: t("Tracker"), intro: t("The UNIT3D tracker: hashes of torrents added without one, release history, archivable.") },
+  { group: "missing", label: t("Missing"), intro: t("TMDB and MDBList, for missing seasons, sagas and collections.") },
+  { group: "prowlarr", label: t("Prowlarr"), intro: t("The best existing version of your uploaded films.") },
   {
     group: "arr",
-    label: "Radarr / Sonarr",
-    intro: "When you archive torrents on a disk from its listing, the films are deleted from Radarr and the episodes from Sonarr.",
+    label: t("Radarr / Sonarr"),
+    intro: t("When you archive torrents on a disk from its listing, the films are deleted from Radarr and the episodes from Sonarr."),
   },
 ]
 
@@ -61,22 +62,21 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   >
   const valid = fields.every((f) => values[f.key] !== null)
   const changed = !!settings.data && fields.some((f) => values[f.key] !== settings.data[f.key])
-  const save = useAction(() => api.saveSettings(values as ArchiveFields), "Settings saved")
+  const save = useAction(() => api.saveSettings(values as ArchiveFields), t("Settings saved"))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
+          <DialogTitle>{t("Settings")}</DialogTitle>
           <DialogDescription>
-            They apply to the whole bookrr instance, right away, without a restart. Options set as environment variables
-            in the docker-compose take precedence and can't be changed here.
+            {t("They apply to the whole bookrr instance, right away, without a restart. Options set as environment variables in the docker-compose take precedence and can't be changed here.")}
           </DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="archive">
           <TabsList className="h-auto w-full flex-wrap">
-            <TabsTrigger value="archive">Archivable</TabsTrigger>
-            <TabsTrigger value="plan">Plan</TabsTrigger>
+            <TabsTrigger value="archive">{t("Archivable")}</TabsTrigger>
+            <TabsTrigger value="plan">{t("Plan")}</TabsTrigger>
             {groups.map((g) => (
               <TabsTrigger key={g.group} value={g.group}>
                 {g.label}
@@ -94,17 +94,16 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               <section className="grid gap-3">
                 <div className="flex items-center gap-2">
                   <Archive className="text-muted-foreground size-4" />
-                  <h3 className="text-sm font-semibold">Archivable releases</h3>
+                  <h3 className="text-sm font-semibold">{t("Archivable releases")}</h3>
                 </div>
                 <p className="text-muted-foreground text-sm">
-                  One of your releases still on a client is archivable when others are already seeding it: you can remove it from
-                  the clients and archive it. Find them with the "Archivable" filter in Torrents and Releases.
-                  {info.data && !info.data.unit3d && " Needs a UNIT3D tracker to be configured."}
+                  {t("One of your releases still on a client is archivable when others are already seeding it: you can remove it from the clients and archive it. Find them with the \"Archivable\" filter in Torrents and Releases.")}
+                  {info.data && !info.data.unit3d && t(" Needs a UNIT3D tracker to be configured.")}
                 </p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {fields.map((f) => (
                     <div key={f.key} className="grid content-start gap-1.5">
-                      <Label htmlFor={f.key}>{f.label} (min.)</Label>
+                      <Label htmlFor={f.key}>{t("{label} (min.)", { label: f.label })}</Label>
                       <Input
                         id={f.key}
                         type="number"
@@ -124,7 +123,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               </section>
               <div className="flex justify-end">
                 <Button type="submit" disabled={!valid || !changed || save.isPending}>
-                  Save
+                  {t("Save")}
                 </Button>
               </div>
             </form>
@@ -141,7 +140,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         </Tabs>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+            {t("Close")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -159,7 +158,7 @@ function PlanSettings({ open }: { open: boolean }) {
   useEffect(() => {
     if (open && settings.data) setClientId(String(settings.data.planClientId))
   }, [open, settings.data])
-  const save = useAction(() => api.saveSettings({ planClientId: Number(clientId) }), "Settings saved")
+  const save = useAction(() => api.saveSettings({ planClientId: Number(clientId) }), t("Settings saved"))
   const changed = !!settings.data && Number(clientId) !== settings.data.planClientId
   const list = clients.data ?? []
   // A default client removed in the meantime still shows, to be changed.
@@ -175,34 +174,33 @@ function PlanSettings({ open }: { open: boolean }) {
       <section className="grid gap-3">
         <div className="flex items-center gap-2">
           <Download className="text-muted-foreground size-4" />
-          <h3 className="text-sm font-semibold">Downloads of the plan</h3>
+          <h3 className="text-sm font-semibold">{t("Downloads of the plan")}</h3>
         </div>
         <p className="text-muted-foreground text-sm">
-          The client the .torrent files loaded in the plan go to when you press Download. With "Ask every time" you
-          choose it each time, with category, tags and folder under Advanced.
+          {t("The client the .torrent files loaded in the plan go to when you press Download. With \"Ask every time\" you choose it each time, with category, tags and folder under Advanced.")}
         </p>
         <div className="grid max-w-sm gap-1.5">
-          <Label>Default client</Label>
+          <Label>{t("Default client")}</Label>
           <Select value={clientId} onValueChange={setClientId}>
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="0">Ask every time</SelectItem>
+              <SelectItem value="0">{t("Ask every time")}</SelectItem>
               {list.map((c) => (
                 <SelectItem key={c.id} value={String(c.id)}>
                   {c.name}
                   {!c.enabled && " (disabled)"}
                 </SelectItem>
               ))}
-              {missing && <SelectItem value={clientId}>Removed client</SelectItem>}
+              {missing && <SelectItem value={clientId}>{t("Removed client")}</SelectItem>}
             </SelectContent>
           </Select>
         </div>
       </section>
       <div className="flex justify-end">
         <Button type="submit" disabled={!changed || save.isPending}>
-          Save
+          {t("Save")}
         </Button>
       </div>
     </form>

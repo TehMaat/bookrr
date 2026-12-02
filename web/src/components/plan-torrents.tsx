@@ -57,12 +57,13 @@ import {
 import { formatBytes, formatRelative, formatState, isErrorState } from "@/lib/format"
 import { useAction, useClients, useRefreshAll, useSettings } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /** How many .torrent files a film takes: two for a release merged from two sources. */
 export const MAX_PLAN_TORRENTS = 2
 
 /** Complete on a client. */
-export const torrentComplete = (t: PlanTorrent) => t.downloads.some((d) => d.progress >= 1)
+export const torrentComplete = (item: PlanTorrent) => item.downloads.some((d) => d.progress >= 1)
 
 /** What the user asked to do with the .torrent files of a film. */
 export type TorrentAction =
@@ -74,18 +75,18 @@ export type TorrentAction =
 function toastSent(r: PlanSendResult) {
   const failed = r.results.filter((x) => !x.ok)
   const lines = r.results.map(
-    (x) => `${x.name}: ${x.ok ? (x.already ? "already there" : "added") : `failed (${x.error})`}`,
+    (x) => `${x.name}: ${x.ok ? (x.already ? t("already there") : t("added")) : t("failed ({error})", { error: x.error })}`,
   )
   const m = r.merge
   if (m?.planId && (m.status === "WAITING" || m.status === "PAIRED" || m.status === "ERROR"))
-    lines.push(`pair planned on the Wayfinderr of ${m.clientName}`)
+    lines.push(t("pair planned on the Wayfinderr of {clientName}", { clientName: m.clientName }))
   else if (m?.error) {
-    lines.push(`pair not planned on Wayfinderr: ${m.error}`)
-    toast.warning(`Sent to ${r.client}`, { description: lines.join(" · ") })
+    lines.push(t("pair not planned on Wayfinderr: {error}", { error: m.error }))
+    toast.warning(t("Sent to {client}", { client: r.client }), { description: lines.join(" · ") })
     return
   }
-  if (failed.length > 0) toast.warning(`Sent to ${r.client}, with errors`, { description: lines.join(" · ") })
-  else toast.success(`Sent to ${r.client}`, { description: lines.join(" · ") })
+  if (failed.length > 0) toast.warning(t("Sent to {client}, with errors", { client: r.client }), { description: lines.join(" · ") })
+  else toast.success(t("Sent to {client}", { client: r.client }), { description: lines.join(" · ") })
 }
 
 /**
@@ -115,11 +116,11 @@ export function PlanTorrents({
   )
   const toWayfinderr = useAction(
     ({ position }: { position: number }) => api.sendPlanTorrentToWayfinderr(it.id, position),
-    ".torrent sent to Wayfinderr",
+    t(".torrent sent to Wayfinderr"),
   )
-  const planMerge = useAction(() => api.planMerge(it.id), "Pair planned on Wayfinderr")
-  const removeMerge = useAction(() => api.removeMerge(it.id), "Pair removed from Wayfinderr")
-  const pairAgain = useAction(() => api.pairMergeAgain(it.id), "Pair created again on Wayfinderr")
+  const planMerge = useAction(() => api.planMerge(it.id), t("Pair planned on Wayfinderr"))
+  const removeMerge = useAction(() => api.removeMerge(it.id), t("Pair removed from Wayfinderr"))
+  const pairAgain = useAction(() => api.pairMergeAgain(it.id), t("Pair created again on Wayfinderr"))
   // Clients that hand their downloads over to a Wayfinderr.
   const withWayfinderr = (clients.data ?? []).some((c) => c.enabled && c.wayfinderrUrl)
 
@@ -143,12 +144,12 @@ export function PlanTorrents({
   if (it.torrents.length === 0)
     return (
       <Button variant="outline" size="sm" onClick={() => onAction({ kind: "load", item: it })}>
-        <Upload /> Load .torrent
+        <Upload /> {t("Load .torrent")}
       </Button>
     )
 
   // The torrents on no client yet: "Download" sends them.
-  const unsent = it.torrents.filter((t) => t.downloads.length === 0 && (!t.sentAt || t.gone))
+  const unsent = it.torrents.filter((item) => item.downloads.length === 0 && (!item.sentAt || item.gone))
   const merge = it.torrents.length > 1
   const done = it.torrents.filter(torrentComplete).length
 
@@ -158,7 +159,7 @@ export function PlanTorrents({
         <div className="text-muted-foreground flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span className="inline-flex items-center gap-1">
             <GitMerge className="size-3.5" />
-            Merge
+            {t("Merge")}
             {done > 0 && done < it.torrents.length && ` · ${done} of ${it.torrents.length} downloaded`}
           </span>
           <MergeState m={it.merge} />
@@ -170,7 +171,7 @@ export function PlanTorrents({
               disabled={pairAgain.isPending}
               onClick={() => pairAgain.mutate(undefined)}
             >
-              {pairAgain.isPending ? <Loader2 className="animate-spin" /> : <RotateCcw />} Retry
+              {pairAgain.isPending ? <Loader2 className="animate-spin" /> : <RotateCcw />} {t("Retry")}
             </Button>
           )}
           {withWayfinderr && (
@@ -181,7 +182,7 @@ export function PlanTorrents({
                     variant="ghost"
                     size="icon-sm"
                     className="text-muted-foreground hover:text-foreground size-6"
-                    aria-label="The pair on Wayfinderr"
+                    aria-label={t("The pair on Wayfinderr")}
                   >
                     <MoreHorizontal />
                   </Button>
@@ -189,13 +190,13 @@ export function PlanTorrents({
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem disabled={planMerge.isPending} onSelect={() => planMerge.mutate(undefined)}>
                     <WayfinderrIcon />
-                    {mergeOpen(it.merge) ? "Plan the pair again on Wayfinderr" : "Plan the pair on Wayfinderr"}
+                    {mergeOpen(it.merge) ? t("Plan the pair again on Wayfinderr") : t("Plan the pair on Wayfinderr")}
                   </DropdownMenuItem>
                   {it.merge && (mergeOpen(it.merge) || (!it.merge.planId && it.merge.status === "")) && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onSelect={() => setRemovingPair(true)}>
-                        <Trash2 /> Remove the pair from Wayfinderr
+                        <Trash2 /> {t("Remove the pair from Wayfinderr")}
                       </DropdownMenuItem>
                     </>
                   )}
@@ -205,28 +206,28 @@ export function PlanTorrents({
           )}
         </div>
       )}
-      {it.torrents.map((t) => (
-        <div key={t.position} className="grid gap-1">
+      {it.torrents.map((item) => (
+        <div key={item.position} className="grid gap-1">
           {/* The label, the name, and the actions, in sight only on the row; below how the download goes. */}
           <div className="flex min-h-6 min-w-0 items-center gap-2">
-            {t.label && (
+            {item.label && (
               <Badge variant="secondary" className="max-w-24 shrink-0 truncate">
-                {t.label}
+                {item.label}
               </Badge>
             )}
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">{t.name}</span>
+                <span className="min-w-0 flex-1 truncate text-xs font-medium">{item.name}</span>
               </TooltipTrigger>
               <TooltipContent className="max-w-sm break-all">
-                {t.name} · {formatBytes(t.size)}
+                {item.name} · {formatBytes(item.size)}
                 <br />
-                <span className="font-mono">{t.hash}</span>
+                <span className="font-mono">{item.hash}</span>
               </TooltipContent>
             </Tooltip>
             <div className={cn("flex shrink-0 items-center", partActions)}>
-              {t.downloads.length > 0 && (
-                <IconAction small label="Details in Torrents" onClick={() => onOpenTorrent(t.hash)}>
+              {item.downloads.length > 0 && (
+                <IconAction small label={t("Details in Torrents")} onClick={() => onOpenTorrent(item.hash)}>
                   <ListTree />
                 </IconAction>
               )}
@@ -236,48 +237,48 @@ export function PlanTorrents({
                     variant="ghost"
                     size="icon-sm"
                     className="text-muted-foreground hover:text-foreground size-6 [&_svg:not([class*='size-'])]:size-3.5"
-                    aria-label="More actions on the .torrent"
+                    aria-label={t("More actions on the .torrent")}
                   >
                     <MoreHorizontal />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => onAction({ kind: "send", item: it, positions: [t.position] })}>
-                    <Send /> {t.downloads.length > 0 ? "Send to another client…" : "Send to a client…"}
+                  <DropdownMenuItem onSelect={() => onAction({ kind: "send", item: it, positions: [item.position] })}>
+                    <Send /> {item.downloads.length > 0 ? t("Send to another client…") : t("Send to a client…")}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onAction({ kind: "label", item: it, torrent: t })}>
-                    <Tag /> Label
+                  <DropdownMenuItem onSelect={() => onAction({ kind: "label", item: it, torrent: item })}>
+                    <Tag /> {t("Label")}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onAction({ kind: "load", item: it, position: t.position })}>
-                    <RefreshCw /> Replace .torrent
+                  <DropdownMenuItem onSelect={() => onAction({ kind: "load", item: it, position: item.position })}>
+                    <RefreshCw /> {t("Replace .torrent")}
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <a href={api.planTorrentFileUrl(it.id, t.position)} download>
-                      <FileDown /> Save the .torrent file{t.dropped ? " (from Wayfinderr)" : ""}
+                    <a href={api.planTorrentFileUrl(it.id, item.position)} download>
+                      <FileDown /> {t("Save the .torrent file")}{item.dropped ? " (from Wayfinderr)" : ""}
                     </a>
                   </DropdownMenuItem>
                   {withWayfinderr && (
                     <DropdownMenuItem
                       disabled={toWayfinderr.isPending}
-                      onSelect={() => toWayfinderr.mutate({ position: t.position })}
+                      onSelect={() => toWayfinderr.mutate({ position: item.position })}
                     >
-                      <WayfinderrIcon /> {t.wayfinderrAt ? "Send to Wayfinderr again" : "Send to Wayfinderr"}
+                      <WayfinderrIcon /> {item.wayfinderrAt ? t("Send to Wayfinderr again") : t("Send to Wayfinderr")}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onSelect={() => setRemoving(t)}>
-                    <Trash2 /> Remove from the film
+                  <DropdownMenuItem variant="destructive" onSelect={() => setRemoving(item)}>
+                    <Trash2 /> {t("Remove from the film")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <TorrentProgress t={t} />
+            <TorrentProgress item={item} />
             <WayfinderrState
-              t={t}
+              item={item}
               retrying={toWayfinderr.isPending}
-              onRetry={withWayfinderr ? () => toWayfinderr.mutate({ position: t.position }) : undefined}
+              onRetry={withWayfinderr ? () => toWayfinderr.mutate({ position: item.position }) : undefined}
             />
           </div>
         </div>
@@ -287,33 +288,33 @@ export function PlanTorrents({
           <Button
             size="sm"
             disabled={sending}
-            onClick={() => send(unsent.length === it.torrents.length ? undefined : unsent.map((t) => t.position))}
+            onClick={() => send(unsent.length === it.torrents.length ? undefined : unsent.map((item) => item.position))}
           >
             {sending ? <Loader2 className="animate-spin" /> : <Download />}
-            Download{defaultClient ? ` on ${defaultClient.name}` : ""}
+            {t("Download")}{defaultClient ? ` on ${defaultClient.name}` : ""}
           </Button>
         )}
         {it.torrents.length < MAX_PLAN_TORRENTS && (
           <Button variant="outline" size="sm" onClick={() => onAction({ kind: "load", item: it })}>
-            <FileUp /> Second .torrent (merge)
+            <FileUp /> {t("Second .torrent (merge)")}
           </Button>
         )}
       </div>
       <ConfirmDialog
-        title={removing ? `Remove this .torrent from "${it.title}"?` : null}
+        title={removing ? t("Remove this .torrent from \"{title}\"?", { title: it.title }) : null}
         description={
           <>
             <span className="break-all">{removing?.name}</span>
             <br />
-            The loaded file is deleted from bookrr. The download on the client is not touched.
+            {t("The loaded file is deleted from bookrr. The download on the client is not touched.")}
           </>
         }
         onConfirm={() => removing && remove.mutate({ position: removing.position })}
         onClose={() => setRemoving(null)}
       />
       <ConfirmDialog
-        title={removingPair ? `Remove the pair of "${it.title}" from Wayfinderr?` : null}
-        description="The two .torrent files stay on the film; plan the pair again with the Wayfinderr icon."
+        title={removingPair ? t("Remove the pair of \"{title}\" from Wayfinderr?", { title: it.title }) : null}
+        description={t("The two .torrent files stay on the film; plan the pair again with the Wayfinderr icon.")}
         onConfirm={() => removeMerge.mutate(undefined)}
         onClose={() => setRemovingPair(false)}
       />
@@ -327,47 +328,51 @@ const mergeOpen = (m: PlanMerge | null) => !!m?.planId && (m.status === "WAITING
 /** The pair of the two torrents of a merge on Wayfinderr: planned, paired, in error, removed, or why it is not planned. */
 function MergeState({ m }: { m: PlanMerge | null }) {
   if (!m) return null
-  const via = m.clientName ? `the Wayfinderr of ${m.clientName}` : "Wayfinderr"
+  const via = m.clientName ? t("the Wayfinderr of {clientName}", { clientName: m.clientName }) : t("Wayfinderr")
   const state = (() => {
     switch (m.status) {
       case "WAITING":
         return {
-          text: "Pair planned on Wayfinderr",
+          text: t("Pair planned on Wayfinderr"),
           tone: "muted",
-          tip: `Planned on ${via}${m.plannedAt ? ` ${formatRelative(m.plannedAt)}` : ""}: it holds each file as it arrives, and pairs and analyzes the two once both are there.`,
+          tip: m.plannedAt
+            ? t("Planned on {via} {when}: it holds each file as it arrives, and pairs and analyzes the two once both are there.", { via, when: formatRelative(m.plannedAt) })
+            : t("Planned on {via}: it holds each file as it arrives, and pairs and analyzes the two once both are there.", { via }),
         }
       case "PAIRED":
         return {
-          text: "Paired on Wayfinderr",
+          text: t("Paired on Wayfinderr"),
           tone: "ok",
-          tip: `Both files arrived: ${via} created the pair and analyzes it. The merge waits for your confirmation there.`,
+          tip: t("Both files arrived: {via} created the pair and analyzes it. The merge waits for your confirmation there.", { via }),
         }
       case "ERROR":
         return {
-          text: "Pair in error on Wayfinderr",
+          text: t("Pair in error on Wayfinderr"),
           tone: "error",
-          tip: `Both files arrived, but ${via} could not create the pair${m.message ? `: ${m.message}` : ""}. Retry once fixed.`,
+          tip: m.message
+            ? t("Both files arrived, but {via} could not create the pair: {message}. Retry once fixed.", { via, message: m.message })
+            : t("Both files arrived, but {via} could not create the pair. Retry once fixed.", { via }),
         }
       case "GONE":
         return {
-          text: "Pair no longer on Wayfinderr",
+          text: t("Pair no longer on Wayfinderr"),
           tone: "muted",
-          tip: `${via} no longer has the planned pair (removed there). Plan it again with the Wayfinderr icon if needed.`,
+          tip: t("{via} no longer has the planned pair (removed there). Plan it again with the Wayfinderr icon if needed.", { via }),
         }
       case "REMOVED":
         return {
-          text: "Pair removed from Wayfinderr",
+          text: t("Pair removed from Wayfinderr"),
           tone: "muted",
-          tip: "Not planned again by itself: plan it again with the Wayfinderr icon, or load other .torrent files.",
+          tip: t("Not planned again by itself: plan it again with the Wayfinderr icon, or load other .torrent files."),
         }
       default:
         return m.error
-          ? { text: "Pair not planned on Wayfinderr", tone: "error", tip: `${m.error}. Tried again at the next sync.` }
+          ? { text: t("Pair not planned on Wayfinderr"), tone: "error", tip: t("{error}. Tried again at the next sync.", { error: m.error }) }
           : null
     }
   })()
   if (!state) return null
-  const tip = m.error && m.status !== "" ? `${state.tip} Last check failed: ${m.error}.` : state.tip
+  const tip = m.error && m.status !== "" ? t("{tip} Last check failed: {error}.", { tip: state.tip, error: m.error }) : state.tip
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -397,47 +402,46 @@ function MergeState({ m }: { m: PlanMerge | null }) {
 
 /** The .torrent on Wayfinderr: sent as the source .torrent of the film, dropped here once released, or why sending failed. */
 function WayfinderrState({
-  t,
+  item,
   onRetry,
   retrying,
 }: {
-  t: PlanTorrent
+  item: PlanTorrent
   /** Sends it again now, when sending failed. */
   onRetry?: () => void
   retrying?: boolean
 }) {
-  if (t.wayfinderrAt)
+  if (item.wayfinderrAt)
     return (
       <Tooltip>
         <TooltipTrigger asChild>
           <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
             <WayfinderrIcon className="size-3" />
-            {t.dropped ? "On Wayfinderr only" : "On Wayfinderr"}
+            {item.dropped ? t("On Wayfinderr only") : "On Wayfinderr"}
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-xs">
-          Sent to the Wayfinderr of {t.wayfinderrClientName || "a removed client"} {formatRelative(t.wayfinderrAt)}: it
-          goes into the upload once the rip is done.{" "}
-          {t.dropped
-            ? "The film is released, so bookrr dropped its copy: saving or sending it takes it from Wayfinderr."
+          {t("Sent to the Wayfinderr of")} {item.wayfinderrClientName || "a removed client"} {formatRelative(item.wayfinderrAt)}{t(": it goes into the upload once the rip is done.")}{" "}
+          {item.dropped
+            ? t("The film is released, so bookrr dropped its copy: saving or sending it takes it from Wayfinderr.")
             : "bookrr drops its copy once the film is released."}
         </TooltipContent>
       </Tooltip>
     )
-  if (t.wayfinderrError)
+  if (item.wayfinderrError)
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="text-destructive inline-flex items-center gap-1 text-xs">
-              <TriangleAlert className="size-3" /> Not sent to Wayfinderr yet
+              <TriangleAlert className="size-3" /> {t("Not sent to Wayfinderr yet")}
             </span>
           </TooltipTrigger>
-          <TooltipContent className="max-w-xs break-words">{t.wayfinderrError}. Tried again at the next sync.</TooltipContent>
+          <TooltipContent className="max-w-xs break-words">{t("{wayfinderrError}. Tried again at the next sync.", { wayfinderrError: item.wayfinderrError })}</TooltipContent>
         </Tooltip>
         {onRetry && (
           <Button variant="outline" size="sm" className="h-6 gap-1 px-2 text-xs" disabled={retrying} onClick={onRetry}>
-            {retrying ? <Loader2 className="animate-spin" /> : <RotateCcw />} Retry
+            {retrying ? <Loader2 className="animate-spin" /> : <RotateCcw />} {t("Retry")}
           </Button>
         )}
       </div>
@@ -446,11 +450,11 @@ function WayfinderrState({
 }
 
 /** Where a .torrent of the plan is: progress on each client, sent and waiting, gone, or never sent. */
-function TorrentProgress({ t }: { t: PlanTorrent }) {
-  if (t.downloads.length > 0)
+function TorrentProgress({ item }: { item: PlanTorrent }) {
+  if (item.downloads.length > 0)
     return (
       <div className="grid w-full gap-1">
-        {t.downloads.map((d) => {
+        {item.downloads.map((d) => {
           const complete = d.progress >= 1
           const failed = isErrorState(d.state)
           const pct = Math.floor(d.progress * 1000) / 10
@@ -480,7 +484,7 @@ function TorrentProgress({ t }: { t: PlanTorrent }) {
                       ) : failed ? (
                         <TriangleAlert className="size-3" />
                       ) : null}
-                      {complete ? "Downloaded" : formatState(d.state)}
+                      {complete ? t("Downloaded") : formatState(d.state)}
                     </span>
                     <span className="text-muted-foreground tabular-nums">
                       {d.clientName} · {pct}%
@@ -489,26 +493,27 @@ function TorrentProgress({ t }: { t: PlanTorrent }) {
                 </div>
               </TooltipTrigger>
               <TooltipContent>
-                {formatState(d.state)} on {d.clientName}, read {formatRelative(d.seenAt)}
+                
+                {t("{formatState} on {clientName}, read {formatRelative}", { formatState: formatState(d.state), clientName: d.clientName, formatRelative: formatRelative(d.seenAt) })}
               </TooltipContent>
             </Tooltip>
           )
         })}
       </div>
     )
-  if (t.gone)
+  if (item.gone)
     return (
       <span className="text-destructive inline-flex items-center gap-1 text-xs">
-        <TriangleAlert className="size-3" /> No longer on {t.sentClientName || "the client"}
+        <TriangleAlert className="size-3" /> {t("No longer on")} {item.sentClientName || "the client"}
       </span>
     )
-  if (t.sentAt)
+  if (item.sentAt)
     return (
       <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-        <Loader2 className="size-3 animate-spin" /> Sent to {t.sentClientName || "the client"}, waiting for it to be read
+        <Loader2 className="size-3 animate-spin" /> {t("Sent to")} {item.sentClientName || "the client"}{t(", waiting for it to be read")}
       </span>
     )
-  return <span className="text-muted-foreground text-xs">Not sent yet · {formatBytes(t.size)}</span>
+  return <span className="text-muted-foreground text-xs">{t("Not sent yet · {formatBytes}", { formatBytes: formatBytes(item.size) })}</span>
 }
 
 /** The .torrent file of a film and its label, in a form: id-file and id-label are the ids of the two fields. */
@@ -530,7 +535,7 @@ function TorrentFileFields({
   return (
     <>
       <div className="grid gap-1.5">
-        <Label htmlFor={`${id}-file`}>.torrent file</Label>
+        <Label htmlFor={`${id}-file`}>{t(".torrent file")}</Label>
         <Input
           id={`${id}-file`}
           type="file"
@@ -540,7 +545,7 @@ function TorrentFileFields({
         />
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor={`${id}-label`}>Label</Label>
+        <Label htmlFor={`${id}-label`}>{t("Label")}</Label>
         <Input
           id={`${id}-label`}
           value={label}
@@ -548,7 +553,7 @@ function TorrentFileFields({
           onChange={(e) => onLabel(e.target.value)}
           placeholder={placeholder}
         />
-        <p className="text-muted-foreground text-xs">What to take from it, to remember it when merging.</p>
+        <p className="text-muted-foreground text-xs">{t("What to take from it, to remember it when merging.")}</p>
       </div>
     </>
   )
@@ -595,12 +600,12 @@ export function AddWithTorrentsDialog({
         await api.uploadPlanTorrent(e.id, p.file, p.label)
       } catch (err) {
         const what = picks.length === 1 ? "its .torrent" : i === 0 ? "its .torrent files" : "its second .torrent"
-        toast.warning(`Film added to the plan, but not ${what}`, { description: (err as Error).message })
+        toast.warning(t("Film added to the plan, but not {what}", { what }), { description: (err as Error).message })
         return
       }
     }
     toast.success(
-      picks.length > 1 ? "Film added to the plan with its two .torrent files (merge)" : "Film added to the plan with its .torrent",
+      picks.length > 1 ? t("Film added to the plan with its two .torrent files (merge)") : t("Film added to the plan with its .torrent"),
     )
   })
   const same = !!first.file && !!second?.file && sameFile(first.file, second.file)
@@ -609,9 +614,9 @@ export function AddWithTorrentsDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add to the release plan · {title}</DialogTitle>
+          <DialogTitle>{t("Add to the release plan · {title}", { title })}</DialogTitle>
           <DialogDescription>
-            bookrr keeps the .torrent: from the plan you can send it to a client to download it, also more than once.
+            {t("bookrr keeps the .torrent: from the plan you can send it to a client to download it, also more than once.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -629,7 +634,7 @@ export function AddWithTorrentsDialog({
             label={first.label}
             onFile={(file) => setFirst((p) => ({ ...p, file }))}
             onLabel={(label) => setFirst((p) => ({ ...p, label }))}
-            placeholder={second ? "Optional: e.g. video" : "Optional"}
+            placeholder={second ? "Optional: e.g. video" : t("Optional")}
             autoFocus
           />
           {second ? (
@@ -637,10 +642,10 @@ export function AddWithTorrentsDialog({
               <div className="flex items-start justify-between gap-2">
                 <div className="grid gap-1">
                   <p className="flex items-center gap-1.5 text-sm font-medium">
-                    <GitMerge className="size-3.5" /> Second .torrent (merge)
+                    <GitMerge className="size-3.5" /> {t("Second .torrent (merge)")}
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    For a release merged from two sources: the film is downloaded when both are complete.
+                    {t("For a release merged from two sources: the film is downloaded when both are complete.")}
                   </p>
                 </div>
                 <Button
@@ -648,8 +653,8 @@ export function AddWithTorrentsDialog({
                   variant="ghost"
                   size="icon-sm"
                   className="text-muted-foreground hover:text-foreground"
-                  aria-label="Remove the second .torrent"
-                  title="Remove the second .torrent"
+                  aria-label={t("Remove the second .torrent")}
+                  title={t("Remove the second .torrent")}
                   onClick={() => setSecond(null)}
                 >
                   <X />
@@ -660,24 +665,24 @@ export function AddWithTorrentsDialog({
                 label={second.label}
                 onFile={(file) => setSecond((p) => p && { ...p, file })}
                 onLabel={(label) => setSecond((p) => p && { ...p, label })}
-                placeholder="Optional: e.g. audio ITA"
+                placeholder={t("Optional: e.g. audio ITA")}
               />
-              {same && <p className="text-destructive text-xs">The two files are the same .torrent: choose another one.</p>}
+              {same && <p className="text-destructive text-xs">{t("The two files are the same .torrent: choose another one.")}</p>}
             </div>
           ) : (
             <div>
               <Button type="button" variant="outline" size="sm" onClick={() => setSecond(noPick)}>
-                <GitMerge /> Second .torrent (merge)
+                <GitMerge /> {t("Second .torrent (merge)")}
               </Button>
             </div>
           )}
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" form="add-with-torrents" disabled={!ready || add.isPending}>
-            {add.isPending ? <Loader2 className="animate-spin" /> : <ListPlus />} Add to the plan
+            {add.isPending ? <Loader2 className="animate-spin" /> : <ListPlus />} {t("Add to the plan")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -699,7 +704,7 @@ export function LoadTorrentDialog({
   if (action !== prev) {
     setPrev(action)
     setFile(null)
-    setLabel(action?.position ? (action.item.torrents.find((t) => t.position === action.position)?.label ?? "") : "")
+    setLabel(action?.position ? (action.item.torrents.find((item) => item.position === action.position)?.label ?? "") : "")
   }
   const load = useAction(
     (a: { id: number; file: File; label: string; position?: number }) =>
@@ -713,12 +718,12 @@ export function LoadTorrentDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {action?.position ? "Replace the .torrent" : second ? "Second .torrent (merge)" : "Load a .torrent"} ·{" "}
+            {action?.position ? t("Replace the .torrent") : second ? t("Second .torrent (merge)") : t("Load a .torrent")} ·{" "}
             {it?.title}
           </DialogTitle>
           <DialogDescription>
             {second
-              ? "For a release merged from two sources: the film is downloaded when both are complete."
+              ? t("For a release merged from two sources: the film is downloaded when both are complete.")
               : "bookrr keeps it: you can send it to a client to download it, also more than once."}
           </DialogDescription>
         </DialogHeader>
@@ -741,11 +746,11 @@ export function LoadTorrentDialog({
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" form="load-torrent" disabled={!file || load.isPending}>
             {load.isPending ? <Loader2 className="animate-spin" /> : <Upload />}{" "}
-            {action?.position ? "Replace" : "Load"}
+            {action?.position ? t("Replace") : t("Load")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -778,7 +783,7 @@ export function SendTorrentsDialog({
   const refresh = useRefreshAll()
   const [pending, setPending] = useState(false)
   const it = action?.item
-  const torrents = it?.torrents.filter((t) => !action?.positions || action.positions.includes(t.position)) ?? []
+  const torrents = it?.torrents.filter((item) => !action?.positions || action.positions.includes(item.position)) ?? []
 
   const submit = async () => {
     if (!it || !clientId) return
@@ -799,12 +804,12 @@ export function SendTorrentsDialog({
     <Dialog open={action !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Download · {it?.title}</DialogTitle>
+          <DialogTitle>{t("Download ·")} {it?.title}</DialogTitle>
           <DialogDescription>
             {torrents.length > 1
-              ? `The ${torrents.length} .torrent files go to the client you choose.`
+              ? t("The {length} .torrent files go to the client you choose.", { length: torrents.length })
               : `${torrents[0]?.name ?? "The .torrent"} goes to the client you choose.`}{" "}
-            Its progress shows here in the plan.
+            {t("Its progress shows here in the plan.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -816,13 +821,13 @@ export function SendTorrentsDialog({
           }}
         >
           <div className="grid gap-1.5">
-            <Label>Client</Label>
+            <Label>{t("Client")}</Label>
             {enabled.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No client enabled: add one in Clients.</p>
+              <p className="text-muted-foreground text-sm">{t("No client enabled: add one in Clients.")}</p>
             ) : (
               <Select value={clientId} onValueChange={setClientId}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Choose the client" />
+                  <SelectValue placeholder={t("Choose the client")} />
                 </SelectTrigger>
                 <SelectContent>
                   {enabled.map((c) => (
@@ -842,12 +847,12 @@ export function SendTorrentsDialog({
               aria-expanded={advanced}
               onClick={() => setAdvanced((a) => !a)}
             >
-              <ChevronRight className={cn("size-4 transition-transform", advanced && "rotate-90")} /> Advanced
+              <ChevronRight className={cn("size-4 transition-transform", advanced && "rotate-90")} /> {t("Advanced")}
             </button>
             {advanced && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid content-start gap-1.5">
-                  <Label htmlFor="send-category">Category</Label>
+                  <Label htmlFor="send-category">{t("Category")}</Label>
                   <Input
                     id="send-category"
                     value={opts.category}
@@ -855,25 +860,25 @@ export function SendTorrentsDialog({
                   />
                 </div>
                 <div className="grid content-start gap-1.5">
-                  <Label htmlFor="send-tags">Tags</Label>
+                  <Label htmlFor="send-tags">{t("Tags")}</Label>
                   <Input
                     id="send-tags"
                     value={opts.tags}
                     onChange={(e) => setOpts((o) => ({ ...o, tags: e.target.value }))}
-                    placeholder="tag1, tag2"
+                    placeholder={t("tag1, tag2")}
                   />
                 </div>
                 <div className="grid content-start gap-1.5 sm:col-span-2">
-                  <Label htmlFor="send-path">Save path</Label>
+                  <Label htmlFor="send-path">{t("Save path")}</Label>
                   <Input
                     id="send-path"
                     value={opts.savePath}
                     onChange={(e) => setOpts((o) => ({ ...o, savePath: e.target.value }))}
-                    placeholder="/downloads/merge"
+                    placeholder={t("/downloads/merge")}
                   />
                 </div>
                 <p className="text-muted-foreground text-xs sm:col-span-2">
-                  Empty ones leave the client's defaults. The category must exist on the client.
+                  {t("Empty ones leave the client's defaults. The category must exist on the client.")}
                 </p>
               </div>
             )}
@@ -881,10 +886,10 @@ export function SendTorrentsDialog({
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" form="send-torrents" disabled={!clientId || pending}>
-            {pending ? <Loader2 className="animate-spin" /> : <Download />} Download
+            {pending ? <Loader2 className="animate-spin" /> : <Download />} {t("Download")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -908,13 +913,13 @@ export function TorrentLabelDialog({
   }
   const save = useAction(
     (a: { id: number; position: number; label: string }) => api.updatePlanTorrent(a.id, a.position, a.label),
-    "Label saved",
+    t("Label saved"),
   )
   return (
     <Dialog open={action !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Label</DialogTitle>
+          <DialogTitle>{t("Label")}</DialogTitle>
           <DialogDescription className="break-all">{action?.torrent.name}</DialogDescription>
         </DialogHeader>
         <form
@@ -929,16 +934,16 @@ export function TorrentLabelDialog({
             value={label}
             maxLength={100}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="e.g. video, audio ITA"
+            placeholder={t("e.g. video, audio ITA")}
             autoFocus
           />
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" form="torrent-label-form" disabled={save.isPending}>
-            Save
+            {t("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>

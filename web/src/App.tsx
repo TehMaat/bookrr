@@ -17,6 +17,7 @@ import { TorrentsPage, torrentViews } from "@/components/torrents-page"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import type { Alert } from "@/lib/api"
 import { useAlerts } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 const tabs = ["torrents", "missing", "plan", "alerts", "disks", "adopters", "clients", "logs"] as const
 type Tab = (typeof tabs)[number]
@@ -66,14 +67,14 @@ export default function App() {
   }
 
   const nav: (NavItem & { id: Tab })[] = [
-    { id: "torrents", label: "Torrents", icon: ListTree },
-    { id: "missing", label: "Missing", icon: Puzzle },
-    { id: "plan", label: "Plan", icon: ListTodo },
-    { id: "alerts", label: "Alerts", icon: BellRing, count: openCount },
-    { id: "disks", label: "Disks", icon: HardDrive },
-    { id: "adopters", label: "Adopters", icon: HandHeart },
-    { id: "clients", label: "Clients", icon: Server },
-    { id: "logs", label: "Logs", icon: ScrollText },
+    { id: "torrents", label: t("Torrents"), icon: ListTree },
+    { id: "missing", label: t("Missing"), icon: Puzzle },
+    { id: "plan", label: t("Plan"), icon: ListTodo },
+    { id: "alerts", label: t("Alerts"), icon: BellRing, count: openCount },
+    { id: "disks", label: t("Disks"), icon: HardDrive },
+    { id: "adopters", label: t("Adopters"), icon: HandHeart },
+    { id: "clients", label: t("Clients"), icon: Server },
+    { id: "logs", label: t("Logs"), icon: ScrollText },
   ]
   const current = nav.find((n) => n.id === tab)!
   const sidebar = (
@@ -92,7 +93,7 @@ export default function App() {
       <aside className="bg-sidebar sticky top-0 hidden h-screen w-56 shrink-0 border-r lg:block">{sidebar}</aside>
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent side="left" className="bg-sidebar w-64 gap-0 sm:max-w-64">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <SheetTitle className="sr-only">{t("Menu")}</SheetTitle>
           {sidebar}
         </SheetContent>
       </Sheet>

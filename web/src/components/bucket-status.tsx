@@ -1,5 +1,6 @@
 import type { Disk } from "@/lib/api"
-import { formatBytes, formatRelative, plural } from "@/lib/format"
+import { formatBytes, formatRelative } from "@/lib/format"
+import { t, tn } from "@/lib/i18n"
 
 /** Last read of a cloud archive's bucket. */
 export function BucketStatus({ disk }: { disk: Disk }) {
@@ -10,11 +11,11 @@ export function BucketStatus({ disk }: { disk: Disk }) {
       <div className="text-muted-foreground">
         {b.scanAt ? (
           <>
-            Bucket read {formatRelative(b.scanAt)} · {plural(b.objects, "file")} · {formatBytes(b.size)}
-            {b.unmatched > 0 && <> · {b.unmatched} unrecognized</>}
+            {t("Bucket read")} {formatRelative(b.scanAt)} · {tn(b.objects, "{n} file", "{n} files")} · {formatBytes(b.size)}
+            {b.unmatched > 0 && <>  {t("· {unmatched} unrecognized", { unmatched: b.unmatched })}</>}
           </>
         ) : (
-          "Bucket not read yet"
+          t("Bucket not read yet")
         )}
       </div>
       {b.scanError && <div className="text-destructive break-all">{b.scanError}</div>}

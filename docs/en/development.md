@@ -65,6 +65,10 @@ flowchart LR
 
 The logo and its colors are defined in `web/src/lib/accent.ts`; after changing them, `cd web && npm run logos` writes `docs/img/logo/` and `web/public/favicon.svg` again.
 
+## Translations
+
+The interface will be in English and Italian (#95). Every visible text goes through a function of [`web/src/lib/i18n.ts`](../../web/src/lib/i18n.ts): `t("English text")`, with `{name}` placeholders (`t("Moved to {where}", { where })`), and `tn(n, "{n} torrent", "{n} torrents")` for singular and plural. Dates and numbers use `locale()`. The English text is the key: the Italian translation lives in [`web/src/lib/i18n/it.ts`](../../web/src/lib/i18n/it.ts). `npm run lint` also runs `web/scripts/i18n-check.mjs`, which fails if a text has no translation or if the placeholders don't match. The language is read once at start; for now the interface stays in English for everyone, until it can be chosen in the Settings.
+
 ## Versions and releases
 
 The version lives in `VERSION` and shows at the bottom of the sidebar. Every pull request that changes what users run bumps it with `python3 .github/standard/bump.py patch|minor` (patch for fixes, minor for new features and, while on 0.x, for breaking changes) and adds its entries to `CHANGELOG.md`. Docs-only, CI-only, test-only and Dependabot changes don't bump. When the pull request is merged into `main`, the CI publishes the `X.Y.Z`, `X.Y` and `latest` images, creates the `vX.Y.Z` tag and the GitHub release with the changelog notes.

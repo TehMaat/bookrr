@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronUp, Plus, RotateCc
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /** The sort of a table: its criteria by priority, each column at most once. */
 export type SortBy<K extends string> = { key: K; desc: boolean }[]
@@ -100,7 +101,7 @@ export function SortButton<K extends string>({
     <button
       type="button"
       className={cn("flex items-center gap-1 select-none", className)}
-      title={`${hint ? `${hint}: sort` : "Sort"}. Shift+click: sort by this too`}
+      title={hint ? t("{hint}: sort. Shift+click: sort by this too", { hint }) : t("Sort. Shift+click: sort by this too")}
       // Shift+click would select the text of the header.
       onMouseDown={(e) => e.shiftKey && e.preventDefault()}
       onClick={(e) => sort.click(k, e.shiftKey || e.ctrlKey || e.metaKey)}
@@ -134,19 +135,19 @@ export function SortPanel<K extends string>({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline">
-          <ArrowUpDown /> Sort
+          <ArrowUpDown /> {t("Sort")}
           {sort.sorts.length > 1 && <span className="text-muted-foreground tabular-nums">{sort.sorts.length}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="grid w-80 max-w-[calc(100vw-2rem)] grid-cols-[minmax(0,1fr)] gap-3 p-3">
         <div className="flex h-6 items-center justify-between gap-2">
-          <span className="text-sm font-medium">Sort by</span>
+          <span className="text-sm font-medium">{t("Sort by")}</span>
           <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onReset}>
-            <RotateCcw /> Reset
+            <RotateCcw /> {t("Reset")}
           </Button>
         </div>
         {sort.sorts.length === 0 ? (
-          <p className="text-muted-foreground text-sm">By name.</p>
+          <p className="text-muted-foreground text-sm">{t("By name.")}</p>
         ) : (
           <ol className="grid gap-1">
             {sort.sorts.map((s, i) => (
@@ -157,17 +158,17 @@ export function SortPanel<K extends string>({
                   variant="ghost"
                   size="sm"
                   className="h-7 px-2 text-xs"
-                  title="Reverse"
+                  title={t("Reverse")}
                   onClick={() => sort.reverse(s.key)}
                 >
-                  {s.desc ? <ArrowDown /> : <ArrowUp />} {s.desc ? "High first" : "Low first"}
+                  {s.desc ? <ArrowDown /> : <ArrowUp />} {s.desc ? t("High first") : t("Low first")}
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon-sm"
                   className="size-7"
                   aria-label={`Move ${label(s.key)} up`}
-                  title="Move up"
+                  title={t("Move up")}
                   disabled={i === 0}
                   onClick={() => sort.move(s.key, -1)}
                 >
@@ -178,7 +179,7 @@ export function SortPanel<K extends string>({
                   size="icon-sm"
                   className="size-7"
                   aria-label={`Move ${label(s.key)} down`}
-                  title="Move down"
+                  title={t("Move down")}
                   disabled={i === sort.sorts.length - 1}
                   onClick={() => sort.move(s.key, 1)}
                 >
@@ -188,8 +189,8 @@ export function SortPanel<K extends string>({
                   variant="ghost"
                   size="icon-sm"
                   className="size-7"
-                  aria-label={`Don't sort by ${label(s.key)}`}
-                  title="Remove"
+                  aria-label={t("Don't sort by {value}", { value: label(s.key) })}
+                  title={t("Remove")}
                   onClick={() => sort.remove(s.key)}
                 >
                   <X />
@@ -200,7 +201,7 @@ export function SortPanel<K extends string>({
         )}
         {more.length > 0 && (
           <div className="grid gap-1.5">
-            <span className="text-muted-foreground text-xs">{sort.sorts.length ? "Then by" : "Sort by"}</span>
+            <span className="text-muted-foreground text-xs">{sort.sorts.length ? t("Then by") : t("Sort by")}</span>
             <div className="flex flex-wrap gap-1">
               {more.map((k) => (
                 <Button key={k} variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => sort.add(k)}>
@@ -210,7 +211,7 @@ export function SortPanel<K extends string>({
             </div>
           </div>
         )}
-        <p className="text-muted-foreground text-xs">Tip: Shift+click a column title to add it to the sort.</p>
+        <p className="text-muted-foreground text-xs">{t("Tip: Shift+click a column title to add it to the sort.")}</p>
       </PopoverContent>
     </Popover>
   )

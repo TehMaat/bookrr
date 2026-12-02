@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { BestResolution, ReleaseStatus } from "@/lib/api"
 import { formatDate, formatRelative } from "@/lib/format"
+import { t } from "@/lib/i18n"
 
 export type BestKind = "better" | "max" | "none"
 
@@ -35,7 +36,7 @@ export function BestBadge({ b }: { b: BestResolution | null | undefined }) {
       </Badge>
     ) : kind === "none" ? (
       <Badge variant="outline" className="text-muted-foreground border-dashed">
-        <SearchX /> Not found
+        <SearchX /> {t("Not found")}
       </Badge>
     ) : (
       <Badge variant="outline" className="text-muted-foreground">
@@ -44,12 +45,14 @@ export function BestBadge({ b }: { b: BestResolution | null | undefined }) {
     )
   const tip =
     kind === "better"
-      ? `Exists in ${grade(b.resolution, b.type)}, you have it in ${mine || "unknown quality"}: ${found}`
+      ? t("Exists in {grade}, you have it in {mine}: {found}", { grade: grade(b.resolution, b.type), mine: mine || t("unknown quality"), found })
       : kind === "none"
-        ? "Prowlarr found no release of this film with a known resolution"
+        ? t("Prowlarr found no release of this film with a known resolution")
         : b.checkedAt
-          ? `You already have the best existing version${found ? `: the best found is ${found}` : ""}`
-          : `You already have it in ${mine}: no need to search`
+          ? found
+            ? t("You already have the best existing version: the best found is {found}", { found })
+            : t("You already have the best existing version")
+          : t("You already have it in {mine}: no need to search", { mine })
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -76,10 +79,10 @@ export function ReleaseStatusBadge({ status }: { status: ReleaseStatus }) {
     <Tooltip>
       <TooltipTrigger asChild>
         <Badge variant="outline" className="border-dashed">
-          <CircleHelp /> Not in bookrr
+          <CircleHelp /> {t("Not in bookrr")}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent>On the tracker, but bookrr knows no torrent with this hash</TooltipContent>
+      <TooltipContent>{t("On the tracker, but bookrr knows no torrent with this hash")}</TooltipContent>
     </Tooltip>
   )
 }
@@ -88,14 +91,14 @@ export function ReleaseStatusBadge({ status }: { status: ReleaseStatus }) {
 export function RemovedBadge({ since }: { since?: string }) {
   const badge = (
     <Badge variant="destructive">
-      <CloudOff /> Removed
+      <CloudOff /> {t("Removed")}
     </Badge>
   )
   if (!since) return badge
   return (
     <Tooltip>
       <TooltipTrigger asChild>{badge}</TooltipTrigger>
-      <TooltipContent>No longer among your uploads since {formatDate(since)}</TooltipContent>
+      <TooltipContent>{t("No longer among your uploads since {formatDate}", { formatDate: formatDate(since) })}</TooltipContent>
     </Tooltip>
   )
 }

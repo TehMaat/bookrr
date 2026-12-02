@@ -62,6 +62,7 @@ import { formatBytes, formatDate, formatState, formatUnix, isDownloading, isErro
 import { isManualHash } from "@/lib/manual"
 import { useAction, useInfo } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 function Section({ title, icon: Icon, children, action }: { title: string; icon?: React.ElementType; children: React.ReactNode; action?: React.ReactNode }) {
   return (
@@ -79,7 +80,7 @@ function Section({ title, icon: Icon, children, action }: { title: string; icon?
 const splitTags = (s: string) =>
   s
     .split(",")
-    .map((t) => t.trim())
+    .map((item) => item.trim())
     .filter(Boolean)
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -103,7 +104,7 @@ export function TorrentSheet({
   /** The torrent got its real info hash: keep it selected under the new one. */
   onHashChange?: (hash: string) => void
 }) {
-  const t = torrent
+  const item = torrent
   const info = useInfo()
   const [notes, setNotes] = useState("")
   const [name, setName] = useState("")
@@ -117,12 +118,12 @@ export function TorrentSheet({
   const [copied, setCopied] = useState(false)
   const [removing, setRemoving] = useState<Location | null>(null)
 
-  const hash = t?.hash
+  const hash = item?.hash
   useEffect(() => {
-    if (!t) return
-    setNotes(t.notes)
-    setName(t.name)
-    setTags(t.tags.join(", "))
+    if (!item) return
+    setNotes(item.notes)
+    setName(item.name)
+    setTags(item.tags.join(", "))
     setPicking(false)
     setAddingArchive(false)
     setArchive(emptyArchive)
@@ -133,34 +134,34 @@ export function TorrentSheet({
     // Reset only when switching torrent, not on background refreshes.
   }, [hash])
 
-  const update = useAction((p: TorrentPatch) => api.updateTorrent(hash!, p), "Saved")
-  const addArchive = useAction((a: ArchiveInput) => api.addArchive(hash!, a), "Move saved")
-  const delArchive = useAction((id: number) => api.deleteArchive(id), "Move removed")
-  const addAdoption = useAction((a: AdoptionInput) => api.addAdoption(hash!, a), "Adoption added")
-  const delAdoption = useAction((id: number) => api.deleteAdoption(id), "Adoption removed")
-  const del = useAction(() => api.deleteTorrent(hash!), "Torrent deleted")
+  const update = useAction((p: TorrentPatch) => api.updateTorrent(hash!, p), t("Saved"))
+  const addArchive = useAction((a: ArchiveInput) => api.addArchive(hash!, a), t("Move saved"))
+  const delArchive = useAction((id: number) => api.deleteArchive(id), t("Move removed"))
+  const addAdoption = useAction((a: AdoptionInput) => api.addAdoption(hash!, a), t("Adoption added"))
+  const delAdoption = useAction((id: number) => api.deleteAdoption(id), t("Adoption removed"))
+  const del = useAction(() => api.deleteTorrent(hash!), t("Torrent deleted"))
   const neverArchive = useNeverArchive()
   const lookup = useAction(async () => {
     const found = await api.lookupHash(hash!)
     onHashChange?.(found.hash)
     return found
-  }, "Hash found on the tracker")
+  }, t("Hash found on the tracker"))
 
-  if (!t) return <Sheet open={false} />
+  if (!item) return <Sheet open={false} />
 
-  const onClient = t.locations.length > 0
+  const onClient = item.locations.length > 0
   const tagList = splitTags(tags)
-  const tagsChanged = !onClient && tagList.join(",") !== t.tags.join(",")
-  const dirty = notes !== t.notes || (t.manual && name !== t.name) || tagsChanged
-  const downloading = t.locations.filter(isDownloading)
+  const tagsChanged = !onClient && tagList.join(",") !== item.tags.join(",")
+  const dirty = notes !== item.notes || (item.manual && name !== item.name) || tagsChanged
+  const downloading = item.locations.filter(isDownloading)
 
   const copyHash = async () => {
     try {
-      await navigator.clipboard.writeText(t.hash)
+      await navigator.clipboard.writeText(item.hash)
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      toast.error("Copy failed")
+      toast.error(t("Copy failed"))
     }
   }
 
@@ -168,14 +169,14 @@ export function TorrentSheet({
     <Sheet open onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader className="pr-10">
-          <SheetTitle className="leading-snug break-all">{t.name}</SheetTitle>
+          <SheetTitle className="leading-snug break-all">{item.name}</SheetTitle>
           <SheetDescription asChild>
             <div className="flex flex-wrap items-center gap-1.5">
-              <StatusBadge status={t.status} />
-              {t.personalRelease && <PersonalBadge />}
-              {t.duplicate && <DuplicateBadge count={t.locations.length} />}
-              {t.manual && <Badge variant="outline">Manual</Badge>}
-              {t.tags.map((tag) => (
+              <StatusBadge status={item.status} />
+              {item.personalRelease && <PersonalBadge />}
+              {item.duplicate && <DuplicateBadge count={item.locations.length} />}
+              {item.manual && <Badge variant="outline">{t("Manual")}</Badge>}
+              {item.tags.map((tag) => (
                 <Badge key={tag} variant="secondary">
                   {tag}
                 </Badge>
@@ -185,30 +186,32 @@ export function TorrentSheet({
         </SheetHeader>
 
         <div className="grid gap-6 px-4 pb-6">
-          {t.openAlert && (
+          {item.openAlert && (
             <AlertBox variant="warning">
               <TriangleAlert />
-              <AlertTitle>Removed: where was it moved?</AlertTitle>
+              <AlertTitle>{t("Removed: where was it moved?")}</AlertTitle>
               <AlertDescription>
                 <p>
-                  {t.openAlert.message} on {formatDate(t.openAlert.createdAt)}.
+                  
+                  {t("{message} on {formatDate}.", { message: item.openAlert.message, formatDate: formatDate(item.openAlert.createdAt) })}
                 </p>
-                <Button size="sm" className="mt-1" onClick={() => onResolve(t.openAlert!)}>
-                  Set location
+                <Button size="sm" className="mt-1" onClick={() => onResolve(item.openAlert!)}>
+                  {t("Set location")}
                 </Button>
               </AlertDescription>
             </AlertBox>
           )}
 
-          {t.duplicate && (
+          {item.duplicate && (
             <AlertBox variant="destructive">
               <Copy />
-              <AlertTitle>On {t.locations.length} clients</AlertTitle>
+              <AlertTitle>{t("On {length} clients", { length: item.locations.length })}</AlertTitle>
               <AlertDescription>
-                The same torrent (same hash) is loaded on several clients.
+                {t("The same torrent (same hash) is loaded on several clients.")}
                 {downloading.length > 0 && (
                   <p>
-                    Downloading on: {downloading.map((l) => `${l.clientName} (${Math.floor(l.progress * 100)}%)`).join(", ")}.
+                    
+                    {t("Downloading on: {map}.", { map: downloading.map((l) => `${l.clientName} (${Math.floor(l.progress * 100)}%)`).join(", ") })}
                   </p>
                 )}
               </AlertDescription>
@@ -216,27 +219,27 @@ export function TorrentSheet({
           )}
 
           <div className="grid gap-1.5">
-            <Field label="Hash">
-              {isManualHash(t.hash) ? (
+            <Field label={t("Hash")}>
+              {isManualHash(item.hash) ? (
                 <span className="grid justify-items-start gap-1">
-                  <span className="text-muted-foreground">Not set</span>
+                  <span className="text-muted-foreground">{t("Not set")}</span>
                   {info.data?.unit3d && (
                     <>
-                      <span className={t.hashLookupError ? "text-destructive text-xs" : "text-muted-foreground text-xs"}>
-                        {t.hashLookupError
-                          ? `Tracker: ${t.hashLookupError}${t.hashLookupAt ? ` (${formatDate(t.hashLookupAt)})` : ""}`
-                          : "Queued for lookup on the UNIT3D tracker."}
+                      <span className={item.hashLookupError ? "text-destructive text-xs" : "text-muted-foreground text-xs"}>
+                        {item.hashLookupError
+                          ? `Tracker: ${item.hashLookupError}${item.hashLookupAt ? ` (${formatDate(item.hashLookupAt)})` : ""}`
+                          : t("Queued for lookup on the UNIT3D tracker.")}
                       </span>
                       <span className="flex flex-wrap gap-2">
                         <Button size="sm" variant="outline" disabled={lookup.isPending} onClick={() => lookup.mutate(undefined)}>
-                          <Search /> {lookup.isPending ? "Searching…" : "Search the tracker now"}
+                          <Search /> {lookup.isPending ? "Searching…" : t("Search the tracker now")}
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => setPicking(true)}>
-                          <ListChecks /> Pick from the tracker
+                          <ListChecks /> {t("Pick from the tracker")}
                         </Button>
                       </span>
                       <TrackerPickDialog
-                        torrent={t}
+                        torrent={item}
                         open={picking}
                         onOpenChange={setPicking}
                         onPicked={(h) => onHashChange?.(h)}
@@ -246,54 +249,54 @@ export function TorrentSheet({
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 font-mono text-xs">
-                  {t.hash}
-                  <Button variant="ghost" size="icon-sm" className="size-6" onClick={copyHash} aria-label="Copy hash">
+                  {item.hash}
+                  <Button variant="ghost" size="icon-sm" className="size-6" onClick={copyHash} aria-label={t("Copy hash")}>
                     {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
                   </Button>
                 </span>
               )}
             </Field>
-            {t.trackerUrl && (
-              <Field label="On the tracker">
+            {item.trackerUrl && (
+              <Field label={t("On the tracker")}>
                 <a
-                  href={t.trackerUrl}
+                  href={item.trackerUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 underline-offset-2 hover:underline"
                 >
-                  <ExternalLink className="size-3.5" /> Open the torrent page
+                  <ExternalLink className="size-3.5" /> {t("Open the torrent page")}
                 </a>
               </Field>
             )}
-            <Field label="Size">{formatBytes(t.size)}</Field>
-            {t.category && <Field label="Category">{t.category}</Field>}
-            {t.tracker && <Field label="Tracker">{t.tracker}</Field>}
-            <Field label="First seen">{formatDate(t.firstSeenAt)}</Field>
-            <Field label="Last seen on a client">{formatDate(t.lastSeenAt)}</Field>
+            <Field label={t("Size")}>{formatBytes(item.size)}</Field>
+            {item.category && <Field label={t("Category")}>{item.category}</Field>}
+            {item.tracker && <Field label={t("Tracker")}>{item.tracker}</Field>}
+            <Field label={t("First seen")}>{formatDate(item.firstSeenAt)}</Field>
+            <Field label={t("Last seen on a client")}>{formatDate(item.lastSeenAt)}</Field>
           </div>
 
-          {t.archivable && (
+          {item.archivable && (
             <>
               <Separator />
-              <Section title="Archivable" icon={Archive}>
-                <p className={cn("text-sm", t.archivable.archivable && "font-medium text-teal-700 dark:text-teal-300")}>
-                  {archivableSummary(t.archivable)}
+              <Section title={t("Archivable")} icon={Archive}>
+                <p className={cn("text-sm", item.archivable.archivable && "font-medium text-teal-700 dark:text-teal-300")}>
+                  {archivableSummary(item.archivable)}
                 </p>
                 <div className="text-muted-foreground rounded-lg border p-3 text-xs">
-                  <ArchivableNumbers a={t.archivable} />
+                  <ArchivableNumbers a={item.archivable} />
                 </div>
                 <div className="flex items-start gap-2">
                   <Switch
                     id="never-archive"
-                    checked={t.archivable.neverArchive}
+                    checked={item.archivable.neverArchive}
                     disabled={neverArchive.isPending}
                     onCheckedChange={(never) =>
-                      neverArchive.mutate({ hashes: [t.hash], never }, { onSuccess: (r) => neverArchiveDone(r.updated, never) })
+                      neverArchive.mutate({ hashes: [item.hash], never }, { onSuccess: (r) => neverArchiveDone(r.updated, never) })
                     }
                   />
                   <div className="grid gap-0.5">
-                    <Label htmlFor="never-archive">Never archive</Label>
-                    <p className="text-muted-foreground text-xs">For the ones you keep on the clients: it won't show up among the archivable ones.</p>
+                    <Label htmlFor="never-archive">{t("Never archive")}</Label>
+                    <p className="text-muted-foreground text-xs">{t("For the ones you keep on the clients: it won't show up among the archivable ones.")}</p>
                   </div>
                 </div>
               </Section>
@@ -302,12 +305,12 @@ export function TorrentSheet({
 
           <Separator />
 
-          <Section title={`On clients (${t.locations.length})`} icon={Server}>
-            {t.locations.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Not on any client.</p>
+          <Section title={t("On clients ({length})", { length: item.locations.length })} icon={Server}>
+            {item.locations.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{t("Not on any client.")}</p>
             ) : (
               <ul className="grid gap-2">
-                {t.locations.map((l) => (
+                {item.locations.map((l) => (
                   <li key={l.clientId} className="rounded-lg border p-3 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{l.clientName}</span>
@@ -319,16 +322,17 @@ export function TorrentSheet({
                         <Badge variant={isErrorState(l.state) ? "destructive" : "secondary"}>{formatState(l.state)}</Badge>
                       )}
                       <span className="text-muted-foreground ml-auto text-xs">
-                        {Math.floor(l.progress * 100)}% · ratio {l.ratio.toFixed(2)}
+                        
+                        {t("{floor}% · ratio {toFixed}", { floor: Math.floor(l.progress * 100), toFixed: l.ratio.toFixed(2) })}
                       </span>
-                      {canRemoveDuplicate(t) && (
+                      {canRemoveDuplicate(item) && (
                         <Button
                           variant="ghost"
                           size="icon-sm"
                           className="size-6"
                           onClick={() => setRemoving(l)}
-                          aria-label={`Remove from ${l.clientName}`}
-                          title={`Remove from ${l.clientName}`}
+                          aria-label={t("Remove from {clientName}", { clientName: l.clientName })}
+                          title={t("Remove from {clientName}", { clientName: l.clientName })}
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
@@ -339,62 +343,62 @@ export function TorrentSheet({
                         <div className="h-full rounded-full bg-amber-500" style={{ width: `${l.progress * 100}%` }} />
                       </div>
                     )}
-                    <div className="text-muted-foreground mt-1 text-xs">Added on {formatUnix(l.addedOn)}</div>
+                    <div className="text-muted-foreground mt-1 text-xs">{t("Added on {formatUnix}", { formatUnix: formatUnix(l.addedOn) })}</div>
                     <div className="text-muted-foreground mt-1 font-mono text-xs break-all">{l.savePath}</div>
                     {(l.category || l.tags) && (
                       <div className="text-muted-foreground mt-1 text-xs">
-                        {l.category && <>Category: {l.category} </>}
-                        {l.tags && <>· Tags: {l.tags.split(",").join(", ")}</>}
+                        {l.category && <>{t("Category: {category}", { category: l.category })} </>}
+                        {l.tags && <>{t("· Tags: {split}", { split: l.tags.split(",").join(", ") })}</>}
                       </div>
                     )}
                   </li>
                 ))}
               </ul>
             )}
-            <RemoveFromClientDialog torrent={t} location={removing} onClose={() => setRemoving(null)} />
+            <RemoveFromClientDialog torrent={item} location={removing} onClose={() => setRemoving(null)} />
           </Section>
 
           <Separator />
 
           <Section
-            title={`Moved to disk (${t.archives.length})`}
+            title={t("Moved to disk ({length})", { length: item.archives.length })}
             icon={HardDrive}
             action={
               !addingArchive && (
                 <Button size="sm" variant="outline" onClick={() => setAddingArchive(true)}>
-                  <HardDrive /> Move to disk
+                  <HardDrive /> {t("Move to disk")}
                 </Button>
               )
             }
           >
-            {t.hasTorrentFile && (
+            {item.hasTorrentFile && (
               <Button variant="outline" size="sm" className="w-fit" asChild>
-                <a href={api.torrentFileUrl(t.hash)} download>
-                  <FileDown /> Download the .torrent file
+                <a href={api.torrentFileUrl(item.hash)} download>
+                  <FileDown /> {t("Download the .torrent file")}
                 </a>
               </Button>
             )}
-            {t.archives.length === 0 && !addingArchive && (
+            {item.archives.length === 0 && !addingArchive && (
               <p className="text-muted-foreground text-sm">
-                Not moved to any disk.
-                {onClient && " Record the move before removing it from the client: the removal won't raise an alert."}
+                {t("Not moved to any disk.")}
+                {onClient && t(" Record the move before removing it from the client: the removal won't raise an alert.")}
               </p>
             )}
             <ul className="grid gap-2">
-              {t.archives.map((a) => (
+              {item.archives.map((a) => (
                 <li key={a.id} className="flex items-start gap-2 rounded-lg border p-3 text-sm">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{a.diskLabel || "No disk"}</span>
+                      <span className="font-medium">{a.diskLabel || t("No disk")}</span>
                       {a.diskKind && <Badge variant="outline">{a.diskKind}</Badge>}
-                      {a.diskSerial && <span className="text-muted-foreground font-mono text-xs">SN {a.diskSerial}</span>}
+                      {a.diskSerial && <span className="text-muted-foreground font-mono text-xs">{t("SN {diskSerial}", { diskSerial: a.diskSerial })}</span>}
                     </div>
                     {a.path && <div className="text-muted-foreground mt-1 font-mono text-xs break-all">{a.path}</div>}
                     {a.notes && <div className="mt-1 text-xs">{a.notes}</div>}
                     <div className="text-muted-foreground mt-1 text-xs">
                       {a.source === "s3"
-                        ? `Found in the bucket on ${formatDate(a.createdAt)}: updated by itself on every read`
-                        : `Moved on ${formatDate(a.createdAt)}`}
+                        ? t("Found in the bucket on {value}: updated by itself on every read", { value: formatDate(a.createdAt) })
+                        : t("Moved on {value}", { value: formatDate(a.createdAt) })}
                     </div>
                   </div>
                   {a.source !== "s3" && (
@@ -402,7 +406,7 @@ export function TorrentSheet({
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => delArchive.mutate(a.id)}
-                      aria-label="Remove move"
+                      aria-label={t("Remove move")}
                     >
                       <Trash2 />
                     </Button>
@@ -415,7 +419,7 @@ export function TorrentSheet({
                 <ArchiveFields value={archive} onChange={setArchive} />
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm" onClick={() => setAddingArchive(false)}>
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                   <Button
                     size="sm"
@@ -429,7 +433,7 @@ export function TorrentSheet({
                       })
                     }
                   >
-                    Save move
+                    {t("Save move")}
                   </Button>
                 </div>
               </div>
@@ -439,28 +443,28 @@ export function TorrentSheet({
           <Separator />
 
           <Section
-            title={`Adopted by (${t.adoptions.length})`}
+            title={t("Adopted by ({length})", { length: item.adoptions.length })}
             icon={HandHeart}
             action={
               !addingAdoption && (
                 <Button size="sm" variant="outline" onClick={() => setAddingAdoption(true)}>
-                  <Plus /> Add
+                  <Plus /> {t("Add")}
                 </Button>
               )
             }
           >
-            {t.adoptions.length === 0 && !addingAdoption && (
-              <p className="text-muted-foreground text-sm">Nobody adopted it.</p>
+            {item.adoptions.length === 0 && !addingAdoption && (
+              <p className="text-muted-foreground text-sm">{t("Nobody adopted it.")}</p>
             )}
             <ul className="grid gap-2">
-              {t.adoptions.map((a) => (
+              {item.adoptions.map((a) => (
                 <li key={a.id} className="flex items-start gap-2 rounded-lg border p-3 text-sm">
                   <div className="min-w-0 flex-1">
                     <span className="font-medium">{a.adopterName}</span>
                     {a.notes && <div className="mt-1 text-xs">{a.notes}</div>}
-                    <div className="text-muted-foreground mt-1 text-xs">Since {formatDate(a.createdAt)}</div>
+                    <div className="text-muted-foreground mt-1 text-xs">{t("Since {formatDate}", { formatDate: formatDate(a.createdAt) })}</div>
                   </div>
-                  <Button variant="ghost" size="icon-sm" onClick={() => delAdoption.mutate(a.id)} aria-label="Remove adoption">
+                  <Button variant="ghost" size="icon-sm" onClick={() => delAdoption.mutate(a.id)} aria-label={t("Remove adoption")}>
                     <Trash2 />
                   </Button>
                 </li>
@@ -469,21 +473,21 @@ export function TorrentSheet({
             {addingAdoption && (
               <div className="grid gap-3 rounded-lg border p-3">
                 <div className="grid gap-2">
-                  <Label htmlFor="ts-adopter">Adopter</Label>
+                  <Label htmlFor="ts-adopter">{t("Adopter")}</Label>
                   <AdopterSelect
                     id="ts-adopter"
                     value={adopterId}
                     onChange={setAdopterId}
-                    exclude={t.adoptions.map((a) => a.adopterId)}
+                    exclude={item.adoptions.map((a) => a.adopterId)}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="ts-adoption-notes">Adoption notes</Label>
+                  <Label htmlFor="ts-adoption-notes">{t("Adoption notes")}</Label>
                   <Input id="ts-adoption-notes" value={adoptionNotes} onChange={(e) => setAdoptionNotes(e.target.value)} />
                 </div>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm" onClick={() => setAddingAdoption(false)}>
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                   <Button
                     size="sm"
@@ -501,7 +505,7 @@ export function TorrentSheet({
                       )
                     }
                   >
-                    Save adoption
+                    {t("Save adoption")}
                   </Button>
                 </div>
               </div>
@@ -510,41 +514,41 @@ export function TorrentSheet({
 
           <Separator />
 
-          <Section title="Your data">
-            {t.manual && (
+          <Section title={t("Your data")}>
+            {item.manual && (
               <div className="grid gap-2">
-                <Label htmlFor="ts-name">Name</Label>
+                <Label htmlFor="ts-name">{t("Name")}</Label>
                 <Input id="ts-name" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
             )}
             <div className="grid gap-2">
-              <Label htmlFor="ts-tags">Tags (comma separated)</Label>
+              <Label htmlFor="ts-tags">{t("Tags (comma separated)")}</Label>
               <Input
                 id="ts-tags"
                 value={tags}
                 disabled={onClient}
                 onChange={(e) => setTags(e.target.value)}
-                placeholder="Personal Release, 4K"
+                placeholder={t("Personal Release, 4K")}
               />
               {onClient && (
                 <span className="text-muted-foreground text-xs">
-                  The torrent is on a client: change its tags in qBittorrent and bookrr reads them on sync.
+                  {t("The torrent is on a client: change its tags in qBittorrent and bookrr reads them on sync.")}
                 </span>
               )}
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="ts-notes">Notes</Label>
+              <Label htmlFor="ts-notes">{t("Notes")}</Label>
               <Textarea id="ts-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
             <div className="flex items-center gap-2">
               <Switch
                 id="ts-personal"
-                checked={t.personalRelease}
+                checked={item.personalRelease}
                 disabled={onClient}
                 onCheckedChange={(v) => update.mutate({ personalRelease: v })}
               />
-              <Label htmlFor="ts-personal">Personal Release</Label>
-              {onClient && <span className="text-muted-foreground text-xs">(from the tag on the client)</span>}
+              <Label htmlFor="ts-personal">{t("Personal Release")}</Label>
+              {onClient && <span className="text-muted-foreground text-xs">{t("(from the tag on the client)")}</span>}
             </div>
             <div className="flex justify-end">
               <Button
@@ -552,12 +556,12 @@ export function TorrentSheet({
                 onClick={() =>
                   update.mutate({
                     notes,
-                    ...(t.manual && name.trim() ? { name: name.trim() } : {}),
+                    ...(item.manual && name.trim() ? { name: name.trim() } : {}),
                     ...(tagsChanged ? { tags: tagList } : {}),
                   })
                 }
               >
-                Save
+                {t("Save")}
               </Button>
             </div>
           </Section>
@@ -568,24 +572,23 @@ export function TorrentSheet({
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="outline" className="text-destructive w-fit">
-                    <Trash2 /> Delete from bookrr
+                    <Trash2 /> {t("Delete from bookrr")}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Delete this torrent?</AlertDialogTitle>
+                    <AlertDialogTitle>{t("Delete this torrent?")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Its moves, adoptions, notes and alerts will be deleted from bookrr too. The files on the disks are not
-                      touched.
+                      {t("Its moves, adoptions, notes and alerts will be deleted from bookrr too. The files on the disks are not touched.")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                     <AlertDialogAction
                       className="bg-destructive hover:bg-destructive/90 text-white"
                       onClick={() => del.mutate(undefined, { onSuccess: onClose })}
                     >
-                      Delete
+                      {t("Delete")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>

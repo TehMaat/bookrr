@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { api, type Alert, type Disk } from "@/lib/api"
 import { formatBytes, formatDate, formatHours, healthVariant } from "@/lib/format"
 import { useAction, useDisks, useScanDisk } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 export function DisksPage({
   diskId,
@@ -52,15 +53,15 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
     setSmartDisk(d)
     setSmartOpen(true)
   }
-  const del = useAction((id: number) => api.deleteDisk(id), "Disk deleted")
+  const del = useAction((id: number) => api.deleteDisk(id), t("Disk deleted"))
   const scan = useScanDisk()
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-muted-foreground text-sm">Offline disks and archives where you keep the torrents removed from the clients.</p>
+        <p className="text-muted-foreground text-sm">{t("Offline disks and archives where you keep the torrents removed from the clients.")}</p>
         <Button className="ml-auto" variant="outline" onClick={() => openSmart(null)}>
-          <Activity /> Import from SMART
+          <Activity /> {t("Import from SMART")}
         </Button>
         <Button
           onClick={() => {
@@ -68,7 +69,7 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
             setOpen(true)
           }}
         >
-          <Plus /> New disk
+          <Plus /> {t("New disk")}
         </Button>
       </div>
 
@@ -76,7 +77,7 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
       {disks.data?.length === 0 && (
         <Card>
           <CardContent className="text-muted-foreground py-6 text-center text-sm">
-            No disks yet. Add one to record where you archive your torrents.
+            {t("No disks yet. Add one to record where you archive your torrents.")}
           </CardContent>
         </Card>
       )}
@@ -89,7 +90,7 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
               key={d.id}
               role="link"
               tabIndex={0}
-              aria-label={`Torrents archived on ${d.label}`}
+              aria-label={t("Torrents archived on {label}", { label: d.label })}
               className="hover:bg-accent/50 focus-visible:ring-ring/50 cursor-pointer gap-4 transition-colors outline-none focus-visible:ring-[3px]"
               onClick={() => {
                 // Selecting text, like the serial, does not open the disk.
@@ -104,11 +105,11 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
                   <Badge variant="outline">{d.kind}</Badge>
                 </CardTitle>
                 <CardDescription className="font-mono text-xs break-all">
-                  {d.s3 ? `s3://${d.s3.bucket}/${d.s3.prefix}` : d.serial ? `SN ${d.serial}` : "No serial number"}
+                  {d.s3 ? `s3://${d.s3.bucket}/${d.s3.prefix}` : d.serial ? `SN ${d.serial}` : t("No serial number")}
                 </CardDescription>
                 <CardAction className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                   {isPhysicalDisk(d.kind) && (
-                    <Button variant="ghost" size="icon-sm" aria-label="QR code" title="QR code" onClick={() => setQr(d)}>
+                    <Button variant="ghost" size="icon-sm" aria-label={t("QR code")} title={t("QR code")} onClick={() => setQr(d)}>
                       <QrCode />
                     </Button>
                   )}
@@ -116,8 +117,8 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Read the bucket"
-                      title="Read the bucket"
+                      aria-label={t("Read the bucket")}
+                      title={t("Read the bucket")}
                       disabled={scan.isPending && scan.variables === d.id}
                       onClick={() => scan.mutate(d.id)}
                     >
@@ -128,13 +129,13 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Read a listing of the disk"
-                        title="Read a listing of the disk"
+                        aria-label={t("Read a listing of the disk")}
+                        title={t("Read a listing of the disk")}
                         onClick={() => setListing(d)}
                       >
                         <FileSearch />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label="Update from SMART" title="Update from SMART" onClick={() => openSmart(d)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Update from SMART")} title={t("Update from SMART")} onClick={() => openSmart(d)}>
                         <Activity />
                       </Button>
                     </>
@@ -142,7 +143,7 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Edit"
+                    aria-label={t("Edit")}
                     onClick={() => {
                       setEditing(d)
                       setOpen(true)
@@ -150,7 +151,7 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
                   >
                     <Pencil />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label="Delete" onClick={() => setDeleting(d)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={t("Delete")} onClick={() => setDeleting(d)}>
                     <Trash2 />
                   </Button>
                 </CardAction>
@@ -159,18 +160,18 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
                 {d.model && (
                   <div className="text-muted-foreground">
                     {d.model}
-                    {d.firmware && <span className="font-mono text-xs whitespace-nowrap"> · FW {d.firmware}</span>}
+                    {d.firmware && <span className="font-mono text-xs whitespace-nowrap">  {t("· FW {firmware}", { firmware: d.firmware })}</span>}
                   </div>
                 )}
                 {d.smartAt && (
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {d.health && <Badge variant={healthVariant(d.health)}>SMART {d.health}</Badge>}
+                    {d.health && <Badge variant={healthVariant(d.health)}>{t("SMART {health}", { health: d.health })}</Badge>}
                     {d.powerOnHours > 0 && (
                       <span className="flex items-center gap-1">
                         <Clock className="text-muted-foreground size-3.5" /> {formatHours(d.powerOnHours)}
                       </span>
                     )}
-                    <span className="text-muted-foreground text-xs">read on {formatDate(d.smartAt)}</span>
+                    <span className="text-muted-foreground text-xs">{t("read on {formatDate}", { formatDate: formatDate(d.smartAt) })}</span>
                   </div>
                 )}
                 {d.place && (
@@ -183,7 +184,7 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
                   <ListTree className="text-muted-foreground size-3.5" />
                   <span>
                     <span className="font-medium">{d.archiveCount}</span> {d.archiveCount === 1 ? "torrent" : "torrents"} · {formatBytes(d.archivedSize)}
-                    {d.capacity > 0 && <span className="text-muted-foreground"> of {formatBytes(d.capacity)}</span>}
+                    {d.capacity > 0 && <span className="text-muted-foreground">  {t("of {formatBytes}", { formatBytes: formatBytes(d.capacity) })}</span>}
                   </span>
                 </div>
                 {usage !== null && (
@@ -205,20 +206,20 @@ function DiskList({ onOpenDisk }: { onOpenDisk: (id: number) => void }) {
       <AlertDialog open={deleting !== null} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete the disk "{deleting?.label}"?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete the disk \"")}{deleting?.label}"?</AlertDialogTitle>
             <AlertDialogDescription>
               {deleting?.archiveCount
                 ? `${deleting.archiveCount} archives will be kept with their path only, without a disk.`
-                : "No torrents are on this disk."}
+                : t("No torrents are on this disk.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90 text-white"
               onClick={() => deleting && del.mutate(deleting.id)}
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

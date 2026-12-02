@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n"
 // Accent colors, named after lightsabers. Each one colors both the logo and the
 // dashboard (primary buttons, selection rings, version badge). Kept free of
 // imports so scripts/logos.ts can load it with plain node.
@@ -18,7 +19,7 @@ export type Accent = {
 export const accents: Accent[] = [
   {
     id: "viola",
-    label: "Purple",
+    label: t("Purple"),
     saber: "Mace Windu",
     light: { brand: "#7c3aed", fg: "#ffffff" },
     dark: { brand: "#a78bfa", fg: "#2e1065" },
@@ -26,7 +27,7 @@ export const accents: Accent[] = [
   },
   {
     id: "blu",
-    label: "Blue",
+    label: t("Blue"),
     saber: "Obi-Wan Kenobi",
     light: { brand: "#2563eb", fg: "#ffffff" },
     dark: { brand: "#60a5fa", fg: "#172554" },
@@ -34,32 +35,32 @@ export const accents: Accent[] = [
   },
   {
     id: "verde",
-    label: "Green",
-    saber: "Yoda",
+    label: t("Green"),
+    saber: t("Yoda"),
     light: { brand: "#15803d", fg: "#ffffff" },
     dark: { brand: "#4ade80", fg: "#052e16" },
     logo: { from: "#16a34a", to: "#052e16", blade: "#ffffff", glow: "#86efac", ink: "#15803d" },
   },
   {
     id: "giallo",
-    label: "Yellow",
-    saber: "Rey",
+    label: t("Yellow"),
+    saber: t("Rey"),
     light: { brand: "#f59e0b", fg: "#451a03" },
     dark: { brand: "#fbbf24", fg: "#451a03" },
     logo: { from: "#d97706", to: "#78350f", blade: "#ffffff", glow: "#fde68a", ink: "#b45309" },
   },
   {
     id: "rosso",
-    label: "Red",
-    saber: "Sith",
+    label: t("Red"),
+    saber: t("Sith"),
     light: { brand: "#dc2626", fg: "#ffffff" },
     dark: { brand: "#f87171", fg: "#450a0a" },
     logo: { from: "#dc2626", to: "#450a0a", blade: "#ffffff", glow: "#fca5a5", ink: "#b91c1c" },
   },
   {
     id: "darksaber",
-    label: "Black",
-    saber: "Darksaber",
+    label: t("Black"),
+    saber: t("Darksaber"),
     light: { brand: "#18181b", fg: "#fafafa" },
     dark: { brand: "#e4e4e7", fg: "#18181b" },
     logo: { from: "#3f3f46", to: "#09090b", blade: "#09090b", glow: "#f4f4f5", ink: "#52525b" },

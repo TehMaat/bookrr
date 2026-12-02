@@ -19,6 +19,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { api, type PlanItem } from "@/lib/api"
 import { formatBytes, formatRelative } from "@/lib/format"
 import { keys, useAction } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 /**
  * The full discs of a film of the plan found with Prowlarr, with the button to load the .torrent of one on the
@@ -35,7 +36,7 @@ export function PlanDiscsDialog({ item, onClose }: { item: PlanItem | null; onCl
   const search = useAction((id: number) => api.searchPlanDiscs(id))
   const load = useAction(
     ({ id, disc }: { id: number; disc: string }) => api.loadPlanDisc(id, disc),
-    "Full disc loaded on the plan",
+    t("Full disc loaded on the plan"),
   )
 
   const d = discs.data
@@ -49,38 +50,36 @@ export function PlanDiscsDialog({ item, onClose }: { item: PlanItem | null; onCl
   const searching = !!d?.searching || search.isPending
   const full = (item?.torrents.length ?? 0) >= MAX_PLAN_TORRENTS
   // Loaded on the film already: its .torrent is named as the release, mostly.
-  const loaded = (title: string) => !!item?.torrents.some((t) => t.name === title)
-  const loadLabel = item && item.torrents.length > 0 ? "Load as second (merge)" : "Load into plan"
+  const loaded = (title: string) => !!item?.torrents.some((item) => item.name === title)
+  const loadLabel = item && item.torrents.length > 0 ? t("Load as second (merge)") : t("Load into plan")
 
   return (
     <Dialog open={item !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Full discs of "{item?.title}"</DialogTitle>
+          <DialogTitle>{t("Full discs of \"")}{item?.title}"</DialogTitle>
           <DialogDescription>
-            The Blu-ray and UHD Blu-ray discs found with Prowlarr, best first. Load one and its .torrent goes on the
-            film, as with "Load .torrent".
+            {t("The Blu-ray and UHD Blu-ray discs found with Prowlarr, best first. Load one and its .torrent goes on the film, as with \"Load .torrent\".")}
           </DialogDescription>
         </DialogHeader>
 
         {d?.error && (
           <AlertBox variant="destructive">
             <TriangleAlert />
-            <AlertTitle>Last search failed</AlertTitle>
+            <AlertTitle>{t("Last search failed")}</AlertTitle>
             <AlertDescription>{d.error}</AlertDescription>
           </AlertBox>
         )}
 
         {searching && (
           <p className="text-muted-foreground inline-flex items-center gap-2 text-sm">
-            <Loader2 className="size-4 animate-spin" /> Searching Prowlarr… it can take a few minutes: every indexer
-            is asked.
+            <Loader2 className="size-4 animate-spin" /> {t("Searching Prowlarr… it can take a few minutes: every indexer is asked.")}
           </p>
         )}
 
         {d && d.checkedAt && d.discs.length === 0 && !searching && (
           <p className="text-muted-foreground inline-flex items-center gap-2 text-sm">
-            <Disc3 className="size-4" /> No full disc of this film found.
+            <Disc3 className="size-4" /> {t("No full disc of this film found.")}
           </p>
         )}
 
@@ -89,10 +88,10 @@ export function PlanDiscsDialog({ item, onClose }: { item: PlanItem | null; onCl
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Release</TableHead>
-                  <TableHead>Indexer</TableHead>
-                  <TableHead className="text-right">Size</TableHead>
-                  <TableHead className="text-right">Seeders</TableHead>
+                  <TableHead>{t("Release")}</TableHead>
+                  <TableHead>{t("Indexer")}</TableHead>
+                  <TableHead className="text-right">{t("Size")}</TableHead>
+                  <TableHead className="text-right">{t("Seeders")}</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -118,7 +117,7 @@ export function PlanDiscsDialog({ item, onClose }: { item: PlanItem | null; onCl
                     <TableCell className="text-right text-xs">{disc.seeders}</TableCell>
                     <TableCell className="text-right">
                       {loaded(disc.title) ? (
-                        <Badge variant="success">Loaded</Badge>
+                        <Badge variant="success">{t("Loaded")}</Badge>
                       ) : (
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -141,10 +140,10 @@ export function PlanDiscsDialog({ item, onClose }: { item: PlanItem | null; onCl
                           </TooltipTrigger>
                           <TooltipContent>
                             {!disc.loadable
-                              ? "Prowlarr has only a magnet link of this release"
+                              ? t("Prowlarr has only a magnet link of this release")
                               : full
-                                ? `The film has ${MAX_PLAN_TORRENTS} .torrent files already`
-                                : "Downloads the .torrent through Prowlarr and loads it on the film"}
+                                ? t("The film has {MAX_PLAN_TORRENTS} .torrent files already", { MAX_PLAN_TORRENTS })
+                                : t("Downloads the .torrent through Prowlarr and loads it on the film")}
                           </TooltipContent>
                         </Tooltip>
                       )}
@@ -162,9 +161,9 @@ export function PlanDiscsDialog({ item, onClose }: { item: PlanItem | null; onCl
           </span>
           <div className="flex gap-2">
             <Button variant="outline" disabled={searching} onClick={() => item && search.mutate(item.id)}>
-              <RotateCcw /> Search again
+              <RotateCcw /> {t("Search again")}
             </Button>
-            <Button onClick={onClose}>Close</Button>
+            <Button onClick={onClose}>{t("Close")}</Button>
           </div>
         </DialogFooter>
       </DialogContent>

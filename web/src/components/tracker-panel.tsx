@@ -19,9 +19,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { api, type Releases, type Torrent } from "@/lib/api"
-import { formatRelative, plural } from "@/lib/format"
+import { formatRelative } from "@/lib/format"
 import { useAction, useInfo } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t, tn } from "@/lib/i18n"
 
 /**
  * Above the list of torrents, with a UNIT3D tracker: when the uploads were last read (and Refresh now), adding the
@@ -52,26 +53,26 @@ export function TrackerPanel({
 
   const refresh = () =>
     syncNow.mutate(undefined, {
-      onSuccess: () => toast.success("Refresh started", { description: "Uploads are being read from the tracker in the background." }),
+      onSuccess: () => toast.success(t("Refresh started"), { description: t("Uploads are being read from the tracker in the background.") }),
     })
   const unflagDone = (r: { unflagged: number; errors: string[] }) => {
     const what = r.unflagged === 1 ? "1 torrent is no longer" : `${r.unflagged} torrents are no longer`
     if (r.errors.length === 0) toast.success(`${what} ${tag}`)
-    else toast.warning(`${what} ${tag}`, { description: `Tag not removed from: ${r.errors.join("; ")}` })
+    else toast.warning(`${what} ${tag}`, { description: t("Tag not removed from: {errors}", { errors: r.errors.join("; ") }) })
   }
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-muted-foreground hidden text-sm sm:block">
-          Your uploads on the tracker
+          {t("Your uploads on the tracker")}
           {state?.username && (
             <>
               {" "}
-              as <span className="text-foreground font-medium">{state.username}</span>
+              {t("as")} <span className="text-foreground font-medium">{state.username}</span>
             </>
           )}
-          {" "}are linked to the torrents with the same hash.
+          {" "}{t("are linked to the torrents with the same hash.")}
         </p>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <Tooltip>
@@ -79,24 +80,24 @@ export function TrackerPanel({
               <span className="text-muted-foreground text-xs">
                 {running
                   ? state?.pending
-                    ? `Downloading the .torrent files (${state.pending} to go)…`
+                    ? t("Downloading the .torrent files ({pending} to go)…", { pending: state.pending })
                     : "Refreshing…"
                   : `Refreshed ${formatRelative(data.syncedAt)}`}
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              {state?.lastResult || "No refresh yet"}
+              {state?.lastResult || t("No refresh yet")}
               {info.data?.releasesInterval && ` · every ${info.data.releasesInterval}`}
             </TooltipContent>
           </Tooltip>
           {addable.length > 0 && (
             <Button variant="outline" size="sm" onClick={() => setAddingAll(true)} disabled={add.isPending}>
-              <Plus /> Add all to bookrr ({addable.length})
+              <Plus /> {t("Add all to bookrr (")}{addable.length})
             </Button>
           )}
           {data.enabled && (
             <Button variant="outline" size="sm" disabled={running} onClick={refresh}>
-              <RefreshCw className={cn(running && "animate-spin")} /> Refresh now
+              <RefreshCw className={cn(running && "animate-spin")} /> {t("Refresh now")}
             </Button>
           )}
         </div>
@@ -105,21 +106,21 @@ export function TrackerPanel({
       {!data.enabled && (
         <AlertBox variant="warning">
           <CloudOff />
-          <AlertTitle>UNIT3D tracker not configured</AlertTitle>
-          <AlertDescription>Uploads are no longer refreshed: set the tracker in Settings, Tracker tab.</AlertDescription>
+          <AlertTitle>{t("UNIT3D tracker not configured")}</AlertTitle>
+          <AlertDescription>{t("Uploads are no longer refreshed: set the tracker in Settings, Tracker tab.")}</AlertDescription>
         </AlertBox>
       )}
       {state?.lastError && (
         <AlertBox variant="destructive">
           <TriangleAlert />
-          <AlertTitle>Last refresh of the uploads failed</AlertTitle>
+          <AlertTitle>{t("Last refresh of the uploads failed")}</AlertTitle>
           <AlertDescription>{state.lastError}</AlertDescription>
         </AlertBox>
       )}
       {best?.lastError && (
         <AlertBox variant="destructive">
           <TriangleAlert />
-          <AlertTitle>Last Prowlarr search failed</AlertTitle>
+          <AlertTitle>{t("Last Prowlarr search failed")}</AlertTitle>
           <AlertDescription>{best.lastError}</AlertDescription>
         </AlertBox>
       )}
@@ -135,20 +136,19 @@ export function TrackerPanel({
                 aria-expanded={showNotOnTracker}
               >
                 <TriangleAlert className="size-4 shrink-0 text-amber-600" />
-                {tag} not found among your uploads ({data.notOnTracker.length})
+                {tag} {t("not found among your uploads (")}{data.notOnTracker.length})
                 {showNotOnTracker ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
               </button>
             </CardTitle>
             {showNotOnTracker && (
               <CardDescription>
-                bookrr torrents flagged {tag} whose hash is not among your uploads on the tracker: deleted or replaced,
-                uploaded elsewhere, or added without a hash. If they aren't your releases, remove the flag: the tag is
-                removed on qBittorrent too.
+                
+                {t("bookrr torrents flagged {tag} whose hash is not among your uploads on the tracker: deleted or replaced, uploaded elsewhere, or added without a hash. If they aren't your releases, remove the flag: the tag is removed on qBittorrent too.", { tag })}
               </CardDescription>
             )}
             <CardAction>
               <Button variant="outline" size="sm" disabled={unflag.isPending} onClick={() => setUnflaggingAll(true)}>
-                <TagX /> Unflag all
+                <TagX /> {t("Unflag all")}
               </Button>
             </CardAction>
           </CardHeader>
@@ -156,7 +156,7 @@ export function TrackerPanel({
             <CardContent>
               <ul className="max-h-56 divide-y overflow-y-auto rounded-lg border">
                 {data.notOnTracker.map((m) => {
-                  const t = torrents.find((t) => t.hash === m.hash)
+                  const item = torrents.find((item) => item.hash === m.hash)
                   return (
                     <li key={m.hash} className="flex items-center gap-2 py-0.5 pr-1 pl-3">
                       <button
@@ -169,23 +169,23 @@ export function TrackerPanel({
                       </button>
                       {m.hash.startsWith("manual-") && (
                         <Badge variant="outline" className="text-muted-foreground">
-                          no hash
+                          {t("no hash")}
                         </Badge>
                       )}
-                      {t && <StatusBadge status={t.status} />}
+                      {item && <StatusBadge status={item.status} />}
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={`Remove the ${tag} flag`}
+                            aria-label={t("Remove the {tag} flag", { tag })}
                             disabled={unflag.isPending}
                             onClick={() => unflag.mutate([m.hash], { onSuccess: unflagDone })}
                           >
                             <TagX />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>Remove the {tag} flag, on qBittorrent too</TooltipContent>
+                        <TooltipContent>{t("Remove the {tag} flag, on qBittorrent too", { tag })}</TooltipContent>
                       </Tooltip>
                     </li>
                   )
@@ -199,33 +199,32 @@ export function TrackerPanel({
       <AlertDialog open={unflaggingAll} onOpenChange={setUnflaggingAll}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove the {tag} flag from {plural(data.notOnTracker.length, "torrent")}?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Remove the {tag} flag from {value}?", { tag, value: tn(data.notOnTracker.length, "{n} torrent", "{n} torrents") })}</AlertDialogTitle>
             <AlertDialogDescription>
-              They won't be considered your releases anymore: bookrr no longer reports them when they disappear from the
-              clients. On the qBittorrent clients only the "{tag}" tag is removed: torrents and files stay where they are.
+              
+              {t("They won't be considered your releases anymore: bookrr no longer reports them when they disappear from the clients. On the qBittorrent clients only the \"{tag}\" tag is removed: torrents and files stay where they are.", { tag })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => unflag.mutate("all", { onSuccess: unflagDone })}>Remove flag</AlertDialogAction>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => unflag.mutate("all", { onSuccess: unflagDone })}>{t("Remove flag")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       <AlertDialog open={addingAll} onOpenChange={setAddingAll}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Add {plural(addable.length, "upload")} to bookrr?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Add {value} to bookrr?", { value: tn(addable.length, "{n} upload", "{n} uploads") })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Each upload bookrr doesn't know becomes a torrent with its hash, name, size, .torrent file and the Personal
-              Release flag. You can then set where it is (disk, adopter) from the torrent details.
+              {t("Each upload bookrr doesn't know becomes a torrent with its hash, name, size, .torrent file and the Personal Release flag. You can then set where it is (disk, adopter) from the torrent details.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => add.mutate("all", { onSuccess: (r) => toast.success(`${plural(r.added, "upload")} added to bookrr`) })}
+              onClick={() => add.mutate("all", { onSuccess: (r) => toast.success(tn(r.added, "{n} upload added to bookrr", "{n} uploads added to bookrr")) })}
             >
-              Add all
+              {t("Add all")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

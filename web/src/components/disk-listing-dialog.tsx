@@ -21,15 +21,16 @@ import {
   type ListingPreview,
   type ListingResult,
 } from "@/lib/api"
-import { formatBytes, plural } from "@/lib/format"
+import { formatBytes } from "@/lib/format"
 import { useRefreshAll } from "@/lib/queries"
 import { cn } from "@/lib/utils"
+import { t, tn } from "@/lib/i18n"
 
 const checks: Record<ListingCheck, { label: string; variant: "success" | "destructive" | "warning"; hint: string }> = {
-  complete: { label: "Complete", variant: "success", hint: "Same size as the torrent." },
-  incomplete: { label: "Incomplete", variant: "destructive", hint: "Smaller than the torrent: some data is missing. It can't be archived." },
-  larger: { label: "Larger", variant: "warning", hint: "Larger than the torrent: other files beside it, or another version?" },
-  unknown: { label: "Size unknown", variant: "warning", hint: "No size to compare: the listing has none, or the torrent has none." },
+  complete: { label: t("Complete"), variant: "success", hint: t("Same size as the torrent.") },
+  incomplete: { label: t("Incomplete"), variant: "destructive", hint: t("Smaller than the torrent: some data is missing. It can't be archived.") },
+  larger: { label: t("Larger"), variant: "warning", hint: t("Larger than the torrent: other files beside it, or another version?") },
+  unknown: { label: t("Size unknown"), variant: "warning", hint: t("No size to compare: the listing has none, or the torrent has none.") },
 }
 
 /** Something would be done for the torrent: archive it, remove it from a client, delete it from Radarr or Sonarr. */
@@ -147,8 +148,8 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
       const r = await api.applyListing(disk.id, text, prefix, req, needChoice ? deleteFiles : null)
       setResults(r.results)
       const failed = r.results.filter((x) => x.steps.some((s) => !s.ok)).length
-      if (failed) toast.warning(`Done, with problems on ${plural(failed, "torrent")}`)
-      else toast.success(`${plural(r.results.length, "torrent")} archived on ${disk.label}`)
+      if (failed) toast.warning(tn(failed, "Done, with problems on {n} torrent", "Done, with problems on {n} torrents"))
+      else toast.success(tn(r.results.length, "{n} torrent archived on {disk}", "{n} torrents archived on {disk}", { disk: disk.label }))
     } catch (err) {
       toast.error((err as Error).message)
     } finally {
@@ -165,20 +166,19 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
         ) : !preview ? (
           <form onSubmit={analyze} className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>Read the listing of "{disk?.label}"</DialogTitle>
+              <DialogTitle>{t("Read the listing of \"")}{disk?.label}"</DialogTitle>
               <DialogDescription asChild>
                 <div className="grid gap-1.5">
                   <p>
-                    On the computer the disk is plugged into, list its files and paste the output here: bookrr finds the
-                    torrents on it by their name and checks the sizes. Nothing changes until you confirm.
+                    {t("On the computer the disk is plugged into, list its files and paste the output here: bookrr finds the torrents on it by their name and checks the sizes. Nothing changes until you confirm.")}
                   </p>
                   <ul className="grid gap-1 text-xs">
                     <li>
-                      Linux / macOS: <code className="font-mono">find /mnt/disk -type f -printf '%s %P\n'</code> or{" "}
+                      {t("Linux / macOS:")} <code className="font-mono">find /mnt/disk -type f -printf '%s %P\n'</code> {t("or")}{" "}
                       <code className="font-mono">ls -lR /mnt/disk</code>
                     </li>
                     <li>
-                      Windows: <code className="font-mono">dir /s D:\</code> or{" "}
+                      {t("Windows:")} <code className="font-mono">dir /s D:\</code> {t("or")}{" "}
                       <code className="font-mono">Get-ChildItem -Recurse D:\</code>
                     </li>
                   </ul>
@@ -194,23 +194,23 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
               autoFocus
             />
             <div className="grid max-w-md gap-1.5">
-              <Label htmlFor="listing-prefix">Folder on the disk (optional)</Label>
-              <Input id="listing-prefix" value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="e.g. Films" />
+              <Label htmlFor="listing-prefix">{t("Folder on the disk (optional)")}</Label>
+              <Input id="listing-prefix" value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder={t("e.g. Films")} />
               <p className="text-muted-foreground text-xs">
-                Put before the paths found, when you listed a folder of the disk rather than all of it.
+                {t("Put before the paths found, when you listed a folder of the disk rather than all of it.")}
               </p>
             </div>
             <input ref={fileInput} type="file" accept=".txt,.log,text/*" hidden onChange={loadFile} />
             <DialogFooter className="sm:justify-between">
               <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
-                <Upload /> Load file
+                <Upload /> {t("Load file")}
               </Button>
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
                 <Button type="button" variant="outline" onClick={onClose}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button type="submit" disabled={busy || text.trim() === ""}>
-                  {busy ? "Reading…" : "Analyze"}
+                  {busy ? "Reading…" : t("Analyze")}
                 </Button>
               </div>
             </DialogFooter>
@@ -218,18 +218,18 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
         ) : (
           <div className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>On "{disk?.label}"</DialogTitle>
+              <DialogTitle>{t("On \"")}{disk?.label}"</DialogTitle>
               <DialogDescription>
-                Read as <span className="font-medium">{preview.format}</span>
+                {t("Read as")} <span className="font-medium">{preview.format}</span>
                 {preview.root && (
                   <>
                     {" "}
-                    of <code className="font-mono break-all">{preview.root}</code>
+                    {t("of")} <code className="font-mono break-all">{preview.root}</code>
                   </>
                 )}
-                : {plural(preview.files, "file")}
-                {preview.sized && `, ${formatBytes(preview.size)}`}. {plural(items.length, "torrent")} recognized
-                {preview.unmatched.length > 0 && `, ${plural(preview.unmatched.length, "other file or folder", "other files or folders")}`}.
+                : {tn(preview.files, "{n} file", "{n} files")}
+                {preview.sized && `, ${formatBytes(preview.size)}`}. {tn(items.length, "{n} torrent", "{n} torrents")} {t("recognized")}
+                {preview.unmatched.length > 0 && `, ${tn(preview.unmatched.length, "{n} other file or folder", "{n} other files or folders")}`}.
               </DialogDescription>
             </DialogHeader>
 
@@ -237,32 +237,32 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
               <Alert variant="warning">
                 <TriangleAlert />
                 <AlertDescription>
-                  The listing has no sizes: bookrr can't check that the copies are complete. Use a command that prints them
-                  (find -printf, ls -l, dir, Get-ChildItem).
+                  {t("The listing has no sizes: bookrr can't check that the copies are complete. Use a command that prints them (find -printf, ls -l, dir, Get-ChildItem).")}
                 </AlertDescription>
               </Alert>
             )}
             {preview.radarrError && (
               <Alert variant="destructive">
                 <CircleAlert />
-                <AlertDescription>Radarr: {preview.radarrError}</AlertDescription>
+                <AlertDescription>{t("Radarr: {radarrError}", { radarrError: preview.radarrError })}</AlertDescription>
               </Alert>
             )}
             {preview.sonarrError && (
               <Alert variant="destructive">
                 <CircleAlert />
-                <AlertDescription>Sonarr: {preview.sonarrError}</AlertDescription>
+                <AlertDescription>{t("Sonarr: {sonarrError}", { sonarrError: preview.sonarrError })}</AlertDescription>
               </Alert>
             )}
 
             {items.length === 0 ? (
-              <p className="text-muted-foreground py-4 text-center text-sm">No torrent known to bookrr in this listing.</p>
+              <p className="text-muted-foreground py-4 text-center text-sm">{t("No torrent known to bookrr in this listing.")}</p>
             ) : (
               <div className="grid gap-2">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <ListChecks className="text-muted-foreground size-4" />
                   <span>
-                    {chosen.length} of {items.length} selected · shift-click to tick a range
+                    
+                    {t("{length} of {length2} selected · shift-click to tick a range", { length: chosen.length, length2: items.length })}
                   </span>
                   <Button
                     variant="ghost"
@@ -270,10 +270,10 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                     className="ml-auto"
                     onClick={() => setSelected(new Set(items.filter((it) => it.check !== "incomplete").map((it) => it.hash)))}
                   >
-                    All
+                    {t("All")}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
-                    None
+                    {t("None")}
                   </Button>
                 </div>
                 <ul className="divide-y rounded-md border">
@@ -293,7 +293,8 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
             {preview.unmatched.length > 0 && (
               <details className="text-sm">
                 <summary className="text-muted-foreground cursor-pointer">
-                  Not recognized ({preview.unmatched.length}): neither named like a torrent bookrr knows nor holding its files
+                  
+                  {t("Not recognized ({length}): neither named like a torrent bookrr knows nor holding its files", { length: preview.unmatched.length })}
                 </summary>
                 <ul className="mt-2 grid gap-1">
                   {preview.unmatched.map((o) => (
@@ -301,7 +302,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                       <FolderOpen className="text-muted-foreground mt-0.5 size-3.5 shrink-0" />
                       <span className="min-w-0 flex-1 font-mono break-all">{o.path}</span>
                       <span className="text-muted-foreground shrink-0 tabular-nums">
-                        {plural(o.files, "file")}
+                        {tn(o.files, "{n} file", "{n} files")}
                         {o.sized && ` · ${formatBytes(o.size)}`}
                       </span>
                     </li>
@@ -315,24 +316,24 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                 <div className="flex flex-wrap gap-x-6 gap-y-2">
                   <div className="flex items-center gap-2">
                     <Switch id="ls-clients" checked={clients} onCheckedChange={setClients} />
-                    <Label htmlFor="ls-clients">Remove from the clients</Label>
+                    <Label htmlFor="ls-clients">{t("Remove from the clients")}</Label>
                   </div>
                   {preview.radarr && (
                     <div className="flex items-center gap-2">
                       <Switch id="ls-radarr" checked={radarr} onCheckedChange={setRadarr} />
-                      <Label htmlFor="ls-radarr">Delete the films from Radarr</Label>
+                      <Label htmlFor="ls-radarr">{t("Delete the films from Radarr")}</Label>
                     </div>
                   )}
                   {preview.sonarr && (
                     <div className="flex items-center gap-2">
                       <Switch id="ls-sonarr" checked={sonarr} onCheckedChange={setSonarr} />
-                      <Label htmlFor="ls-sonarr">Delete the episodes from Sonarr</Label>
+                      <Label htmlFor="ls-sonarr">{t("Delete the episodes from Sonarr")}</Label>
                     </div>
                   )}
                 </div>
                 {needChoice && (
                   <div className="grid gap-1.5">
-                    <span className="text-sm font-medium">Files on the clients</span>
+                    <span className="text-sm font-medium">{t("Files on the clients")}</span>
                     <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"
@@ -340,7 +341,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                         variant={deleteFiles === false ? "default" : "outline"}
                         onClick={() => setDeleteFiles(false)}
                       >
-                        Keep the files
+                        {t("Keep the files")}
                       </Button>
                       <Button
                         type="button"
@@ -348,33 +349,34 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                         variant={deleteFiles === true ? "destructive" : "outline"}
                         onClick={() => setDeleteFiles(true)}
                       >
-                        Delete the files
+                        {t("Delete the files")}
                       </Button>
                     </div>
-                    {deleteFiles === null && <p className="text-muted-foreground text-xs">Choose before archiving.</p>}
+                    {deleteFiles === null && <p className="text-muted-foreground text-xs">{t("Choose before archiving.")}</p>}
                   </div>
                 )}
                 {wholeSeries.length > 0 && (
                   <Alert variant="warning">
                     <TriangleAlert />
                     <AlertDescription>
-                      No file would be left in {wholeSeries.map((s) => `"${s.title}"`).join(", ")}: the{" "}
-                      {wholeSeries.length === 1 ? "series is" : "series are"} deleted from Sonarr.
+                      {t("No file would be left in")} {wholeSeries.map((s) => `"${s.title}"`).join(", ")}{t(": the")}{" "}
+                      {wholeSeries.length === 1 ? "series is" : "series are"} {t("deleted from Sonarr.")}
                     </AlertDescription>
                   </Alert>
                 )}
                 <ul className="text-muted-foreground grid gap-0.5 text-xs">
-                  <li>{plural(toArchive, "torrent")} recorded as archived on {disk?.label}</li>
+                  <li>{tn(toArchive, "{n} torrent", "{n} torrents")} {t("recorded as archived on")} {disk?.label}</li>
                   {clients && (
                     <li>
-                      {plural(onClients.length, "torrent")} removed from the clients
+                      {tn(onClients.length, "{n} torrent", "{n} torrents")} {t("removed from the clients")}
                       {needChoice && deleteFiles !== null && (deleteFiles ? ", with their files" : ", files kept")}
                     </li>
                   )}
-                  {radarr && <li>{plural(films.length, "film")} deleted from Radarr with their files</li>}
+                  {radarr && <li>{t("{value} deleted from Radarr with their files", { value: tn(films.length, "{n} film", "{n} films") })}</li>}
                   {sonarr && (
                     <li>
-                      {plural([...series.values()].reduce((n, s) => n + s.files.size, 0), "episode file")} deleted from Sonarr
+                      
+                      {t("{value} deleted from Sonarr", { value: tn([...series.values()].reduce((n, s) => n + s.files.size, 0), "{n} episode file", "{n} episode files") })}
                     </li>
                   )}
                 </ul>
@@ -383,7 +385,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
 
             <DialogFooter>
               <Button type="button" variant="outline" disabled={busy} onClick={() => setPreview(null)}>
-                Back
+                {t("Back")}
               </Button>
               <Button
                 type="button"
@@ -391,7 +393,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                 disabled={busy || !ready}
                 onClick={apply}
               >
-                {busy ? "Working…" : `Archive ${plural(chosen.length, "torrent")}`}
+                {busy ? "Working…" : `Archive ${tn(chosen.length, "{n} torrent", "{n} torrents")}`}
               </Button>
             </DialogFooter>
           </div>
@@ -454,9 +456,9 @@ function RadarrPicker({
     <Dialog open={item !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Film of Radarr</DialogTitle>
+          <DialogTitle>{t("Film of Radarr")}</DialogTitle>
           <DialogDescription className="[overflow-wrap:anywhere]">
-            Which film of Radarr is "{item?.name}"? It is deleted from Radarr with its file when you archive.
+            {t("Which film of Radarr is \"")}{item?.name}{t("\"? It is deleted from Radarr with its file when you archive.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -466,14 +468,14 @@ function RadarrPicker({
             search(q)
           }}
         >
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title or year" autoFocus />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Title or year")} autoFocus />
           <Button type="submit" variant="outline" disabled={busy || !q.trim()}>
-            <Search /> Search
+            <Search /> {t("Search")}
           </Button>
         </form>
         {movies !== null &&
           (movies.length === 0 ? (
-            <p className="text-muted-foreground py-2 text-center text-sm">No film in Radarr with this title.</p>
+            <p className="text-muted-foreground py-2 text-center text-sm">{t("No film in Radarr with this title.")}</p>
           ) : (
             <ul className="divide-y rounded-md border">
               {movies.map((m) => (
@@ -483,7 +485,7 @@ function RadarrPicker({
                       {m.title} ({m.year})
                     </span>
                     <span className="text-muted-foreground text-xs break-all">
-                      {m.hasFile ? `${formatBytes(m.fileSize)} · ${m.filePath}` : "no file in Radarr"}
+                      {m.hasFile ? `${formatBytes(m.fileSize)} · ${m.filePath}` : t("no file in Radarr")}
                     </span>
                   </button>
                 </li>
@@ -493,11 +495,11 @@ function RadarrPicker({
         <DialogFooter>
           {item?.radarr && (
             <Button type="button" variant="outline" onClick={() => onPick(null)}>
-              No film: don't touch Radarr
+              {t("No film: don't touch Radarr")}
             </Button>
           )}
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -539,8 +541,8 @@ function Row({
               it.via === "name"
                 ? c.hint
                 : it.check === "complete"
-                  ? "Every big file of the torrent is on the disk, with its exact size (nfo and samples don't count)."
-                  : "Some big files of the torrent are not on the disk. It can't be archived."
+                  ? t("Every big file of the torrent is on the disk, with its exact size (nfo and samples don't count).")
+                  : t("Some big files of the torrent are not on the disk. It can't be archived.")
             }
           >
             {c.label}
@@ -552,9 +554,9 @@ function Row({
             <FolderOpen className="size-3.5 shrink-0" /> {it.path}
           </span>
           {it.via !== "name" && (
-            <span className="text-foreground" title="The names on the disk are not the torrent's (renamed by Radarr or Sonarr): it was recognized by the exact sizes of its files.">
-              {it.via === "radarr" ? "recognized through Radarr" : "recognized by its files"}
-              {it.missing > 0 && <span className="text-destructive"> · {plural(it.missing, "file")} of the torrent not on the disk</span>}
+            <span className="text-foreground" title={t("The names on the disk are not the torrent's (renamed by Radarr or Sonarr): it was recognized by the exact sizes of its files.")}>
+              {it.via === "radarr" ? t("recognized through Radarr") : "recognized by its files"}
+              {it.missing > 0 && <span className="text-destructive">  {t("· {value} of the torrent not on the disk", { value: tn(it.missing, "{n} file", "{n} files") })}</span>}
             </span>
           )}
           <span className="tabular-nums">
@@ -562,15 +564,15 @@ function Row({
               ? formatBytes(it.diskSize)
               : it.check === "unknown" || it.diskSize === it.size
               ? formatBytes(it.size || it.diskSize)
-              : `${formatBytes(it.diskSize)} on the disk · ${formatBytes(it.size)} the torrent`}
+              : t("{value} on the disk · {value2} the torrent", { value: formatBytes(it.diskSize), value2: formatBytes(it.size) })}
           </span>
-          {it.archived && <span className="text-foreground">already archived here</span>}
+          {it.archived && <span className="text-foreground">{t("already archived here")}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           <span className="flex items-center gap-1">
             <Server className="text-muted-foreground size-3.5" />
             {it.locations.length === 0 ? (
-              <span className="text-muted-foreground">on no client</span>
+              <span className="text-muted-foreground">{t("on no client")}</span>
             ) : (
               it.locations.map((l) => (
                 <Badge key={l.clientId} variant="outline" title={l.savePath}>
@@ -583,7 +585,7 @@ function Row({
           {it.radarr ? (
             <span className="min-w-0">
               <Clapperboard className="text-muted-foreground mr-1 inline size-3.5 align-[-2px]" />
-              Radarr:{" "}
+              {t("Radarr:")}{" "}
               {it.radarr.url ? (
                 <a href={it.radarr.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">
                   {it.radarr.title} ({it.radarr.year})
@@ -591,14 +593,14 @@ function Row({
               ) : (
                 `${it.radarr.title} (${it.radarr.year})`
               )}
-              {it.radarr.via === "size" && <span className="text-muted-foreground"> · by the size of its file</span>}
-              {it.radarr.via === "hand" && <span className="text-muted-foreground"> · chosen by hand</span>}
+              {it.radarr.via === "size" && <span className="text-muted-foreground"> {t("· by the size of its file")}</span>}
+              {it.radarr.via === "hand" && <span className="text-muted-foreground"> {t("· chosen by hand")}</span>}
               {it.radarr.hasFile && !it.radarr.sameFile && (
-                <span className="text-amber-700 dark:text-amber-300"> · has another file now: left as it is</span>
+                <span className="text-amber-700 dark:text-amber-300"> {t("· has another file now: left as it is")}</span>
               )}
               {onLink && (
                 <button type="button" className="text-muted-foreground hover:text-foreground ml-1.5 underline underline-offset-2" onClick={onLink}>
-                  change
+                  {t("change")}
                 </button>
               )}
             </span>
@@ -610,14 +612,14 @@ function Row({
                 className="text-muted-foreground hover:text-foreground flex items-center gap-1 underline underline-offset-2"
                 onClick={onLink}
               >
-                <Clapperboard className="size-3.5" /> Link to a film of Radarr…
+                <Clapperboard className="size-3.5" /> {t("Link to a film of Radarr…")}
               </button>
             )
           )}
           {it.sonarr && (
             <span className="min-w-0">
               <Tv className="text-muted-foreground mr-1 inline size-3.5 align-[-2px]" />
-              Sonarr:{" "}
+              {t("Sonarr:")}{" "}
               {it.sonarr.url ? (
                 <a href={it.sonarr.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">
                   {it.sonarr.title}
@@ -627,11 +629,11 @@ function Row({
               )}{" "}
               · {it.sonarr.seasons.map((n) => `S${String(n).padStart(2, "0")}`).join(", ")} ·{" "}
 
-              {plural(it.sonarr.files.length, "file")}
+              {tn(it.sonarr.files.length, "{n} file", "{n} files")}
               {it.sonarr.upgraded > 0 && (
                 <span className="text-amber-700 dark:text-amber-300">
-                  {" "}
-                  · {plural(it.sonarr.upgraded, "episode")} with another file now: left as they are
+                  
+                  {t("{value} · {value2} with another file now: left as they are", { value: " ", value2: tn(it.sonarr.upgraded, "{n} episode", "{n} episodes") })}
                 </span>
               )}
             </span>
@@ -646,8 +648,8 @@ function Results({ results, onClose }: { results: ListingResult[]; onClose: () =
   return (
     <div className="grid min-w-0 gap-4">
       <DialogHeader>
-        <DialogTitle>Done</DialogTitle>
-        <DialogDescription>What was done for each torrent. The steps not done are in red.</DialogDescription>
+        <DialogTitle>{t("Done")}</DialogTitle>
+        <DialogDescription>{t("What was done for each torrent. The steps not done are in red.")}</DialogDescription>
       </DialogHeader>
       <ul className="divide-y rounded-md border">
         {results.map((r) => (
@@ -667,7 +669,7 @@ function Results({ results, onClose }: { results: ListingResult[]; onClose: () =
         ))}
       </ul>
       <DialogFooter>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
       </DialogFooter>
     </div>
   )

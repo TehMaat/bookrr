@@ -8,19 +8,20 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, type ConfigGroup, type ConfigOption, type ConfigService, type ConfigValues } from "@/lib/api"
 import { useAction, useConfig } from "@/lib/queries"
+import { t } from "@/lib/i18n"
 
 /** The connections each group can try, with the label of their button. */
 const tests: Record<ConfigGroup, { service: ConfigService; label: string }[]> = {
   general: [],
-  unit3d: [{ service: "unit3d", label: "Test the tracker" }],
+  unit3d: [{ service: "unit3d", label: t("Test the tracker") }],
   missing: [
-    { service: "tmdb", label: "Test TMDB" },
-    { service: "mdblist", label: "Test MDBList" },
+    { service: "tmdb", label: t("Test TMDB") },
+    { service: "mdblist", label: t("Test MDBList") },
   ],
-  prowlarr: [{ service: "prowlarr", label: "Test Prowlarr" }],
+  prowlarr: [{ service: "prowlarr", label: t("Test Prowlarr") }],
   arr: [
-    { service: "radarr", label: "Test Radarr" },
-    { service: "sonarr", label: "Test Sonarr" },
+    { service: "radarr", label: t("Test Radarr") },
+    { service: "sonarr", label: t("Test Sonarr") },
   ],
 }
 
@@ -55,14 +56,14 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
 
   const values = changes(opts, form)
   const changed = Object.keys(values).length > 0
-  const save = useAction(() => api.saveConfig(values), "Configuration saved and applied")
+  const save = useAction(() => api.saveConfig(values), t("Configuration saved and applied"))
   const [testing, setTesting] = useState<ConfigService | null>(null)
   const test = async (service: ConfigService) => {
     setTesting(service)
     try {
       const r = await api.testConfig(service, values)
-      if (r.ok) toast.success(r.message ?? "Connection successful")
-      else toast.error("Connection failed", { description: r.error })
+      if (r.ok) toast.success(r.message ?? t("Connection successful"))
+      else toast.error(t("Connection failed"), { description: r.error })
     } catch (e) {
       toast.error((e as Error).message)
     } finally {
@@ -72,7 +73,7 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
   const set = (key: string, f: Partial<Field>) => setForm((s) => ({ ...s, [key]: { ...s[key], ...f } }))
 
   if (config.isLoading) return <Skeleton className="h-40 w-full" />
-  if (config.isError) return <p className="text-destructive text-sm">Loading failed: {config.error.message}</p>
+  if (config.isError) return <p className="text-destructive text-sm">{t("Loading failed: {message}", { message: config.error.message })}</p>
 
   return (
     <form
@@ -115,8 +116,8 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={f.clear ? "Keep" : "Remove"}
-                  title={f.clear ? "Keep" : "Remove"}
+                  aria-label={f.clear ? t("Keep") : t("Remove")}
+                  title={f.clear ? t("Keep") : t("Remove")}
                   onClick={() => set(o.key, { clear: !f.clear, value: "" })}
                 >
                   <X />
@@ -126,7 +127,7 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
             <p className="text-muted-foreground text-xs">
               {o.locked && (
                 <span className="text-foreground mr-1 inline-flex items-center gap-1">
-                  <Lock className="size-3" /> Set by the environment variable: remove it from the docker-compose to change it.
+                  <Lock className="size-3" /> {t("Set by the environment variable: remove it from the docker-compose to change it.")}
                 </span>
               )}
               {o.help}
@@ -135,13 +136,13 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
         )
       })}
       <div className="flex flex-wrap items-center gap-2">
-        {tests[group].map((t) => (
-          <Button key={t.service} type="button" variant="outline" disabled={testing !== null} onClick={() => test(t.service)}>
-            <PlugZap /> {testing === t.service ? "Testing…" : t.label}
+        {tests[group].map((item) => (
+          <Button key={item.service} type="button" variant="outline" disabled={testing !== null} onClick={() => test(item.service)}>
+            <PlugZap /> {testing === item.service ? "Testing…" : item.label}
           </Button>
         ))}
         <Button type="submit" className="ml-auto" disabled={!changed || save.isPending}>
-          {save.isPending ? "Applying…" : "Save"}
+          {save.isPending ? "Applying…" : t("Save")}
         </Button>
       </div>
     </form>
