@@ -26,7 +26,7 @@ cd web && npm run lint
 ```bash
 cd web && npm run build && cd ..
 go run ./scripts/demo -listen 127.0.0.1:8080       # waits for the fake searches, then logs "demo ready"
-node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # writes docs/img/screenshot/en/*.png
+node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # writes docs/img/screenshot/en/ and it/*.png
 ```
 
 The screenshot script needs [Playwright](https://playwright.dev) with Chromium (`npm i -g playwright && npx playwright install chromium`). The demo uses a new temporary data folder each time (`-data` to choose one).
@@ -67,7 +67,11 @@ The logo and its colors are defined in `web/src/lib/accent.ts`; after changing t
 
 ## Translations
 
-The interface will be in English and Italian (#95). Every visible text goes through a function of [`web/src/lib/i18n.ts`](../../web/src/lib/i18n.ts): `t("English text")`, with `{name}` placeholders (`t("Moved to {where}", { where })`), and `tn(n, "{n} torrent", "{n} torrents")` for singular and plural. Dates and numbers use `locale()`. The English text is the key: the Italian translation lives in [`web/src/lib/i18n/it.ts`](../../web/src/lib/i18n/it.ts). `npm run lint` also runs `web/scripts/i18n-check.mjs`, which fails if a text has no translation or if the placeholders don't match. The language is read once at start; for now the interface stays in English for everyone, until it can be chosen in the Settings.
+The interface is in English and Italian (#95). Every visible text goes through a function of [`web/src/lib/i18n.ts`](../../web/src/lib/i18n.ts): `t("English text")`, with `{name}` placeholders (`t("Moved to {where}", { where })`), and `tn(n, "{n} torrent", "{n} torrents")` for singular and plural. Dates and numbers use `locale()`. The English text is the key: the Italian translation lives in [`web/src/lib/i18n/it.ts`](../../web/src/lib/i18n/it.ts). `npm run lint` also runs `web/scripts/i18n-check.mjs`, which fails if a text has no translation or if the placeholders don't match. The language is the one chosen at the bottom of the sidebar (kept in the browser, `bookrr-lang`), else the browser's; it is read once at start (`web/src/lib/i18n-boot.ts`, imported first by `main.tsx`), and choosing another one reloads the page.
+
+The messages of the server stay in English in the Go code and are translated in the browser by `tr()`: `request()` in `web/src/lib/api.ts` translates the `error`, `errors`, `message`, `reason`, `result`, `lastResult` and `lastError` fields of every response. `web/scripts/server-messages.mjs` finds them in the Go code (`writeError`, `errors.New`, `fmt.Errorf`, the parts of the summaries) with their values as `{a}`, `{b}`…, and the check fails if one has no Italian translation. A new message only needs its translation in `it.ts`.
+
+The screenshots are taken in both languages: the script clicks the buttons by their name in the language of the shot.
 
 ## Versions and releases
 

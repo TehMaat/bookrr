@@ -112,7 +112,7 @@ export function PlanTorrents({
   const [removingPair, setRemovingPair] = useState(false)
   const remove = useAction(
     ({ position }: { position: number }) => api.deletePlanTorrent(it.id, position),
-    ".torrent removed from the film",
+    t(".torrent removed from the film"),
   )
   const toWayfinderr = useAction(
     ({ position }: { position: number }) => api.sendPlanTorrentToWayfinderr(it.id, position),
@@ -160,7 +160,7 @@ export function PlanTorrents({
           <span className="inline-flex items-center gap-1">
             <GitMerge className="size-3.5" />
             {t("Merge")}
-            {done > 0 && done < it.torrents.length && ` · ${done} of ${it.torrents.length} downloaded`}
+            {done > 0 && done < it.torrents.length && ` · ${t("{done} of {total} downloaded", { done, total: it.torrents.length })}`}
           </span>
           <MergeState m={it.merge} />
           {withWayfinderr && it.merge?.status === "ERROR" && (
@@ -254,7 +254,7 @@ export function PlanTorrents({
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <a href={api.planTorrentFileUrl(it.id, item.position)} download>
-                      <FileDown /> {t("Save the .torrent file")}{item.dropped ? " (from Wayfinderr)" : ""}
+                      <FileDown /> {item.dropped ? t("Save the .torrent file (from Wayfinderr)") : t("Save the .torrent file")}
                     </a>
                   </DropdownMenuItem>
                   {withWayfinderr && (
@@ -417,14 +417,14 @@ function WayfinderrState({
         <TooltipTrigger asChild>
           <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
             <WayfinderrIcon className="size-3" />
-            {item.dropped ? t("On Wayfinderr only") : "On Wayfinderr"}
+            {item.dropped ? t("On Wayfinderr only") : t("On Wayfinderr")}
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-xs">
-          {t("Sent to the Wayfinderr of")} {item.wayfinderrClientName || "a removed client"} {formatRelative(item.wayfinderrAt)}{t(": it goes into the upload once the rip is done.")}{" "}
+          {t("Sent to the Wayfinderr of")} {item.wayfinderrClientName || t("a removed client")} {formatRelative(item.wayfinderrAt)}{t(": it goes into the upload once the rip is done.")}{" "}
           {item.dropped
             ? t("The film is released, so bookrr dropped its copy: saving or sending it takes it from Wayfinderr.")
-            : "bookrr drops its copy once the film is released."}
+            : t("bookrr drops its copy once the film is released.")}
         </TooltipContent>
       </Tooltip>
     )
@@ -504,13 +504,13 @@ function TorrentProgress({ item }: { item: PlanTorrent }) {
   if (item.gone)
     return (
       <span className="text-destructive inline-flex items-center gap-1 text-xs">
-        <TriangleAlert className="size-3" /> {t("No longer on")} {item.sentClientName || "the client"}
+        <TriangleAlert className="size-3" /> {t("No longer on")} {item.sentClientName || t("the client")}
       </span>
     )
   if (item.sentAt)
     return (
       <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-        <Loader2 className="size-3 animate-spin" /> {t("Sent to")} {item.sentClientName || "the client"}{t(", waiting for it to be read")}
+        <Loader2 className="size-3 animate-spin" /> {t("Sent to")} {item.sentClientName || t("the client")}{t(", waiting for it to be read")}
       </span>
     )
   return <span className="text-muted-foreground text-xs">{t("Not sent yet · {formatBytes}", { formatBytes: formatBytes(item.size) })}</span>
@@ -599,7 +599,7 @@ export function AddWithTorrentsDialog({
       try {
         await api.uploadPlanTorrent(e.id, p.file, p.label)
       } catch (err) {
-        const what = picks.length === 1 ? "its .torrent" : i === 0 ? "its .torrent files" : "its second .torrent"
+        const what = picks.length === 1 ? t("its .torrent") : i === 0 ? t("its .torrent files") : t("its second .torrent")
         toast.warning(t("Film added to the plan, but not {what}", { what }), { description: (err as Error).message })
         return
       }
@@ -709,7 +709,7 @@ export function LoadTorrentDialog({
   const load = useAction(
     (a: { id: number; file: File; label: string; position?: number }) =>
       api.uploadPlanTorrent(a.id, a.file, a.label, a.position),
-    action?.position ? ".torrent replaced" : ".torrent loaded",
+    action?.position ? t(".torrent replaced") : t(".torrent loaded"),
   )
   const it = action?.item
   const second = !!it && !action?.position && it.torrents.length > 0
@@ -724,7 +724,7 @@ export function LoadTorrentDialog({
           <DialogDescription>
             {second
               ? t("For a release merged from two sources: the film is downloaded when both are complete.")
-              : "bookrr keeps it: you can send it to a client to download it, also more than once."}
+              : t("bookrr keeps it: you can send it to a client to download it, also more than once.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -740,7 +740,7 @@ export function LoadTorrentDialog({
             label={label}
             onFile={setFile}
             onLabel={setLabel}
-            placeholder={second ? "Optional: e.g. audio ITA" : "Optional: e.g. video"}
+            placeholder={second ? t("Optional: e.g. audio ITA") : t("Optional: e.g. video")}
             autoFocus
           />
         </form>
@@ -808,7 +808,7 @@ export function SendTorrentsDialog({
           <DialogDescription>
             {torrents.length > 1
               ? t("The {length} .torrent files go to the client you choose.", { length: torrents.length })
-              : `${torrents[0]?.name ?? "The .torrent"} goes to the client you choose.`}{" "}
+              : t("{name} goes to the client you choose.", { name: torrents[0]?.name ?? t("The .torrent") })}{" "}
             {t("Its progress shows here in the plan.")}
           </DialogDescription>
         </DialogHeader>

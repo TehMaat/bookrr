@@ -90,7 +90,7 @@ export function SmartImportDialog({
         {!preview ? (
           <form onSubmit={analyze} className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>{disk ? `Update "${disk.label}" from SMART` : t("Import from SMART")}</DialogTitle>
+              <DialogTitle>{disk ? t("Update \"{label}\" from SMART", { label: disk.label }) : t("Import from SMART")}</DialogTitle>
               <DialogDescription>
                 {t("Run")} <code className="font-mono">sudo smartctl -a /dev/sdX</code> {t("(or")} <code className="font-mono">-x</code>,{" "}
                 <code className="font-mono">-j</code> {t("for JSON) and paste the output here. Text copied from CrystalDiskInfo works too.")}

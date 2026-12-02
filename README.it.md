@@ -14,8 +14,8 @@
 > **Full Vibe Coded.** bookrr è scritto interamente con un assistente di programmazione basato sull'AI, guidato e rivisto dal suo proprietario. È usato ogni giorno ed è coperto da test, ma leggi il codice prima di affidargli i tuoi dati e tieni un backup di `./data`. [Come è fatto](docs/it/how-its-made.md).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/screenshot/en/torrents-dark.png">
-  <img src="docs/img/screenshot/en/torrents-light.png" alt="La pagina dei torrent">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/screenshot/it/torrents-dark.png">
+  <img src="docs/img/screenshot/it/torrents-light.png" alt="La pagina dei torrent">
 </picture>
 
 <sub>Screenshot con dati inventati: titoli, gruppi di release e utenti non esistono. L'interfaccia è in inglese.</sub>
@@ -24,12 +24,12 @@
 
 L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su quale disco d'archivio, chi li ha adottati) e **cosa è sparito** dai client. Per chi carica su un tracker UNIT3D tiene anche lo **storico delle tue release**, trova le **stagioni e i film che ti mancano** e la **versione migliore** di ogni film, e ti dice quali release puoi **archiviare**.
 
-> L'interfaccia è in inglese: in questa documentazione i nomi di pagine, pulsanti e filtri sono scritti come li vedi (es. **Missing**, **Settings**).
+> L'interfaccia è in inglese: in questa documentazione i nomi di pagine, pulsanti e filtri sono scritti come li vedi (es. **Mancanti**, **Impostazioni**).
 
 - 📋 **Un solo elenco** di tutti i torrent di uno o più client qBittorrent, con ricerca e **filtri su ogni colonna**.
 - 🧬 **Duplicati**: lo stesso torrent su più client, dove è ancora in download, e la rimozione da un client (con o senza i file) da bookrr.
 - 🔔 **Release rimosse**: quando un torrent con il tag `Personal Release` sparisce da tutti i client, bookrr ti chiede **dove l'hai spostato** (disco, adottatore, eliminato, altro). Anche via webhook.
-- 💽 **Archivi offline**: dischi con numero di serie, modello, capacità e posizione, **dati SMART** incollati da `smartctl` o CrystalDiskInfo e un **QR code** da attaccare a ogni disco che apre l'elenco dei suoi torrent. Incolla il **listing di un disco** (`ls`, `find`, `dir`, `Get-ChildItem`): bookrr trova i torrent che ci sono, controlla le dimensioni e li toglie dal client giusto e da **Radarr** e **Sonarr**.
+- 💽 **Archivi offline**: dischi con numero di serie, modello, capacità e posizione, **dati SMART** incollati da `smartctl` o CrystalDiskInfo e un **Codice QR** da attaccare a ogni disco che apre l'elenco dei suoi torrent. Incolla il **listing di un disco** (`ls`, `find`, `dir`, `Get-ChildItem`): bookrr trova i torrent che ci sono, controlla le dimensioni e li toglie dal client giusto e da **Radarr** e **Sonarr**.
 - ☁️ **Archivi su cloud S3** (Scaleway e servizi compatibili), in **sola lettura**: bookrr riconosce da solo cosa hai spostato nel bucket.
 - 🤝 **Adottatori**: le persone che hanno adottato le tue release e continuano a condividerle.
 - 📥 **Import da CSV/Excel** dei torrent già archiviati.
@@ -40,6 +40,7 @@ L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su qu
 - 📦 **Release archiviabili**: le tue release ancora su un client che altri stanno già seminando.
 - 📜 Pagina dei **log**, con un file al giorno conservato nella cartella dati.
 - 🌗 Tema chiaro e scuro e sei **colori di spada laser** per il logo e i pulsanti.
+- 🌍 In **italiano e inglese**: la lingua del browser, o quella scelta in fondo alla barra laterale.
 - 🐳 Un solo container di circa 9 MB, per **amd64, 386, arm64, armv7 e armv6** (Raspberry Pi compreso).
 
 ### Come si collega
@@ -55,9 +56,9 @@ Servono solo i client qBittorrent: ogni altro servizio è facoltativo e attiva l
 
 | | |
 |---|---|
-| ![Upload](docs/img/screenshot/en/releases-light.png) **Uploads**: i tuoi upload sul tracker tra i torrent, con la versione migliore che esiste (Max) | ![Stagioni mancanti](docs/img/screenshot/en/missing-series-light.png) **Missing**: la versione migliore di ogni stagione rispetto alla tua qualità minima |
-| ![Piano release](docs/img/screenshot/en/plan-light.png) **Plan**: i film da rilasciare e cosa ha trovato Prowlarr | ![Disco](docs/img/screenshot/en/disk-archives-light.png) **Pagina del disco**: i torrent su un disco, aperta dal suo QR code |
-| ![Dove è finito](docs/img/screenshot/en/resolve-light.png) **Alerts**: dove è finita la release rimossa? | ![Tema scuro](docs/img/screenshot/en/torrents-dark.png) **Tema scuro** |
+| ![Upload](docs/img/screenshot/it/releases-light.png) **Uploads**: i tuoi upload sul tracker tra i torrent, con la versione migliore che esiste (Max) | ![Stagioni mancanti](docs/img/screenshot/it/missing-series-light.png) **Mancanti**: la versione migliore di ogni stagione rispetto alla tua qualità minima |
+| ![Piano release](docs/img/screenshot/it/plan-light.png) **Piano**: i film da rilasciare e cosa ha trovato Prowlarr | ![Disco](docs/img/screenshot/it/disk-archives-light.png) **Pagina del disco**: i torrent su un disco, aperta dal suo QR code |
+| ![Dove è finito](docs/img/screenshot/it/resolve-light.png) **Avvisi**: dove è finita la release rimossa? | ![Tema scuro](docs/img/screenshot/it/torrents-dark.png) **Tema scuro** |
 
 Altri nella [documentazione](docs/it/README.md).
 
@@ -69,8 +70,8 @@ Altri nella [documentazione](docs/it/README.md).
    curl -O https://raw.githubusercontent.com/TehMaat/bookrr/main/docker-compose.yml
    docker compose up -d
    ```
-2. Apri `http://IP-DEL-SERVER:8080`, vai in **Clients** e aggiungi i tuoi client qBittorrent.
-3. Collega tracker, TMDB, MDBList e Prowlarr da **Settings** (⚙️ in basso a sinistra), se li usi.
+2. Apri `http://IP-DEL-SERVER:8080`, vai in **Client** e aggiungi i tuoi client qBittorrent.
+3. Collega tracker, TMDB, MDBList e Prowlarr da **Impostazioni** (⚙️ in basso a sinistra), se li usi.
 
 Tutto viene salvato in `./data`. Gli altri modi di installarlo, i tag dell'immagine e gli aggiornamenti: [Installazione](docs/it/installation.md). Tutte le opzioni: [Configurazione](docs/it/configuration.md).
 

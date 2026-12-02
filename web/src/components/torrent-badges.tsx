@@ -19,10 +19,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Archivability, Peers, Torrent, TorrentStatus } from "@/lib/api"
 import { formatDate, formatState, isErrorState } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { t } from "@/lib/i18n"
+import { t, tn } from "@/lib/i18n"
 
 export const statusLabels: Record<TorrentStatus, string> = {
-  client: "On a client",
+  client: t("On a client"),
   missing: t("To locate"),
   archived: t("Archived"),
   adopted: t("Adopted"),
@@ -144,10 +144,10 @@ export const archivableTone = "text-teal-600 dark:text-teal-400"
 
 /** "since today", "for 1 day", "for 12 days". */
 export function sinceDays(days: number) {
-  return days === 0 ? "since today" : days === 1 ? "for 1 day" : `for ${days} days`
+  return days === 0 ? t("since today") : tn(days, "for {n} day", "for {n} days")
 }
 
-const daysRule = (d: number) => (d === 0 ? "right away" : d === 1 ? "for at least 1 day" : `for at least ${d} days in a row`)
+const daysRule = (d: number) => (d === 0 ? t("right away") : tn(d, "for at least {n} day", "for at least {n} days in a row"))
 
 /** The numbers behind the assessment: seeders on the tracker, mine, others, completed and the rule. */
 export function ArchivableNumbers({ a }: { a: Archivability }) {

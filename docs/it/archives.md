@@ -2,9 +2,9 @@
 
 [Documentazione](README.md) · [English](../en/archives.md)
 
-![La pagina dei dischi](../img/screenshot/en/disks-light.png)
+![La pagina dei dischi](../img/screenshot/it/disks-light.png)
 
-La pagina **Disks** contiene i dischi e gli altri archivi dove conservi i torrent tolti dai client: nome, tipo (HDD, SSD, NVMe, USB, NAS, Tape, Cloud, Other), **numero di serie**, modello, capacità, posizione e note, con quanto di ogni disco occupano i torrent archiviati. Uno spostamento si registra sul torrent con il suo disco e la cartella, dalla scheda del torrent o quando bookrr chiede dove è finita una release rimossa.
+La pagina **Dischi** contiene i dischi e gli altri archivi dove conservi i torrent tolti dai client: nome, tipo (HDD, SSD, NVMe, USB, NAS, Tape, Cloud, Other), **numero di serie**, modello, capacità, posizione e note, con quanto di ogni disco occupano i torrent archiviati. Uno spostamento si registra sul torrent con il suo disco e la cartella, dalla scheda del torrent o quando bookrr chiede dove è finita una release rimossa.
 
 ## QR code sui dischi
 
@@ -12,13 +12,13 @@ Ogni disco fisico ha la sua pagina con i torrent archiviati sopra, cercabili per
 
 | | |
 |---|---|
-| ![Pagina del disco](../img/screenshot/en/disk-archives-light.png) | ![Sul telefono](../img/screenshot/en/mobile-light.png) |
+| ![Pagina del disco](../img/screenshot/it/disk-archives-light.png) | ![Sul telefono](../img/screenshot/it/mobile-light.png) |
 
-Nella finestra del QR code imposti l'**indirizzo di bookrr nella tua rete** (es. `http://192.168.1.10:8080`): quello con cui lo raggiungono gli altri dispositivi, utile se il container è in una rete Docker. Vale per tutti i dischi. **Label PNG** scarica l'etichetta da 80×50 mm per le etichettatrici: bianco e nero, con nome, tipo, capacità e modello, numero di serie e QR code, a 300 dpi (945×591 px, risoluzione scritta nel file, così le app che la leggono la stampano già della misura giusta). La finestra ne mostra l'anteprima. *QR SVG* e *QR PNG* scaricano solo il QR code.
+Nella finestra del QR code imposti l'**indirizzo di bookrr nella tua rete** (es. `http://192.168.1.10:8080`): quello con cui lo raggiungono gli altri dispositivi, utile se il container è in una rete Docker. Vale per tutti i dischi. **Etichetta PNG** scarica l'etichetta da 80×50 mm per le etichettatrici: bianco e nero, con nome, tipo, capacità e modello, numero di serie e QR code, a 300 dpi (945×591 px, risoluzione scritta nel file, così le app che la leggono la stampano già della misura giusta). La finestra ne mostra l'anteprima. *QR SVG* e *QR PNG* scaricano solo il QR code.
 
 ## Dati SMART
 
-*Import from SMART* legge il rapporto SMART di un disco e crea il disco, oppure aggiorna quello con lo stesso numero di serie (il pulsante sulla scheda di un disco aggiorna proprio quello). Formati accettati:
+*Importa da SMART* legge il rapporto SMART di un disco e crea il disco, oppure aggiorna quello con lo stesso numero di serie (il pulsante sulla scheda di un disco aggiorna proprio quello). Formati accettati:
 
 - `smartctl -a /dev/sdX` o `smartctl -x /dev/sdX` (SATA, NVMe, SAS);
 - `smartctl -a -j /dev/sdX` (JSON);
@@ -48,12 +48,12 @@ Un archivio di tipo **Cloud** può essere collegato a un bucket S3: in **Disks �
 
 | Campo | Note |
 |---|---|
-| Service | *Scaleway Object Storage* (scegli la regione: `fr-par`, `nl-ams`, `pl-waw`) o *Other S3 service* con endpoint e regione (AWS, MinIO, Backblaze B2, Cloudflare R2, Wasabi…) |
+| Service | *Scaleway Object Storage* (scegli la regione: `fr-par`, `nl-ams`, `pl-waw`) o *Altro servizio S3* con endpoint e regione (AWS, MinIO, Backblaze B2, Cloudflare R2, Wasabi…) |
 | Bucket | solo il nome, es. `mie-release` |
 | Folder | facoltativa: legge solo questa cartella del bucket (es. `releases/`) |
 | Access key / Secret key | la chiave API; la secret key non viene più mostrata |
 
-Il collegamento è in **sola lettura**: bookrr usa solo l'elenco dei file (`ListObjectsV2`), non scarica, non scrive e non cancella nulla. Usa comunque una chiave che possa solo leggere: su Scaleway crea un'applicazione IAM con il permesso **ObjectStorageReadOnly** sul progetto del bucket e genera la chiave API con quel progetto come *progetto preferito*. *Test connection* verifica la chiave leggendo la prima pagina del bucket.
+Il collegamento è in **sola lettura**: bookrr usa solo l'elenco dei file (`ListObjectsV2`), non scarica, non scrive e non cancella nulla. Usa comunque una chiave che possa solo leggere: su Scaleway crea un'applicazione IAM con il permesso **ObjectStorageReadOnly** sul progetto del bucket e genera la chiave API con quel progetto come *progetto preferito*. *Prova il collegamento* verifica la chiave leggendo la prima pagina del bucket.
 
 ```mermaid
 flowchart TD
@@ -67,18 +67,18 @@ flowchart TD
   H -- sì --> J[Niente da fare]
 ```
 
-Dopo il salvataggio, ogni ora (`BOOKRR_S3_SCAN_INTERVAL`) o con *Read the bucket*:
+Dopo il salvataggio, ogni ora (`BOOKRR_S3_SCAN_INTERVAL`) o con *Leggi il bucket*:
 
 - ogni **cartella o file con lo stesso nome di un torrent** (il nome che gli dà qBittorrent), a qualunque profondità (`Film/Una.Release/` come `Una.Release/`), viene registrato come **spostato sull'archivio**, con il percorso `s3://bucket/…`; se il torrent aveva una segnalazione aperta, viene chiusa;
 - se ci sposti una release prima di toglierla dal client, la rimozione non apre segnalazioni (come per gli spostamenti registrati a mano);
 - se una release sparisce dal bucket e non è su nessun client, su nessun altro disco e non è adottata, si apre una segnalazione ("Removed from *nome archivio*");
-- ciò che non corrisponde a nessun torrent compare nella pagina dell'archivio, in *Unrecognized in the bucket*: *Add* lo trasforma in un torrent (con il nome del bucket) archiviato lì, e con UNIT3D configurato bookrr ne cerca l'hash sul tracker.
+- ciò che non corrisponde a nessun torrent compare nella pagina dell'archivio, in *Unrecognized in the bucket*: *Aggiungi* lo trasforma in un torrent (con il nome del bucket) archiviato lì, e con UNIT3D configurato bookrr ne cerca l'hash sul tracker.
 
 Gli spostamenti trovati nel bucket si aggiornano da soli e non si cancellano a mano; se registri a mano lo stesso torrent sullo stesso archivio vale la tua registrazione. Cambiando bucket, endpoint o cartella, ciò che era stato trovato nel vecchio bucket viene dimenticato senza segnalazioni. Un bucket non raggiungibile non cambia nulla: l'errore compare sulla scheda dell'archivio.
 
 ## Leggere il listing di un disco
 
-Quando sposti a mano dei torrent su un disco, bookrr li può trovare lì e toglierli dai client, da Radarr e da Sonarr senza errori. Nella pagina del disco (o con l'icona 🔍 sulla sua scheda) scegli **Read a listing** e incolla l'elenco dei file del disco stampato sul computer a cui è collegato:
+Quando sposti a mano dei torrent su un disco, bookrr li può trovare lì e toglierli dai client, da Radarr e da Sonarr senza errori. Nella pagina del disco (o con l'icona 🔍 sulla sua scheda) scegli **Leggi un elenco** e incolla l'elenco dei file del disco stampato sul computer a cui è collegato:
 
 | Sistema | Comando |
 |---|---|
@@ -88,7 +88,7 @@ Quando sposti a mano dei torrent su un disco, bookrr li può trovare lì e togli
 
 Vanno bene anche gli elenchi senza dimensioni (`find`, `dir /s /b`, `ls -R`), ma allora bookrr non può dire se una copia è completa. Le dimensioni di `ls -lh` sono confrontate con l'arrotondamento che hanno. La *Folder on the disk* facoltativa viene messa davanti ai percorsi trovati, quando hai elencato una cartella del disco e non tutto il disco.
 
-![Lettura di un listing](../img/screenshot/en/disk-listing-light.png)
+![Lettura di un listing](../img/screenshot/it/disk-listing-light.png)
 
 Non cambia nulla finché non confermi. Un torrent viene riconosciuto:
 
@@ -98,11 +98,11 @@ Non cambia nulla finché non confermi. Un torrent viene riconosciuto:
 
 Per ognuno vedi:
 
-- il **controllo della dimensione**: *Complete* (stessa dimensione del torrent; se riconosciuto dai file, ci sono tutti i file grandi del torrent), *Incomplete* (più piccola: mancano dati, non si può spuntare), *Larger* (altri file accanto?) o *Size unknown*. All'inizio sono spuntati solo i completi; lo shift-click spunta un intervallo;
+- il **controllo della dimensione**: *Completo* (stessa dimensione del torrent; se riconosciuto dai file, ci sono tutti i file grandi del torrent), *Incompleto* (più piccola: mancano dati, non si può spuntare), *Più grande* (altri file accanto?) o *Dimensione sconosciuta*. All'inizio sono spuntati solo i completi; lo shift-click spunta un intervallo;
 - i **client** su cui si trova, se è già archiviato su questo disco;
 - con Radarr, il **film** che ha portato; con Sonarr, gli **episodi**.
 
-Ciò che non contiene nessun torrent è elencato in *Not recognized*. Premendo **Archive**, per ogni torrent spuntato, in quest'ordine:
+Ciò che non contiene nessun torrent è elencato in *Not recognized*. Premendo **Archivia**, per ogni torrent spuntato, in quest'ordine:
 
 1. viene registrato come **archiviato sul disco**, con il suo percorso (una segnalazione aperta si chiude);
 2. viene **tolto da tutti i client** su cui si trova, tenendo o cancellando i file: scegli ogni volta, non c'è un default;
@@ -111,7 +111,7 @@ Ciò che non contiene nessun torrent è elencato in *Not recognized*. Premendo *
 
 Se la rimozione da un client fallisce, per quel torrent Radarr e Sonarr non vengono toccati. Alla fine un riepilogo mostra cosa è stato fatto per ogni torrent. Il listing viene riletto quando confermi, quindi un torrent con la copia incompleta non viene mai toccato.
 
-Il film o gli episodi si trovano con la **cronologia di Radarr e Sonarr**, dove il download di un torrent di qBittorrent ha il suo hash; Radarr guarda anche il nome del file del film (`sceneName`, percorso originale) e poi la sua **dimensione**: un film importato a mano, da un file con un altro nome (un tuo remux, per esempio), viene trovato quando il suo file ha la dimensione esatta di un file grande del torrent sul disco. Quando bookrr non trova nulla, o trova il film sbagliato, *Link to a film of Radarr…* (o *change*) sul torrent cerca nella libreria di Radarr per titolo: il film che scegli è quello che viene eliminato. Il film e la serie si aprono in Radarr e Sonarr con un clic; se bookrr li raggiunge a un indirizzo che il browser non apre (es. `http://radarr:7878` in Docker), imposta il loro *indirizzo nel browser* (`BOOKRR_RADARR_LINK_URL`, `BOOKRR_SONARR_LINK_URL`). Radarr e Sonarr si impostano in **Settings → Radarr / Sonarr** (indirizzo e API key, da *Settings → General* di ognuno) o con `BOOKRR_RADARR_URL`, `BOOKRR_RADARR_API_KEY`, `BOOKRR_SONARR_URL` e `BOOKRR_SONARR_API_KEY`.
+Il film o gli episodi si trovano con la **cronologia di Radarr e Sonarr**, dove il download di un torrent di qBittorrent ha il suo hash; Radarr guarda anche il nome del file del film (`sceneName`, percorso originale) e poi la sua **dimensione**: un film importato a mano, da un file con un altro nome (un tuo remux, per esempio), viene trovato quando il suo file ha la dimensione esatta di un file grande del torrent sul disco. Quando bookrr non trova nulla, o trova il film sbagliato, *Collega a un film di Radarr…* (o *change*) sul torrent cerca nella libreria di Radarr per titolo: il film che scegli è quello che viene eliminato. Il film e la serie si aprono in Radarr e Sonarr con un clic; se bookrr li raggiunge a un indirizzo che il browser non apre (es. `http://radarr:7878` in Docker), imposta il loro *indirizzo nel browser* (`BOOKRR_RADARR_LINK_URL`, `BOOKRR_SONARR_LINK_URL`). Radarr e Sonarr si impostano in **Settings → Radarr / Sonarr** (indirizzo e API key, da *Settings → General* di ognuno) o con `BOOKRR_RADARR_URL`, `BOOKRR_RADARR_API_KEY`, `BOOKRR_SONARR_URL` e `BOOKRR_SONARR_API_KEY`.
 
 ## Import da CSV
 
@@ -131,4 +131,4 @@ In **Torrents → Import** carichi (o incolli) un file CSV con molti torrent gi�
 
 Vanno bene anche le intestazioni italiane dei file fatti prima (`Nome`, `Dimensione`, `Tag`, `Note`, `Disco`, `Percorso`, `Note archivio`, `Adottato da`) e `sì`/`no`.
 
-Prima dell'import ogni riga viene verificata, anche dal server (hash già presente, ripetuto nel file…). L'import è tutto o niente: se una riga non va bene non viene scritto nulla. Il form **Add** e l'import usano lo stesso codice (`POST /api/torrents` e `POST /api/torrents/import` con gli stessi campi), quindi i dati salvati sono identici. Con un tracker configurato, i torrent importati senza hash vengono cercati sul tracker (vedi [Tracker](tracker.md#ricerca-degli-hash)).
+Prima dell'import ogni riga viene verificata, anche dal server (hash già presente, ripetuto nel file…). L'import è tutto o niente: se una riga non va bene non viene scritto nulla. Il form **Aggiungi** e l'import usano lo stesso codice (`POST /api/torrents` e `POST /api/torrents/import` con gli stessi campi), quindi i dati salvati sono identici. Con un tracker configurato, i torrent importati senza hash vengono cercati sul tracker (vedi [Tracker](tracker.md#ricerca-degli-hash)).

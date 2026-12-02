@@ -90,7 +90,7 @@ import {
 import { formatDate, formatRelative, resolutionShort } from "@/lib/format"
 import { useAction, useMissingLists, useMissingSagas, useMissingSeries, usePlan } from "@/lib/queries"
 import { cn } from "@/lib/utils"
-import { t } from "@/lib/i18n"
+import { t, tk, tn } from "@/lib/i18n"
 
 const PAGE_SIZE = 30
 
@@ -138,10 +138,10 @@ const kinds: Record<GapKind, KindText> = {
     noun: t("Series"),
     one: t("series"),
     byPart: t("By season"),
-    search: "Search a series…",
+    search: t("Search a series…"),
     tmdbUrl: (id) => `https://www.themoviedb.org/tv/${id}`,
-    units: (n) => (n === 1 ? "season out" : "seasons out"),
-    mine: () => "uploaded by you",
+    units: (n) => (n === 1 ? t("season out") : t("seasons out")),
+    mine: () => t("uploaded by you"),
     cellLabel: (u) => `S${String(u.number).padStart(2, "0")}`,
     intro:
       t("For every series you uploaded at least one season pack of: the missing seasons and whether others uploaded them to the tracker. By season: the best version of each season, missing only when below the minimum quality. By quality: a row for each quality (type, resolution, HDR and audio languages) you uploaded it in. Single episodes don't count."),
@@ -159,8 +159,8 @@ const kinds: Record<GapKind, KindText> = {
     byPart: t("By film"),
     search: t("Search a saga or a film…"),
     tmdbUrl: (id) => `https://www.themoviedb.org/collection/${id}`,
-    units: (n) => (n === 1 ? "film out" : "films out"),
-    mine: () => "uploaded by you",
+    units: (n) => (n === 1 ? t("film out") : t("films out")),
+    mine: () => t("uploaded by you"),
     cellLabel: filmLabel,
     intro:
       t("For every film you uploaded that belongs to a saga on TMDB: the other films of the saga that are missing and whether others uploaded them to the tracker. By film: the best version of each film, missing only when below the minimum quality. By quality: a row for each quality (type, resolution, HDR and audio languages) you uploaded the saga in. Films not out yet don't count."),
@@ -178,8 +178,8 @@ const kinds: Record<GapKind, KindText> = {
     byPart: t("By film"),
     search: t("Search a collection or a film…"),
     tmdbUrl: (id) => `https://www.themoviedb.org/movie/${id}`,
-    units: (n) => (n === 1 ? "film out" : "films out"),
-    mine: () => "uploaded by you",
+    units: (n) => (n === 1 ? t("film out") : t("films out")),
+    mine: () => t("uploaded by you"),
     cellLabel: filmLabel,
     intro:
       t("For every collection you follow (a list of films on MDBList: a cinematic universe, a studio's animated films, a list of classics): the missing films and whether others uploaded them to the tracker, even if you uploaded none. By film: the best version of each film, missing only when below the minimum quality. By quality: a row for each quality you uploaded films of the collection in. Films not out yet don't count. Collections are independent of sagas: the choices made here only apply here."),
@@ -288,7 +288,7 @@ const noGroups: string[] = []
 
 /** "Remux · 1080p · ITA", or "any". */
 function thresholdLabel(item: GapThreshold) {
-  return [item.type, item.resolution, item.lang].filter(Boolean).join(" · ") || "any"
+  return [item.type, item.resolution, item.lang].filter(Boolean).join(" · ") || t("any")
 }
 
 /**
@@ -372,7 +372,7 @@ function urgentIn(s: GapGroup, layout: Layout) {
 
 /** The release group of a torrent, for the hints. */
 function groupOf(r: GapRef) {
-  return r.group || "unknown group"
+  return r.group || t("unknown group")
 }
 
 const layoutKey = (kind: GapKind) => `bookrr.missing.layout.${kind}`
@@ -741,7 +741,7 @@ function GroupCard({
   const addToPlan = useAction((ids: number[]) =>
     api.addPlanBulk(ids, planSource(s)).then((r) => {
       toast.success(
-        r.added.length === 1 ? "1 film added to the plan" : `${r.added.length} films added to the plan`,
+        tn(r.added.length, "{n} film added to the plan", "{n} films added to the plan"),
         r.errors.length ? { description: r.errors.join(" · ") } : undefined
       )
       return r
@@ -788,7 +788,7 @@ function GroupCard({
               </IconAction>
             )}
             {s.tmdbId > 0 && (
-              <IconAction label={`The ${k.one} on TMDB`} href={k.tmdbUrl(s.tmdbId)}>
+              <IconAction label={t("The {one} on TMDB", { one: k.one })} href={k.tmdbUrl(s.tmdbId)}>
                 <TmdbLogo />
               </IconAction>
             )}
@@ -1721,7 +1721,7 @@ function GapList({
               ? t("Below this quality a season counts as missing, even if you uploaded it. Applies to {noun} without a minimum quality of their own.", { noun: k.noun.toLowerCase() })
               : t("Below this quality a film counts as missing, even if you uploaded it. Applies to {noun} without a minimum quality of their own.", { noun: k.noun.toLowerCase() })
             : editing?.unit
-              ? t(kind === "series" ? "Only for this season, instead of the minimum quality of the {one} ({quality}): e.g. the shorts of a saga you don't want in Remux." : "Only for this film, instead of the minimum quality of the {one} ({quality}): e.g. the shorts of a saga you don't want in Remux.", { one: k.one, quality: thresholdLabel(all.find((g) => g.key === editing.key)?.threshold ?? prefs) })
+              ? t(kind === "series" ? tk("Only for this season, instead of the minimum quality of the {one} ({quality}): e.g. the shorts of a saga you don't want in Remux.") : tk("Only for this film, instead of the minimum quality of the {one} ({quality}): e.g. the shorts of a saga you don't want in Remux."), { one: k.one, quality: thresholdLabel(all.find((g) => g.key === editing.key)?.threshold ?? prefs) })
               : t("Only for this {one}, instead of the general minimum quality ({value}).", { one: k.one, value: thresholdLabel(prefs) })
         }
         initial={editing?.initial ?? prefs}
@@ -1835,9 +1835,9 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
                 <span className="text-muted-foreground text-xs">
                   {running
                     ? state?.total
-                      ? `Checking: ${phase} (${state.done}/${state.total})…`
-                      : "Checking…"
-                    : `Checked ${formatRelative(data?.checkedAt)}`}
+                      ? t("Checking: {phase} ({done}/{total})…", { phase, done: state.done, total: state.total })
+                      : t("Checking…")
+                    : t("Checked {when}", { when: formatRelative(data?.checkedAt) })}
                 </span>
               </TooltipTrigger>
               <TooltipContent>

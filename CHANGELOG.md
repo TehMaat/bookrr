@@ -4,6 +4,11 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-02
+
+### New
+- **Italian**: bookrr is in English and Italian (#95). It opens in the browser's language; another one can be chosen at the bottom of the sidebar (the language icon), and is kept in the browser. The messages of the server (errors, sync and check summaries) are translated too.
+
 ## [0.44.1] - 2026-12-01
 
 ### New

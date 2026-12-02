@@ -218,7 +218,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
         ) : (
           <div className="grid min-w-0 gap-4">
             <DialogHeader>
-              <DialogTitle>{t("On \"")}{disk?.label}"</DialogTitle>
+              <DialogTitle>{t("On \"{label}\"", { label: disk?.label })}</DialogTitle>
               <DialogDescription>
                 {t("Read as")} <span className="font-medium">{preview.format}</span>
                 {preview.root && (
@@ -360,7 +360,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                     <TriangleAlert />
                     <AlertDescription>
                       {t("No file would be left in")} {wholeSeries.map((s) => `"${s.title}"`).join(", ")}{t(": the")}{" "}
-                      {wholeSeries.length === 1 ? "series is" : "series are"} {t("deleted from Sonarr.")}
+                      {wholeSeries.length === 1 ? t("series is") : t("series are")} {t("deleted from Sonarr.")}
                     </AlertDescription>
                   </Alert>
                 )}
@@ -369,7 +369,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                   {clients && (
                     <li>
                       {tn(onClients.length, "{n} torrent", "{n} torrents")} {t("removed from the clients")}
-                      {needChoice && deleteFiles !== null && (deleteFiles ? ", with their files" : ", files kept")}
+                      {needChoice && deleteFiles !== null && (deleteFiles ? t(", with their files") : t(", files kept"))}
                     </li>
                   )}
                   {radarr && <li>{t("{value} deleted from Radarr with their files", { value: tn(films.length, "{n} film", "{n} films") })}</li>}
@@ -393,7 +393,7 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                 disabled={busy || !ready}
                 onClick={apply}
               >
-                {busy ? "Working…" : `Archive ${tn(chosen.length, "{n} torrent", "{n} torrents")}`}
+                {busy ? t("Working…") : tn(chosen.length, "Archive {n} torrent", "Archive {n} torrents")}
               </Button>
             </DialogFooter>
           </div>
@@ -555,7 +555,7 @@ function Row({
           </span>
           {it.via !== "name" && (
             <span className="text-foreground" title={t("The names on the disk are not the torrent's (renamed by Radarr or Sonarr): it was recognized by the exact sizes of its files.")}>
-              {it.via === "radarr" ? t("recognized through Radarr") : "recognized by its files"}
+              {it.via === "radarr" ? t("recognized through Radarr") : t("recognized by its files")}
               {it.missing > 0 && <span className="text-destructive">  {t("· {value} of the torrent not on the disk", { value: tn(it.missing, "{n} file", "{n} files") })}</span>}
             </span>
           )}

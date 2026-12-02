@@ -101,11 +101,11 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
                 placeholder={
                   o.secret
                     ? o.locked
-                      ? "set by the environment"
+                      ? t("set by the environment")
                       : f.clear
-                        ? "will be removed"
+                        ? t("will be removed")
                         : o.set
-                          ? "set: leave empty to keep it"
+                          ? t("set: leave empty to keep it")
                           : ""
                     : o.default
                 }
@@ -138,7 +138,7 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
       <div className="flex flex-wrap items-center gap-2">
         {tests[group].map((item) => (
           <Button key={item.service} type="button" variant="outline" disabled={testing !== null} onClick={() => test(item.service)}>
-            <PlugZap /> {testing === item.service ? "Testing…" : item.label}
+            <PlugZap /> {testing === item.service ? t("Testing…") : item.label}
           </Button>
         ))}
         <Button type="submit" className="ml-auto" disabled={!changed || save.isPending}>

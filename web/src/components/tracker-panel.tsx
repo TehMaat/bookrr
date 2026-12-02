@@ -56,9 +56,9 @@ export function TrackerPanel({
       onSuccess: () => toast.success(t("Refresh started"), { description: t("Uploads are being read from the tracker in the background.") }),
     })
   const unflagDone = (r: { unflagged: number; errors: string[] }) => {
-    const what = r.unflagged === 1 ? "1 torrent is no longer" : `${r.unflagged} torrents are no longer`
-    if (r.errors.length === 0) toast.success(`${what} ${tag}`)
-    else toast.warning(`${what} ${tag}`, { description: t("Tag not removed from: {errors}", { errors: r.errors.join("; ") }) })
+    const what = tn(r.unflagged, "{n} torrent is no longer {tag}", "{n} torrents are no longer {tag}", { tag })
+    if (r.errors.length === 0) toast.success(what)
+    else toast.warning(what, { description: t("Tag not removed from: {errors}", { errors: r.errors.join("; ") }) })
   }
 
   return (
@@ -81,8 +81,8 @@ export function TrackerPanel({
                 {running
                   ? state?.pending
                     ? t("Downloading the .torrent files ({pending} to go)…", { pending: state.pending })
-                    : "Refreshing…"
-                  : `Refreshed ${formatRelative(data.syncedAt)}`}
+                    : t("Refreshing…")
+                  : t("Refreshed {when}", { when: formatRelative(data.syncedAt) })}
               </span>
             </TooltipTrigger>
             <TooltipContent>

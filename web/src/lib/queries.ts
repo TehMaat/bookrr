@@ -104,13 +104,13 @@ export function useScanDisk() {
     mutationFn: (id: number) => api.scanDisk(id),
     onSuccess: (r) => {
       const changes = [
-        r.added > 0 && `found: ${r.added}`,
-        r.removed > 0 && `gone: ${r.removed}`,
-        r.alerts > 0 && `new alerts: ${r.alerts}`,
+        r.added > 0 && t("found: {n}", { n: r.added }),
+        r.removed > 0 && t("gone: {n}", { n: r.removed }),
+        r.alerts > 0 && t("new alerts: {n}", { n: r.alerts }),
       ].filter(Boolean)
-      const unmatched = r.disk.s3?.unmatched ? `unrecognized: ${r.disk.s3.unmatched}` : ""
-      toast.success(`Bucket "${r.disk.label}" read`, {
-        description: [changes.length ? `Torrent ${changes.join(", ")}` : t("Nothing new"), unmatched].filter(Boolean).join(" · "),
+      const unmatched = r.disk.s3?.unmatched ? t("unrecognized: {n}", { n: r.disk.s3.unmatched }) : ""
+      toast.success(t("Bucket \"{label}\" read", { label: r.disk.label }), {
+        description: [changes.length ? t("Torrents {changes}", { changes: changes.join(", ") }) : t("Nothing new"), unmatched].filter(Boolean).join(" · "),
       })
       refresh()
     },
