@@ -7,7 +7,7 @@ Questa cartella arriva da [`TehMaat/unified-docs`](https://github.com/TehMaat/un
 | Pagina | Quando aprirla |
 |---|---|
 | [processo.md](processo.md) | issue, branch, PR, commit, okay del maintainer |
-| [versioni.md](versioni.md) | versione, CHANGELOG, rilascio, immagini Docker, Dependabot |
+| [versioni.md](versioni.md) | versione, CHANGELOG, rilascio, immagini Docker, Dependabot, revisione trimestrale |
 | [lingue.md](lingue.md) | README, docs e interfaccia in due lingue |
 | [dati.md](dati.md) | dati inventati in esempi, test, docs e screenshot |
 | [readme.md](readme.md) | README, docs, logo, banner, screenshot, diagrammi |
@@ -23,12 +23,13 @@ Altri file:
 
 ## Impostazioni del repo
 
-Non stanno nei file: si attivano una volta, quando il repo adotta lo standard (Claude lo fa dall'API).
+Non stanno nei file e dalle sessioni di Claude non si possono cambiare: le attiva il maintainer a mano, una volta, quando il repo adotta lo standard. La PR di adozione le elenca come cose da fare.
 
-- **Actions → General → Allow GitHub Actions to create and approve pull requests**: serve al workflow «aggiorna».
-- **Security → Private vulnerability reporting** attivo: è il canale di `SECURITY.md`.
-- **Regola su `main`**: si unisce solo con una PR e con la CI verde.
-- **Issues** attive.
+- **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**: serve al workflow «aggiorna».
+- **Settings → Security → Private vulnerability reporting**: è il canale di `SECURITY.md`.
+- **Settings → Security → Dependabot alerts** e **Dependabot security updates**: senza, gli aggiornamenti di sicurezza non arrivano (quelli mensili di `.github/dependabot.yml` sì).
+- **Settings → General → Social preview**: l'immagine `docs/img/social-preview.jpg`.
+- **Settings → Rules**: una regola su `main` che chiede una PR e la CI verde.
 
 ## Il workflow «Standard»
 
@@ -38,5 +39,6 @@ Non stanno nei file: si attivano una volta, quando il repo adotta lo standard (C
 - **aggiorna**, ogni lunedì o a mano: se c'è una versione nuova apre la PR `standard/vX.Y.Z`. La CI non parte da sola sulle PR aperte da un workflow: per avviarla, chiudi e riapri la PR;
 - **etichette**, a ogni push su `main`: crea e aggiorna le etichette comuni senza toccare le altre;
 - **pulizia dei branch**: al merge di una PR e ogni lunedì. Lanciato a mano parte in prova e scrive solo cosa cancellerebbe.
+- **revisione delle dipendenze**, il primo giorno di ogni trimestre o a mano: apre la issue con le major in attesa, i runtime vicini alla fine del supporto e le PR di Dependabot da guardare ([versioni.md](versioni.md#revisione-trimestrale)).
 
 Le regole della pulizia: il branch di una PR mergiata si cancella subito; quello di una PR chiusa senza merge dopo 14 giorni; un branch da lavoro (`claude/`, `feature/`, `fix/`, `docs/`, `chore/`, `standard/`) senza PR e senza commit da 30 giorni si cancella. Non si toccano mai il ramo principale, i branch protetti, quelli `keep/…`, quelli con una PR aperta e quelli con un commit negli ultimi 7 giorni.
