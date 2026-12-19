@@ -49,7 +49,6 @@ export function TrackerPanel({
   const running = !!state?.running || syncNow.isPending
   const addable = data.releases.filter((r) => r.status === "untracked" && r.hash)
   const tag = info.data?.releaseTag ?? "Personal Release"
-  const best = data.best
 
   const refresh = () =>
     syncNow.mutate(undefined, {
@@ -115,13 +114,6 @@ export function TrackerPanel({
           <TriangleAlert />
           <AlertTitle>{t("Last refresh of the uploads failed")}</AlertTitle>
           <AlertDescription>{state.lastError}</AlertDescription>
-        </AlertBox>
-      )}
-      {best?.lastError && (
-        <AlertBox variant="destructive">
-          <TriangleAlert />
-          <AlertTitle>{t("Last Prowlarr search failed")}</AlertTitle>
-          <AlertDescription>{best.lastError}</AlertDescription>
         </AlertBox>
       )}
 

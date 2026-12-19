@@ -4,6 +4,18 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
+### New
+- **bookrr 1.0, the archive**: bookrr keeps torrents, disks, cloud archives and adopters. The missing seasons and films, the best version of each film (*Max*) and the release plan moved to [Wayfinderr](https://github.com/TehMaat/wayfinderr), which reads your uploads from bookrr with `GET /api/releases` (#110, see [Moved to Wayfinderr](docs/en/missing.md)).
+
+### Upgrade notes
+- **Export first**: before updating, export the plan and the missing films from bookrr 0.46 (Settings → Plan → **Export plan and missing films**) and import the file in Wayfinderr (**Missing films** → settings → **Import from bookrr**). Already updated? Go back to the `0.46` image for a moment: bookrr 1.0 leaves the data in the database (#110).
+- The **Missing** and **Plan** pages, the Plan tab of Settings, the *Max* column, the *Upgradable* counter and the Wayfinderr fields of the clients are gone; their old addresses open the torrents (#110).
+- `BOOKRR_TMDB_API_KEY`, `BOOKRR_MDBLIST_API_KEY`, `BOOKRR_MISSING_CHECK_AT`, `BOOKRR_PROWLARR_URL`, `BOOKRR_PROWLARR_API_KEY` and `BOOKRR_PROWLARR_RECHECK` are no longer used: if set, they are ignored with a warning in the logs at start. Remove them from your compose file (#110).
+- **API**: `/api/missing/…`, `/api/plan/…`, `GET /api/export/plan` and `PUT /api/settings/plan-moved` are removed, as are the `best` field of `GET /api/releases`, `planMoved` of `/api/settings`, `wayfinderrUrl` and `wayfinderrApiKey` of the clients and the `tmdb`, `mdblist` and `prowlarr` services of `POST /api/config/test`. The fields of `GET /api/releases` that Wayfinderr reads are unchanged (#110).
+- The tables of the missing films and of the plan stay in the database, untouched; a later version removes them (#110).
+
 ## [0.46.0] - 2026-12-19
 
 ### New

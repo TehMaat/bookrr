@@ -13,7 +13,7 @@ func TestResolve(t *testing.T) {
 		"BOOKRR_SYNC_INTERVAL":    "10m", // the environment wins
 		"BOOKRR_UNIT3D_URL":       "https://tracker.example/",
 		"BOOKRR_UNIT3D_API_KEY":   "key",
-		"BOOKRR_PROWLARR_RECHECK": "3d",
+		"BOOKRR_PROWLARR_RECHECK": "bad",   // removed (issue #110): ignored
 		"BOOKRR_AUTH_USER":        "admin", // not an option: ignored
 	}
 	c, err := Resolve(stored)
@@ -21,7 +21,7 @@ func TestResolve(t *testing.T) {
 		t.Fatal(err)
 	}
 	if c.SyncInterval != 2*time.Minute || c.Unit3DURL != "https://tracker.example" || c.Unit3DAPIKey != "key" ||
-		c.ProwlarrRecheck != 72*time.Hour || c.AuthUser != "" || c.ReleaseTag != "Personal Release" {
+		c.AuthUser != "" || c.ReleaseTag != "Personal Release" {
 		t.Fatalf("got %+v", c)
 	}
 	if !Locked("BOOKRR_SYNC_INTERVAL") || Locked("BOOKRR_UNIT3D_URL") {
@@ -31,8 +31,20 @@ func TestResolve(t *testing.T) {
 	if _, err := Resolve(map[string]string{"BOOKRR_UNIT3D_URL": "https://tracker.example"}); err == nil {
 		t.Fatal("URL without key accepted")
 	}
-	if _, err := Resolve(map[string]string{"BOOKRR_MISSING_CHECK_AT": "25:00"}); err == nil {
-		t.Fatal("bad time accepted")
+	if IsOption("BOOKRR_TMDB_API_KEY") || IsOption("BOOKRR_MISSING_CHECK_AT") {
+		t.Fatal("a removed variable is still an option")
+	}
+}
+
+func TestRemovedInEnv(t *testing.T) {
+	t.Setenv("BOOKRR_PROWLARR_URL", "http://192.0.2.10:9696")
+	t.Setenv("BOOKRR_MISSING_CHECK_AT", "25:00")
+	if _, err := Resolve(nil); err != nil {
+		t.Fatalf("a removed variable stops bookrr: %v", err)
+	}
+	got := RemovedInEnv()
+	if len(got) != 2 || got[0] != "BOOKRR_MISSING_CHECK_AT" || got[1] != "BOOKRR_PROWLARR_URL" {
+		t.Fatalf("got %v", got)
 	}
 }
 

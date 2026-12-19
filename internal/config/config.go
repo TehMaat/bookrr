@@ -27,19 +27,6 @@ type Config struct {
 	Unit3DAPIKey string
 	// How often the user's uploads on the UNIT3D tracker are read.
 	Unit3DReleasesInterval time.Duration
-	// The Movie Database key, for the seasons of the series and the films
-	// of the sagas uploaded.
-	TMDBAPIKey string
-	// MDBList key, for the lists of films the user follows beyond the sagas.
-	MDBListAPIKey string
-	// Time of the nightly check of the missing seasons and films, in minutes after
-	// midnight (local time).
-	MissingCheckAt int
-	// Prowlarr, for the best resolution that exists of the films uploaded,
-	// and how often each film is searched again.
-	ProwlarrURL     string
-	ProwlarrAPIKey  string
-	ProwlarrRecheck time.Duration
 	// Radarr and Sonarr, where the films and series archived from a disk
 	// listing are deleted.
 	RadarrURL    string
@@ -85,24 +72,20 @@ func Resolve(stored map[string]string) (Config, error) {
 		return def
 	}
 	c := Config{
-		Listen:         env("BOOKRR_LISTEN", ":8080"),
-		DataDir:        env("BOOKRR_DATA_DIR", "/data"),
-		ReleaseTag:     env("BOOKRR_RELEASE_TAG", "Personal Release"),
-		WebhookToken:   get("BOOKRR_WEBHOOK_TOKEN"),
-		AuthUser:       get("BOOKRR_AUTH_USER"),
-		AuthPassword:   get("BOOKRR_AUTH_PASSWORD"),
-		Unit3DURL:      strings.TrimRight(strings.TrimSpace(get("BOOKRR_UNIT3D_URL")), "/"),
-		Unit3DAPIKey:   strings.TrimSpace(get("BOOKRR_UNIT3D_API_KEY")),
-		TMDBAPIKey:     strings.TrimSpace(get("BOOKRR_TMDB_API_KEY")),
-		MDBListAPIKey:  strings.TrimSpace(get("BOOKRR_MDBLIST_API_KEY")),
-		ProwlarrURL:    strings.TrimRight(strings.TrimSpace(get("BOOKRR_PROWLARR_URL")), "/"),
-		ProwlarrAPIKey: strings.TrimSpace(get("BOOKRR_PROWLARR_API_KEY")),
-		RadarrURL:      strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_URL")), "/"),
-		RadarrAPIKey:   strings.TrimSpace(get("BOOKRR_RADARR_API_KEY")),
-		SonarrURL:      strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_URL")), "/"),
-		SonarrAPIKey:   strings.TrimSpace(get("BOOKRR_SONARR_API_KEY")),
-		RadarrLinkURL:  strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_LINK_URL")), "/"),
-		SonarrLinkURL:  strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_LINK_URL")), "/"),
+		Listen:        env("BOOKRR_LISTEN", ":8080"),
+		DataDir:       env("BOOKRR_DATA_DIR", "/data"),
+		ReleaseTag:    env("BOOKRR_RELEASE_TAG", "Personal Release"),
+		WebhookToken:  get("BOOKRR_WEBHOOK_TOKEN"),
+		AuthUser:      get("BOOKRR_AUTH_USER"),
+		AuthPassword:  get("BOOKRR_AUTH_PASSWORD"),
+		Unit3DURL:     strings.TrimRight(strings.TrimSpace(get("BOOKRR_UNIT3D_URL")), "/"),
+		Unit3DAPIKey:  strings.TrimSpace(get("BOOKRR_UNIT3D_API_KEY")),
+		RadarrURL:     strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_URL")), "/"),
+		RadarrAPIKey:  strings.TrimSpace(get("BOOKRR_RADARR_API_KEY")),
+		SonarrURL:     strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_URL")), "/"),
+		SonarrAPIKey:  strings.TrimSpace(get("BOOKRR_SONARR_API_KEY")),
+		RadarrLinkURL: strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_LINK_URL")), "/"),
+		SonarrLinkURL: strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_LINK_URL")), "/"),
 	}
 	interval := env("BOOKRR_SYNC_INTERVAL", "5m")
 	d, err := time.ParseDuration(interval)
@@ -123,11 +106,6 @@ func Resolve(stored map[string]string) (Config, error) {
 		return c, fmt.Errorf("BOOKRR_UNIT3D_RELEASES_INTERVAL %q invalid: %w", interval, err)
 	}
 	c.Unit3DReleasesInterval = max(d, 15*time.Minute)
-	interval = env("BOOKRR_PROWLARR_RECHECK", "7d")
-	if d, err = days(interval); err != nil {
-		return c, fmt.Errorf("BOOKRR_PROWLARR_RECHECK %q invalid (e.g. 7d or 36h): %w", interval, err)
-	}
-	c.ProwlarrRecheck = max(d, 24*time.Hour)
 	retention := env("BOOKRR_LOG_RETENTION", "30d")
 	if d, err = days(retention); err != nil || d < 0 {
 		return c, fmt.Errorf("BOOKRR_LOG_RETENTION %q invalid (e.g. 30d, 0 forever)", retention)
@@ -145,12 +123,6 @@ func Resolve(stored map[string]string) (Config, error) {
 	if err := c.LogLevel.UnmarshalText([]byte(strings.TrimSpace(level))); err != nil {
 		return c, fmt.Errorf("BOOKRR_LOG_LEVEL %q invalid (debug, info, warn or error)", level)
 	}
-	at := env("BOOKRR_MISSING_CHECK_AT", "04:00")
-	t, err := time.Parse("15:04", at)
-	if err != nil {
-		return c, fmt.Errorf("BOOKRR_MISSING_CHECK_AT %q invalid (e.g. 04:00)", at)
-	}
-	c.MissingCheckAt = t.Hour()*60 + t.Minute()
 	if (c.AuthUser == "") != (c.AuthPassword == "") {
 		return c, fmt.Errorf("BOOKRR_AUTH_USER e BOOKRR_AUTH_PASSWORD must be set together")
 	}
@@ -160,14 +132,6 @@ func Resolve(stored map[string]string) (Config, error) {
 	if c.Unit3DURL != "" {
 		if u, err := url.Parse(c.Unit3DURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 			return c, fmt.Errorf("BOOKRR_UNIT3D_URL %q invalid (e.g. https://tracker.example)", c.Unit3DURL)
-		}
-	}
-	if (c.ProwlarrURL == "") != (c.ProwlarrAPIKey == "") {
-		return c, fmt.Errorf("BOOKRR_PROWLARR_URL e BOOKRR_PROWLARR_API_KEY must be set together")
-	}
-	if c.ProwlarrURL != "" {
-		if u, err := url.Parse(c.ProwlarrURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-			return c, fmt.Errorf("BOOKRR_PROWLARR_URL %q invalid (e.g. http://prowlarr:9696)", c.ProwlarrURL)
 		}
 	}
 	for _, l := range []struct{ name, url string }{{"RADARR", c.RadarrLinkURL}, {"SONARR", c.SonarrLinkURL}} {
@@ -191,6 +155,29 @@ func Resolve(stored map[string]string) (Config, error) {
 		}
 	}
 	return c, nil
+}
+
+// Removed are the variables of what moved to Wayfinderr (issue #110): the
+// missing films, the plan and the best resolutions. They are no longer
+// read; a compose that still sets them only gets a warning.
+var Removed = []string{
+	"BOOKRR_TMDB_API_KEY",
+	"BOOKRR_MDBLIST_API_KEY",
+	"BOOKRR_MISSING_CHECK_AT",
+	"BOOKRR_PROWLARR_URL",
+	"BOOKRR_PROWLARR_API_KEY",
+	"BOOKRR_PROWLARR_RECHECK",
+}
+
+// RemovedInEnv returns the removed variables still set in the environment.
+func RemovedInEnv() []string {
+	var out []string
+	for _, k := range Removed {
+		if os.Getenv(k) != "" {
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // LinkURL is the address of a service in the browser: link, or else base.

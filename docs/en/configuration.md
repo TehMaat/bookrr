@@ -11,11 +11,6 @@ Most options are set from **Settings** in the interface, and apply right away wi
 | `BOOKRR_S3_SCAN_INTERVAL` | `1h` | How often to read the S3 buckets of the cloud archives (minimum `1m`). |
 | `BOOKRR_UNIT3D_URL` / `BOOKRR_UNIT3D_API_KEY` | — | Address of the UNIT3D tracker (e.g. `https://tracker.example`) and your API key: hash lookup and release history. |
 | `BOOKRR_UNIT3D_RELEASES_INTERVAL` | `6h` | How often to read your uploads again (minimum `15m`). |
-| `BOOKRR_TMDB_API_KEY` | — | [TMDB](https://www.themoviedb.org/settings/api) API key (v3) or read access token (v4): with the tracker, missing seasons and saga films; alone, enough to add films to the plan. |
-| `BOOKRR_MDBLIST_API_KEY` | — | [MDBList](https://mdblist.com) API key (free, in your account preferences): with the tracker and TMDB, the collections. |
-| `BOOKRR_MISSING_CHECK_AT` | `04:00` | Time of the nightly missing check (local time, see `TZ`). |
-| `BOOKRR_PROWLARR_URL` / `BOOKRR_PROWLARR_API_KEY` | — | Address of [Prowlarr](https://prowlarr.com) (e.g. `http://prowlarr:9696`) and its API key (Settings → General): with the tracker, max resolution and plan searches. |
-| `BOOKRR_PROWLARR_RECHECK` | `7d` | How often to search each film again (minimum `1d`; hours work too, e.g. `36h`). |
 | `BOOKRR_RADARR_URL` / `BOOKRR_RADARR_API_KEY` | — | Address of [Radarr](https://radarr.video) (e.g. `http://radarr:7878`) and its API key: the films archived from a disk listing are deleted there. |
 | `BOOKRR_RADARR_LINK_URL` / `BOOKRR_SONARR_LINK_URL` | — | Their address in the browser, for the links to films and series, when the one above works only for bookrr (e.g. `http://192.168.1.10:7878`). |
 | `BOOKRR_SONARR_URL` / `BOOKRR_SONARR_API_KEY` | — | Address of [Sonarr](https://sonarr.tv) (e.g. `http://sonarr:8989`) and its API key: the episodes archived from a disk listing are deleted there. |
@@ -26,7 +21,9 @@ Most options are set from **Settings** in the interface, and apply right away wi
 | `BOOKRR_WEBHOOK_TOKEN` | — | *Environment only.* When set, the webhook wants the token (`?token=…`, `X-Bookrr-Token` header or `Authorization: Bearer …`). |
 | `BOOKRR_LISTEN` | `:8080` | *Environment only.* Listening address. |
 | `BOOKRR_DATA_DIR` | `/data` | *Environment only.* Folder of the database and of the logs. |
-| `TZ` | — | Time zone of the logs, of the day change and of the nightly check (e.g. `Europe/Rome`). |
+| `TZ` | — | Time zone of the logs and of the day change (e.g. `Europe/Rome`). |
+
+Since bookrr 1.0 these variables are **no longer used**, because the missing films and the release plan moved to [Wayfinderr](missing.md): `BOOKRR_TMDB_API_KEY`, `BOOKRR_MDBLIST_API_KEY`, `BOOKRR_MISSING_CHECK_AT`, `BOOKRR_PROWLARR_URL`, `BOOKRR_PROWLARR_API_KEY`, `BOOKRR_PROWLARR_RECHECK`. If one is still set, bookrr ignores it and writes a warning in the logs at start: remove it.
 
 > [!WARNING]
 > The passwords of the qBittorrent clients and the keys of the S3 buckets and of the services are stored in plain text in the database in `./data`: protect that folder. If bookrr is reachable from outside your network, set a login and a webhook token.

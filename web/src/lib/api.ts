@@ -209,9 +209,6 @@ export type Client = {
   lastError: string
   torrentCount: number
   createdAt: string
-  /** The Wayfinderr this client's downloads go to, "" if none. */
-  wayfinderrUrl: string
-  hasWayfinderrKey: boolean
 }
 
 /** A tracker torrent that may be the one a torrent without hash refers to. */
@@ -262,41 +259,6 @@ export type TrackerRelease = {
   status: ReleaseStatus
   /** Null when the linked torrent is on no client. */
   archivable: Archivability | null
-  /** For films, the best resolution found with Prowlarr; null when not searched yet or Prowlarr is not configured. */
-  best: BestResolution | null
-}
-
-/** The best release found with Prowlarr for a film (by type, then resolution), whatever the language. */
-export type BestResolution = {
-  film: string
-  /** "" when no release of the film with a resolution was found. */
-  resolution: string
-  /** Type of the release found, from its name ("Remux", "WEB-DL"); "" if unknown. */
-  type: string
-  name: string
-  indexer: string
-  url: string
-  results: number
-  /** "" when it was not searched: the user already has the film in a 2160p Remux. */
-  checkedAt: string
-  /** Resolution and type of the best of the user's uploads of the film. */
-  mine: string
-  mineType: string
-  /** The release found is better than the user's: a better type, or the same type in a higher resolution. */
-  better: boolean
-}
-
-/** The daily search of the best resolutions with Prowlarr. */
-export type BestState = {
-  running: boolean
-  lastRunAt: string | null
-  lastResult: string
-  lastError: string
-  nextRunAt: string | null
-  done: number
-  total: number
-  /** How often each film is searched again ("7d"). */
-  recheck: string
 }
 
 export type ReleasesState = {
@@ -318,384 +280,6 @@ export type Releases = {
   releases: TrackerRelease[]
   /** Personal releases of bookrr missing from the uploads on the tracker. */
   notOnTracker: { hash: string; name: string; tracker: string }[]
-  /** Null when Prowlarr is not configured. */
-  best: BestState | null
-}
-
-/**
- * How a season, or a film of a saga or a collection, stands in one of the user's qualities. banned: uploaded by others
- * in this quality, but only by release groups the user banned (still missing, with less priority).
- */
-/** Where a film of the release plan stands. */
-export type PlanStatus = "todo" | "doing" | "downloaded" | "done" | "dropped"
-
-/** A film the user plans to release, from TMDB. */
-export type PlanEntry = {
-  id: number
-  tmdbId: number
-  imdbId: number
-  title: string
-  originalTitle: string
-  /** "1999-03-31", "" when unknown. */
-  releaseDate: string
-  posterPath: string
-  status: PlanStatus
-  /** Where it was added from: "" by hand, "saga:collection:119", "list:mdblist:user/slug". */
-  source: string
-  /** Name of the saga or list it was added from. */
-  sourceTitle: string
-  note: string
-  /** The upload of the user that completed it, 0 if none. */
-  releaseId: number
-  createdAt: string
-  doneAt: string | null
-  /** When its .torrent files were complete on a client; null if never, or not since they were last sent. */
-  downloadedAt: string | null
-  /** The film's version for its release name on Wayfinderr (Extended, Director's Cut…): null not chosen, "" none. */
-  version: string | null
-}
-
-/** A .torrent of a film of the plan on a client, as its last read found it. */
-export type PlanDownload = { clientId: number; clientName: string; state: string; progress: number; seenAt: string }
-
-/** A .torrent file loaded on a film of the plan: one, or two for a release merged from two sources. */
-export type PlanTorrent = {
-  /** 1 or 2. */
-  position: number
-  /** v1 info hash: the hash of the torrent on the clients. */
-  hash: string
-  name: string
-  size: number
-  /** What to take from it ("video", "audio ITA"…), "" if none. */
-  label: string
-  /** The client it was last sent to, 0 if never. */
-  sentClientId: number
-  sentClientName: string
-  sentAt: string | null
-  createdAt: string
-  /** Where it is on the clients. */
-  downloads: PlanDownload[]
-  /** Sent, but the client no longer has it. */
-  gone: boolean
-  /** Sent to the Wayfinderr of this client as the source .torrent of the film (0 and null if not yet). */
-  wayfinderrClientId: number
-  wayfinderrClientName: string
-  wayfinderrAt: string | null
-  /** Why the last try to send it to Wayfinderr failed. */
-  wayfinderrError: string
-  /** The film was released: bookrr dropped the file, it is on Wayfinderr. */
-  dropped: boolean
-}
-
-/** How the .torrent files of a film are sent to a client; the empty options leave the client's defaults. */
-export type PlanSendInput = {
-  /** 0 or none for the default client of the plan. */
-  clientId?: number
-  /** The positions of the torrents to send, none for all. */
-  positions?: number[]
-  category?: string
-  /** Comma separated. */
-  tags?: string
-  savePath?: string
-}
-
-export type PlanSendResult = {
-  client: string
-  results: { position: number; name: string; ok: boolean; already: boolean; error: string }[]
-  /** The pair of the two torrents of a merge on Wayfinderr, planned as they were sent; null if none. */
-  merge: PlanMerge | null
-}
-
-/**
- * The pair of the two .torrent files of a merge, planned on the Wayfinderr of a client: Wayfinderr holds the two
- * files as they arrive and pairs them once both are there.
- */
-export type PlanMerge = {
-  clientId: number
-  clientName: string
-  /** The plan on Wayfinderr, "" if not planned yet (error says why). */
-  planId: string
-  /** As Wayfinderr says (WAITING, PAIRED, ERROR); GONE once it no longer has it, REMOVED by the user, "" not planned. */
-  status: "" | "WAITING" | "PAIRED" | "ERROR" | "GONE" | "REMOVED"
-  /** The pair Wayfinderr created, once PAIRED. */
-  pairId: string
-  /** What Wayfinderr says of an ERROR. */
-  message: string
-  /** Why the last try of bookrr failed. */
-  error: string
-  plannedAt: string | null
-  checkedAt: string | null
-  updatedAt: string
-  /** The film's version the pair was last planned with, null if none was sent. */
-  version: string | null
-}
-
-/** An upload of the user of a film of the plan, still on the tracker. */
-export type PlanUpload = { id: number; name: string; url: string; quality: string }
-
-export type PlanItem = PlanEntry & {
-  /** Out on the day: the films not out yet are not searched. */
-  released: boolean
-  /** The best release found with Prowlarr, null when not searched yet. */
-  best: BestResolution | null
-  /** Being searched on Prowlarr now. */
-  searching: boolean
-  uploads: PlanUpload[]
-  /** Torrents of others on the tracker, from the last check of sagas and lists. */
-  others: GapRef[]
-  /** The film on the tracker, "" without tracker. */
-  trackerUrl: string
-  /** The .torrent files loaded on the film, by position. */
-  torrents: PlanTorrent[]
-  /** The pair of the two torrents of a merge on Wayfinderr, null if none. */
-  merge: PlanMerge | null
-  /** The version its .torrent files or its best release say, "" none: only offered. */
-  suggestedVersion: string
-}
-
-export type Plan = {
-  /** Films can be added (a TMDB key is set). */
-  enabled: boolean
-  disabledReason: string
-  /** The films are searched on Prowlarr. */
-  searchEnabled: boolean
-  searchDisabledReason: string
-  best: BestState | null
-  entries: PlanItem[]
-}
-
-/** A full disc of a film of the plan found with Prowlarr. */
-export type PlanDisc = {
-  id: string
-  title: string
-  indexer: string
-  /** The page of the release on its indexer. */
-  url: string
-  size: number
-  seeders: number
-  resolution: string
-  /** "2160p Full Disc DV HDR ITA ENG" */
-  quality: string
-  /** Its .torrent can be loaded on the plan: false for a magnet link only. */
-  loadable: boolean
-}
-
-/** The last search of the full discs of a film of the plan (kept until bookrr restarts). */
-export type PlanDiscs = {
-  searching: boolean
-  /** "" when not searched yet. */
-  checkedAt: string
-  /** Why the last search failed; the discs are those of the one before. */
-  error: string
-  /** Best first: resolution, then seeders. */
-  discs: PlanDisc[]
-}
-
-export type PlanLookup = { movie: PlanEntry; inPlan: number }
-export type PlanBulkResult = { added: PlanEntry[]; skipped: number; errors: string[] }
-export type PlanSource = { source: string; sourceTitle: string }
-
-export type GapState = "mine" | "available" | "banned" | "other_quality" | "absent"
-
-/** Quality of a release: type, resolution, HDR formats and audio languages. */
-export type Quality = {
-  key: string
-  /** "2160p WEB-DL DV HDR ITA ENG" */
-  label: string
-  type: string
-  resolution: string
-  hdr: string[]
-  langs: string[]
-}
-
-/** A torrent on the tracker, with its release group ("" if the name has none) and whether the user banned it. */
-export type GapRef = { id: number; name: string; url: string; quality: string; mine: boolean; group: string; banned: boolean }
-
-/** A torrent that holds a part, with its quality. */
-export type GapVersion = GapRef & { q: Quality }
-
-/** The user's choice on a cell or a part. */
-export type GapMarkState = "" | "accepted" | "ignored" | "complete"
-
-export type GapCell = {
-  /** Number of the season, or of the film in the saga (GapUnit.number). */
-  unit: number
-  state: GapState
-  /** In this quality for mine/available, in the other qualities for other_quality. */
-  torrents: GapRef[]
-  /** Labels of the qualities found, for other_quality. */
-  qualities: string[]
-  mark: GapMarkState
-  /** The torrent of others accepted, for mark "accepted". */
-  accepted: number
-  /** The row the choice was made for, "" if for every row. */
-  markQuality: string
-}
-
-export type GapRow = {
-  quality: Quality
-  cells: GapCell[]
-  missing: number
-  available: number
-  otherQuality: number
-  absent: number
-  banned: number
-  /** Hidden by the user: it does not count. */
-  hidden: boolean
-}
-
-/** How a part stands against the minimum quality, whatever the rows (banned: only by banned groups). */
-export type GapPartState = "mine" | "available" | "banned" | "below" | "absent"
-
-/** A season, or a film, in the view by part. */
-export type GapPart = {
-  unit: number
-  state: GapPartState
-  /**
-   * The user's best version reaching the minimum, else the best of others that does (of banned groups last), else
-   * the best of all.
-   */
-  best: GapVersion | null
-  mark: GapMarkState
-  accepted: number
-  /** The part's own minimum quality, used instead of the group's; null for none. */
-  threshold: GapThreshold | null
-}
-
-/** The lowest quality a part counts as present in; "" for any. */
-export type GapThreshold = { type: string; resolution: string; lang: string }
-
-/** Options of the view by part, for one kind of check. */
-export type GapPrefs = GapThreshold & {
-  /** What others uploaded counts as present. */
-  othersCount: boolean
-}
-
-/**
- * A season of a series, or a film of a saga (numbered in order of release) or of a collection (in the order of the
- * list), with its TMDB id.
- */
-export type GapUnit = {
-  number: number
-  name: string
-  airDate: string
-  episodes: number
-  tmdbId?: number
-  /** Stays the same across checks: TMDB id of a film, number of a season. */
-  id: number
-  /** Every torrent that holds it, best first (empty for results of an older check). */
-  versions: GapVersion[]
-}
-
-export type GapKind = "series" | "saga" | "list"
-
-/**
- * A series the user uploaded at least a season pack of, with its seasons in each of their qualities,
- * a saga the user uploaded at least a film of, with its films, or a collection the user follows
- * (a list of films on MDBList), with its films even if the user has none of them.
- */
-export type GapGroup = {
-  kind: GapKind
-  key: string
-  title: string
-  year: string
-  /** Of the series, or of the saga (TMDB collection); 0 for collections. */
-  tmdbId: number
-  tvdbId: number
-  /** unverifiable: no TMDB id, or unknown to TMDB. */
-  status: "ok" | "unverifiable"
-  note: string
-  /** The series or the saga on the tracker; "" for collections. */
-  searchUrl: string
-  /** The list on MDBList, for collections. */
-  sourceUrl?: string
-  units: GapUnit[]
-  rows: GapRow[]
-  /** The user's uploads of the series or the saga. */
-  mine: GapRef[]
-  missing: number
-  available: number
-  otherQuality: number
-  absent: number
-  banned: number
-  checkedAt: string
-  hidden: boolean
-  /** Marked complete (and no part came out since). */
-  completed: boolean
-  /** The minimum quality used, and whether it is this group's own. */
-  threshold: GapThreshold
-  customThreshold: boolean
-  /** The view by part, null for results of an older check (stale). */
-  parts: GapPart[] | null
-  partTotals: { missing: number; available: number; banned: number; below: number; absent: number }
-  stale: boolean
-}
-
-/** A choice of the user on a series, a saga or a collection. */
-export type GapMarkInput = {
-  group: string
-  action: "hide" | "complete" | "accept" | "ignore" | "threshold"
-  /** Key of the quality row; "" for the whole group, or every row. */
-  quality?: string
-  /** GapUnit.id; for "threshold", the part with a minimum of its own (none for the whole group). */
-  unit?: number
-  torrent?: number
-  threshold?: GapThreshold
-}
-
-export type MissingCheckState = {
-  running: boolean
-  lastRunAt: string | null
-  lastResult: string
-  lastError: string
-  nextRunAt: string | null
-  /** What the running check is reading: series, then films, then sagas, then collections. */
-  phase: "" | "series" | "movies" | "sagas" | "lists"
-  /** Read so far in this phase, out of total. */
-  done: number
-  total: number
-}
-
-type MissingCheck = {
-  /** A UNIT3D tracker and a TMDB key are configured. */
-  enabled: boolean
-  /** Why it is off, when it is. */
-  disabledReason: string
-  state: MissingCheckState | null
-  /** End of the last complete check. */
-  checkedAt: string | null
-  /** Time of the nightly check, "04:00". */
-  checkAt: string
-  prefs: GapPrefs
-  /** Release groups the user does not want, for every kind of check. */
-  bannedGroups: string[]
-  /** Types from best to worst, and resolutions, for the minimum quality. */
-  types: string[]
-  resolutions: string[]
-}
-
-export type MissingSeries = MissingCheck & { series: GapGroup[] }
-export type MissingSagas = MissingCheck & { sagas: GapGroup[] }
-
-/** A collection the user follows: a list of films on MDBList. */
-export type GapListSource = {
-  id: number
-  source: "mdblist"
-  /** "user/slug" */
-  path: string
-  title: string
-  /** The list on MDBList. */
-  url: string
-  createdAt: string
-}
-
-export type MissingLists = MissingCheck & {
-  lists: GapGroup[]
-  /** Every collection followed, checked or not yet. */
-  sources: GapListSource[]
-  /** An MDBList key is configured (and the check is on). */
-  listsEnabled: boolean
-  listsDisabledReason: string
 }
 
 export type Info = {
@@ -720,14 +304,10 @@ export type Settings = {
   archiveMinCompleted: number
   /** …for this many days in a row (0 = at once). */
   archiveDays: number
-  /** The client the .torrent files of the plan are sent to without asking; 0 asks every time. */
-  planClientId: number
-  /** The plan and the missing films moved to Wayfinderr: nothing of theirs runs, their pages are read only (#109). */
-  planMoved: boolean
 }
 
 /** Group of the options of the configuration, as shown in the settings. */
-export type ConfigGroup = "general" | "unit3d" | "missing" | "prowlarr" | "arr"
+export type ConfigGroup = "general" | "unit3d" | "arr"
 
 /** An option of the configuration that can be set from the web UI, unless its environment variable is set. */
 export type ConfigOption = {
@@ -750,7 +330,7 @@ export type ConfigOption = {
 export type ConfigValues = Record<string, string | null>
 
 /** Services whose connection can be tried from the settings. */
-export type ConfigService = "unit3d" | "tmdb" | "mdblist" | "prowlarr" | "radarr" | "sonarr"
+export type ConfigService = "unit3d" | "radarr" | "sonarr"
 
 export type SyncState = {
   running: boolean
@@ -878,10 +458,6 @@ export type ClientInput = {
   password?: string
   skipTlsVerify: boolean
   enabled: boolean
-  /** "" for none. */
-  wayfinderrUrl: string
-  /** Undefined keeps the stored one. */
-  wayfinderrApiKey?: string
 }
 
 export type ResolveInput = {
@@ -991,8 +567,6 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 const enc = encodeURIComponent
 
-const gapPath: Record<GapKind, string> = { series: "series", saga: "sagas", list: "lists" }
-
 export const api = {
   info: () => request<Info>("GET", "/api/info"),
 
@@ -1034,50 +608,6 @@ export const api = {
   addAdoption: (hash: string, a: AdoptionInput) => request<Torrent>("POST", `/api/torrents/${enc(hash)}/adoptions`, a),
   deleteAdoption: (id: number) => request<void>("DELETE", `/api/adoptions/${id}`),
 
-  plan: () => request<Plan>("GET", "/api/plan"),
-  /** Reads a film from TMDB, by id, link or IMDb id, before adding it. */
-  lookupPlan: (q: string) => request<PlanLookup>("GET", `/api/plan/lookup?q=${enc(q)}`),
-  addPlan: (tmdb: string, note = "", from?: PlanSource) => request<PlanEntry>("POST", "/api/plan", { tmdb, note, ...from }),
-  addPlanBulk: (tmdbIds: number[], from: PlanSource) =>
-    request<PlanBulkResult>("POST", "/api/plan/bulk", { tmdbIds, ...from }),
-  updatePlan: (id: number, p: { status?: PlanStatus; note?: string; version?: string | null }) =>
-    request<PlanEntry>("PATCH", `/api/plan/${id}`, p),
-  deletePlan: (id: number) => request<void>("DELETE", `/api/plan/${id}`),
-  /** Searches the best version of the film on Prowlarr now, in the background. */
-  searchPlan: (id: number) => request<{ searching: boolean }>("POST", `/api/plan/${id}/search`),
-  /** The last search of the full discs of the film. */
-  planDiscs: (id: number) => request<PlanDiscs>("GET", `/api/plan/${id}/discs`),
-  /** Searches the full discs of the film on Prowlarr, in the background. */
-  searchPlanDiscs: (id: number) => request<PlanDiscs>("POST", `/api/plan/${id}/discs`),
-  /** Loads the .torrent of a full disc found, through Prowlarr, at the first free position. */
-  loadPlanDisc: (id: number, disc: string) =>
-    request<PlanTorrent>("POST", `/api/plan/${id}/discs/${enc(disc)}/load`),
-  /** Loads a .torrent file on a film of the plan: at the first free position, or replacing the one at position. */
-  uploadPlanTorrent: (id: number, file: File, label = "", position?: number) => {
-    const form = new FormData()
-    form.append("file", file)
-    if (label.trim()) form.append("label", label.trim())
-    return position
-      ? request<PlanTorrent>("PUT", `/api/plan/${id}/torrents/${position}`, form)
-      : request<PlanTorrent>("POST", `/api/plan/${id}/torrents`, form)
-  },
-  updatePlanTorrent: (id: number, position: number, label: string) =>
-    request<PlanTorrent>("PATCH", `/api/plan/${id}/torrents/${position}`, { label }),
-  /** Removes a .torrent from the film (not from the clients). */
-  /** Sends a .torrent of the plan to the Wayfinderr of a client (0: the one it was sent to or is on). */
-  sendPlanTorrentToWayfinderr: (id: number, position: number, clientId = 0) =>
-    request<PlanTorrent>("POST", `/api/plan/${id}/torrents/${position}/wayfinderr`, { clientId }),
-  deletePlanTorrent: (id: number, position: number) => request<void>("DELETE", `/api/plan/${id}/torrents/${position}`),
-  planTorrentFileUrl: (id: number, position: number) => `/api/plan/${id}/torrents/${position}/file`,
-  /** Sends the .torrent files of a film to a client, to download them. */
-  sendPlanTorrents: (id: number, p: PlanSendInput) => request<PlanSendResult>("POST", `/api/plan/${id}/torrents/send`, p),
-  /** Plans the pair of the two torrents of a film on Wayfinderr, also again (0: the client they are on). */
-  planMerge: (id: number, clientId = 0) => request<PlanMerge>("POST", `/api/plan/${id}/merge-plan`, { clientId }),
-  /** Removes the pair from Wayfinderr: it is not planned again by itself. */
-  removeMerge: (id: number) => request<PlanMerge>("DELETE", `/api/plan/${id}/merge-plan`),
-  /** Asks Wayfinderr to create again the pair of a plan in error. */
-  pairMergeAgain: (id: number) => request<PlanMerge>("POST", `/api/plan/${id}/merge-plan/pair`),
-
   releases: () => request<Releases>("GET", "/api/releases"),
   /** Starts reading the uploads on the tracker now, in the background. */
   syncReleases: () => request<ReleasesState>("POST", "/api/releases/sync"),
@@ -1094,20 +624,6 @@ export const api = {
       "/api/releases/unflag",
       hashes === "all" ? { all: true } : { hashes }
     ),
-
-  missingSeries: () => request<MissingSeries>("GET", "/api/missing/series"),
-  missingSagas: () => request<MissingSagas>("GET", "/api/missing/sagas"),
-  missingLists: () => request<MissingLists>("GET", "/api/missing/lists"),
-  /** Follows a list of films on MDBList (its address) and checks it now. */
-  addGapList: (url: string) => request<GapListSource>("POST", "/api/missing/lists/sources", { url }),
-  removeGapList: (id: number) => request<void>("DELETE", `/api/missing/lists/sources/${id}`),
-  /** Starts the check of the missing seasons and films now, in the background. */
-  checkMissing: () => request<MissingCheckState>("POST", "/api/missing/check"),
-  saveBannedGroups: (groups: string[]) =>
-    request<{ groups: string[] }>("PUT", "/api/missing/banned-groups", { groups }),
-  saveMissingPrefs: (kind: GapKind, p: GapPrefs) => request<GapPrefs>("PUT", `/api/missing/${gapPath[kind]}/prefs`, p),
-  setGapMark: (kind: GapKind, m: GapMarkInput) => request<unknown>("POST", `/api/missing/${gapPath[kind]}/marks`, m),
-  removeGapMark: (kind: GapKind, m: GapMarkInput) => request<void>("DELETE", `/api/missing/${gapPath[kind]}/marks`, m),
 
   alerts: (open = true) => request<Alert[]>("GET", `/api/alerts?open=${open ? 1 : 0}`),
   resolveAlert: (id: number, r: ResolveInput) => request<void>("POST", `/api/alerts/${id}/resolve`, r),
@@ -1157,8 +673,6 @@ export const api = {
       error?: string
       version?: string
       torrents?: number
-      /** The client's Wayfinderr, when it has one. */
-      wayfinderr: { ok: boolean; user?: string; error?: string } | null
     }>("POST", "/api/clients/test", c),
 
   config: () => request<{ options: ConfigOption[] }>("GET", "/api/config"),
@@ -1170,9 +684,6 @@ export const api = {
   settings: () => request<Settings>("GET", "/api/settings"),
   /** Options left out keep their value. */
   saveSettings: (st: Partial<Settings>) => request<Settings>("PUT", "/api/settings", st),
-  setPlanMoved: (moved: boolean) => request<{ moved: boolean }>("PUT", "/api/settings/plan-moved", { moved }),
-  /** The plan and the missing films as JSON, for Wayfinderr to import (#109). */
-  exportPlanUrl: "/api/export/plan",
 
   syncState: () => request<SyncState>("GET", "/api/sync"),
   syncNow: () => request<{ result: string }>("POST", "/api/sync"),

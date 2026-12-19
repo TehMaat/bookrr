@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { api, type PlanTorrent } from "@/lib/api"
+import { api } from "@/lib/api"
 import { t } from "@/lib/i18n"
 
 export const keys = {
@@ -16,17 +16,8 @@ export const keys = {
   settings: ["settings"] as const,
   config: ["config"] as const,
   releases: ["releases"] as const,
-  missingSeries: ["missing-series"] as const,
-  missingSagas: ["missing-sagas"] as const,
-  missingLists: ["missing-lists"] as const,
   logFiles: ["log-files"] as const,
-  plan: ["plan"] as const,
-  planDiscs: (id: number) => ["plan", id, "discs"] as const,
 }
-
-/** Being downloaded, or sent and not listed by the client yet. */
-export const torrentPending = (item: PlanTorrent) =>
-  (item.downloads.length > 0 && !item.downloads.some((d) => d.progress >= 1)) || (!!item.sentAt && item.downloads.length === 0 && !item.gone)
 
 export const useTorrents = () => useQuery({ queryKey: keys.torrents, queryFn: api.torrents, refetchInterval: 30_000 })
 export const useAlerts = (open = true) =>
@@ -45,35 +36,6 @@ export const useReleases = () =>
     queryFn: api.releases,
     // Poll quickly while the tracker is being read.
     refetchInterval: (q) => (q.state.data?.state?.running ? 3_000 : 30_000),
-  })
-export const useMissingSeries = () =>
-  useQuery({
-    queryKey: keys.missingSeries,
-    queryFn: api.missingSeries,
-    refetchInterval: (q) => (q.state.data?.state?.running ? 3_000 : 60_000),
-  })
-export const useMissingSagas = () =>
-  useQuery({
-    queryKey: keys.missingSagas,
-    queryFn: api.missingSagas,
-    refetchInterval: (q) => (q.state.data?.state?.running ? 3_000 : 60_000),
-  })
-export const useMissingLists = () =>
-  useQuery({
-    queryKey: keys.missingLists,
-    queryFn: api.missingLists,
-    refetchInterval: (q) => (q.state.data?.state?.running ? 3_000 : 60_000),
-  })
-export const usePlan = () =>
-  useQuery({
-    queryKey: keys.plan,
-    queryFn: api.plan,
-    // Poll quickly while films are being searched or their torrents downloaded.
-    refetchInterval: (q) => {
-      const d = q.state.data
-      if (d?.entries.some((e) => e.searching) || d?.best?.running) return 3_000
-      return d?.entries.some((e) => e.torrents.some(torrentPending)) ? 10_000 : 60_000
-    },
   })
 export const useLogFiles = () => useQuery({ queryKey: keys.logFiles, queryFn: api.logFiles, refetchInterval: 60_000 })
 export const useSyncState = () => useQuery({ queryKey: keys.sync, queryFn: api.syncState, refetchInterval: 5_000 })

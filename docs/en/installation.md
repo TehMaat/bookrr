@@ -10,7 +10,7 @@ curl -O https://raw.githubusercontent.com/TehMaat/bookrr/main/docker-compose.yml
 docker compose up -d
 ```
 
-Open `http://SERVER-IP:8080`, go to **Clients** and add your qBittorrent clients (Web UI address, username and password). The tracker, TMDB, MDBList and Prowlarr are connected from **Settings** (⚙️ at the bottom left). Everything is saved in `./data`.
+Open `http://SERVER-IP:8080`, go to **Clients** and add your qBittorrent clients (Web UI address, username and password). The tracker, Radarr and Sonarr are connected from **Settings** (⚙️ at the bottom left). Everything is saved in `./data`.
 
 ## Docker run
 

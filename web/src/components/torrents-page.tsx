@@ -5,7 +5,6 @@ import {
   ArrowUp,
   ChevronLeft,
   ChevronRight,
-  CircleArrowUp,
   CheckCheck,
   CloudUpload,
   Copy,
@@ -44,7 +43,7 @@ import { ColumnPicker, useHiddenColumns } from "@/components/column-picker"
 import { ImportDialog } from "@/components/import-dialog"
 import { NavbarStats, StatCard } from "@/components/navbar-stats"
 import { NeverArchiveBar, PickBox, usePicker } from "@/components/never-archive"
-import { BestBadge, bestKind, ReleaseStatusBadge, RemovedBadge } from "@/components/release-badges"
+import { ReleaseStatusBadge, RemovedBadge } from "@/components/release-badges"
 import { canRemoveDuplicate, RemoveFromClientDialog } from "@/components/remove-from-client-dialog"
 import {
   ArchivableBadge,
@@ -78,13 +77,13 @@ import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { api, type Alert, type Location, type ReleaseStatus, type Torrent, type TrackerRelease } from "@/lib/api"
-import { formatBytes, formatDate, formatDay, formatRelative, formatState, formatUnix, isDownloading } from "@/lib/format"
+import { formatBytes, formatDate, formatDay, formatState, formatUnix, isDownloading } from "@/lib/format"
 import { useAction, useAdopters, useClients, useDisks, useInfo, useReleases, useTorrents } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { t, tn, tr } from "@/lib/i18n"
 
 /** The counters on top, each a filter: besides "all", the torrents with something to do. "dead" needs the tracker. */
-const torrentFilters = ["all", "duplicate", "missing", "dead", "archivable", "better"] as const
+const torrentFilters = ["all", "duplicate", "missing", "dead", "archivable"] as const
 type Filter = (typeof torrentFilters)[number]
 type SortKey = "name" | "size" | "date" | "seeders" | "completed" | "archivable" | "status"
 /** The names of the sort keys, in the Sort panel. */
@@ -103,7 +102,7 @@ const archivableSort: SortBy<SortKey> = [
   { key: "seeders", desc: true },
 ]
 /** The columns that can be hidden. */
-type Col = "size" | "location" | "type" | "best" | "uploaded" | "peers" | "archivable"
+type Col = "size" | "location" | "type" | "uploaded" | "peers" | "archivable"
 
 const PAGE_SIZE = 50
 
@@ -117,7 +116,6 @@ const noFilters = {
   download: [] as string[],
   type: [] as string[],
   resolution: [] as string[],
-  best: [] as string[],
   date: noRange,
   seeders: noRange,
   completed: noRange,
@@ -149,7 +147,6 @@ const colFilters: Record<Col, (keyof typeof noFilters)[]> = {
   size: ["size"],
   location: ["where"],
   type: ["type", "resolution"],
-  best: ["best"],
   uploaded: ["date"],
   peers: ["seeders", "completed"],
   archivable: ["archivable", "archivableDays"],
@@ -207,8 +204,6 @@ function matches(x: Row, f: Filter) {
       return !!r && !r.removedAt && r.seeders === 0
     case "archivable":
       return !!archivableOf(x)?.archivable
-    case "better":
-      return !!r?.best?.better
   }
 }
 
@@ -324,7 +319,6 @@ export function TorrentsPage({
   }
 
   const tracker = releases.data
-  const best = tracker?.best ?? null
   const allTorrents = useMemo(() => torrents.data ?? [], [torrents.data])
   const allReleases = useMemo(() => tracker?.releases ?? [], [tracker])
   // With no tracker, and no uploads read before, the columns and the counters of the uploads would stay empty.
@@ -369,8 +363,6 @@ export function TorrentsPage({
       if (!optionsMatch(cf.download, item?.locations.some(isDownloading) ? "yes" : "no")) return false
       if (!optionsMatch(cf.type, r?.type ?? "")) return false
       if (!optionsMatch(cf.resolution, r?.resolution ?? "")) return false
-      const kind = bestKind(r?.best)
-      if (!optionsMatch(cf.best, ...(kind ? [kind] : []))) return false
       if (!dateMatch(r?.createdAt, cf.date)) return false
       // Torrents that are not uploads have no counters: a bound leaves them out.
       const peers = peersOf(x)
@@ -426,7 +418,6 @@ export function TorrentsPage({
     { id: "size", label: t("Size") },
     { id: "location", label: t("Location") },
     ...(hasTracker ? [{ id: "type" as const, label: t("Type") }] : []),
-    ...(best ? [{ id: "best" as const, label: t("Max") }] : []),
     ...(hasTracker ? [{ id: "uploaded" as const, label: t("Uploaded") }] : []),
     { id: "peers", label: t("Seeds / Completed") },
     { id: "archivable", label: t("Archivable") },
@@ -479,7 +470,6 @@ export function TorrentsPage({
     { key: "missing", label: t("To locate"), icon: TriangleAlert, tone: "text-amber-600 dark:text-amber-400" },
     ...(hasTracker ? [{ key: "dead" as const, label: t("Dead"), icon: Skull, tone: "text-destructive" }] : []),
     { key: "archivable", label: t("Archivable"), icon: Archive, tone: archivableTone },
-    ...(best ? [{ key: "better" as const, label: t("Upgradable"), icon: CircleArrowUp, tone: "text-amber-600 dark:text-amber-400" }] : []),
   ]
   const stats = counters.filter((s) => s.key === "all" || s.key === filter || counts[s.key] > 0)
 
@@ -671,36 +661,6 @@ export function TorrentsPage({
                         options={resolutions.map((item) => ({ value: item, label: item }))}
                         value={cf.resolution}
                         onChange={(v) => columns.set("resolution", v)}
-                      />
-                    </ColumnFilter>
-                  </div>
-                </TableHead>
-              )}
-              {show("best") && best && (
-                <TableHead className="hidden xl:table-cell">
-                  <div className="flex items-center gap-1">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span>{t("Max")}</span>
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-sm">
-                        {t("The best existing version of each film, in any language, searched with Prowlarr once a day (each film every")} {best.recheck}{t("): the type counts first (Remux > Encode > WEB-DL > WEBRip > HDTV), then the resolution, so a 1080p Remux beats a 2160p WEB-DL.")}{" "}
-                        {best.running
-                          ? `Searching: ${best.done} of ${best.total} films.`
-                          : best.lastRunAt
-                            ? t("Last search {value}: {lastResult}.", { value: formatRelative(best.lastRunAt), lastResult: best.lastResult })
-                            : t("First search {value}.", { value: formatRelative(best.nextRunAt) })}
-                      </TooltipContent>
-                    </Tooltip>
-                    <ColumnFilter label={t("Max")} active={isActive(cf.best)} onClear={() => columns.clear("best")}>
-                      <OptionsFilter
-                        options={[
-                          { value: "better", label: t("Exists in a better version") },
-                          { value: "max", label: t("You have the best") },
-                          { value: "none", label: t("Not found") },
-                        ]}
-                        value={cf.best}
-                        onChange={(v) => columns.set("best", v)}
                       />
                     </ColumnFilter>
                   </div>
@@ -920,11 +880,6 @@ export function TorrentsPage({
                         ) : (
                           <Dash />
                         )}
-                      </TableCell>
-                    )}
-                    {show("best") && best && (
-                      <TableCell className="hidden xl:table-cell">
-                        <BestBadge b={r?.best} />
                       </TableCell>
                     )}
                     {show("uploaded") && (

@@ -147,19 +147,6 @@ func (h *History) sync(ctx context.Context) (string, error) {
 	if added > 0 {
 		parts = append(parts, fmt.Sprintf("%d new", added))
 	}
-	// Moved to Wayfinderr (issue #109): it reads these releases from GET /api/releases.
-	moved, err := h.store.PlanMoved(ctx)
-	if err != nil {
-		return strings.Join(parts, ", "), err
-	}
-	if moved {
-		// nothing of the plan to complete here
-	} else if done, err := CompletePlan(ctx, h.store, rows); err != nil {
-		return strings.Join(parts, ", "), fmt.Errorf("release plan: %w", err)
-	} else if done > 0 {
-		parts = append(parts, fmt.Sprintf("%d plan films done", done))
-	}
-
 	hashed, failed, herr := h.fetchHashes(ctx, byID)
 	if hashed > 0 {
 		parts = append(parts, fmt.Sprintf("%d hashes computed", hashed))

@@ -16,8 +16,7 @@ L'interfaccia è in inglese: nelle guide i nomi di pagine, pulsanti e filtri son
 | [Client, duplicati e segnalazioni](clients-and-alerts.md) | sincronizzazione, duplicati, release rimosse, spostamenti e adozioni, adottatori, webhook di rimozione |
 | [Archivi](archives.md) | dischi e QR code, dati SMART, archivi su cloud S3, lettura del listing di un disco (con Radarr e Sonarr), import da CSV |
 | [Tracker](tracker.md) | ricerca degli hash su UNIT3D, storico release, release archiviabili |
-| [Risoluzione massima e piano release](prowlarr-and-plan.md) | la versione migliore che esiste dei tuoi film, con Prowlarr, e i film da rilasciare |
-| [Stagioni e film mancanti](missing.md) | serie, saghe, collezioni, viste, qualità minima, scelte, gruppi bannati |
+| [Spostati in Wayfinderr](missing.md) | stagioni e film mancanti, risoluzione massima, piano release: da bookrr 1.0 in Wayfinderr |
 | [Log](logs.md) | file di log e pagina Logs |
 | [API](api.md) | l'API REST |
 | [Sviluppo](development.md) | compilazione, test, demo e screenshot, struttura del progetto, versioni |
@@ -25,7 +24,7 @@ L'interfaccia è in inglese: nelle guide i nomi di pagine, pulsanti e filtri son
 
 ## L'interfaccia
 
-Il menu a sinistra ha una pagina per ogni parte di bookrr; i contatori in cima a una pagina filtrano il suo elenco. In **Torrent**, oltre a *Totale*, sono i torrent con qualcosa da fare (*Doppioni*, *Da localizzare*, *Morti*, *Archiviabili*, *Migliorabili*) e compaiono solo quando ce ne sono; dove sta un torrent, o il suo stato, lo filtri dalla colonna **Posizione** (anche *Qualsiasi client*, *Qualsiasi disco*, *Qualsiasi adottante*) e dalla colonna **Stato**. ⚙️ in basso a sinistra apre **Impostazioni**, 🎨 sceglie il colore del logo e dei pulsanti (il colore di una spada laser, ricordato dal browser), ☀️ il tema chiaro, scuro o di sistema.
+Il menu a sinistra ha una pagina per ogni parte di bookrr; i contatori in cima a una pagina filtrano il suo elenco. In **Torrent**, oltre a *Totale*, sono i torrent con qualcosa da fare (*Doppioni*, *Da localizzare*, *Morti*, *Archiviabili*) e compaiono solo quando ce ne sono; dove sta un torrent, o il suo stato, lo filtri dalla colonna **Posizione** (anche *Qualsiasi client*, *Qualsiasi disco*, *Qualsiasi adottante*) e dalla colonna **Stato**. ⚙️ in basso a sinistra apre **Impostazioni**, 🎨 sceglie il colore del logo e dei pulsanti (il colore di una spada laser, ricordato dal browser), ☀️ il tema chiaro, scuro o di sistema.
 
 <p align="center">
   <img src="../img/logo/bookrr-viola.svg" alt="Viola" width="48">

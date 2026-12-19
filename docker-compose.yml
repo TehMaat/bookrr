@@ -37,18 +37,6 @@ services:
       # BOOKRR_UNIT3D_API_KEY: your-api-key
       # How often to read your uploads on the tracker again (min 15m)
       # BOOKRR_UNIT3D_RELEASES_INTERVAL: 6h
-      # TMDB API key (v3) or read access token (v4): with the UNIT3D tracker
-      # it enables the missing seasons and saga films (Missing page)
-      # BOOKRR_TMDB_API_KEY: your-tmdb-key
-      # MDBList API key (free): with TMDB it enables the collections to follow
-      # (lists of films, Missing page)
-      # BOOKRR_MDBLIST_API_KEY: your-mdblist-key
-      # Prowlarr: with the UNIT3D tracker it searches the best existing version
-      # of your uploaded films, by type and resolution (Releases page, Max column)
-      # BOOKRR_PROWLARR_URL: http://prowlarr:9696
-      # BOOKRR_PROWLARR_API_KEY: your-prowlarr-api-key
-      # How often to search each film again (min 1d)
-      # BOOKRR_PROWLARR_RECHECK: 7d
       # Radarr and Sonarr: the films and episodes archived from the listing of
       # a disk are deleted there (Disks page, Read a listing)
       # BOOKRR_RADARR_URL: http://radarr:7878
@@ -59,5 +47,3 @@ services:
       # BOOKRR_SONARR_LINK_URL: http://192.168.1.10:8989
       # BOOKRR_SONARR_URL: http://sonarr:8989
       # BOOKRR_SONARR_API_KEY: your-sonarr-api-key
-      # Time of the nightly missing seasons and films check (local time)
-      # BOOKRR_MISSING_CHECK_AT: "04:00"

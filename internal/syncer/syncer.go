@@ -161,56 +161,7 @@ func (s *Syncer) syncAll(ctx context.Context) (string, error) {
 	if err := s.store.RefreshArchivable(ctx); err != nil {
 		return "", err
 	}
-	downloaded, toWayfinderr, dropped, pairs, err := s.syncPlan(ctx)
-	if err != nil {
-		return "", err
-	}
 	result := fmt.Sprintf("%d clients synced, %d with errors, %d torrents, %d new alerts", ok, failed, total, alerts)
-	if downloaded > 0 {
-		result += fmt.Sprintf(", %d plan films downloaded", downloaded)
-	}
-	if toWayfinderr > 0 {
-		result += fmt.Sprintf(", %d .torrent files sent to Wayfinderr", toWayfinderr)
-	}
-	if dropped > 0 {
-		result += fmt.Sprintf(", %d released .torrent files dropped", dropped)
-	}
-	if pairs > 0 {
-		result += fmt.Sprintf(", %d merge pairs planned on Wayfinderr", pairs)
-	}
-	slog.Info("sync complete", "ok", ok, "failed", failed, "torrents", total, "removed", len(removed), "alerts", alerts,
-		"planDownloaded", downloaded)
+	slog.Info("sync complete", "ok", ok, "failed", failed, "torrents", total, "removed", len(removed), "alerts", alerts)
 	return result, nil
-}
-
-// syncPlan moves the release plan on after a sync of the clients, unless the
-// plan moved to Wayfinderr (issue #109): then it is left as it is.
-func (s *Syncer) syncPlan(ctx context.Context) (downloaded, toWayfinderr, dropped, pairs int, err error) {
-	moved, err := s.store.PlanMoved(ctx)
-	if err != nil || moved {
-		return 0, 0, 0, 0, err
-	}
-	// The films of the plan whose torrents are now complete.
-	downloaded, err = s.store.PromoteDownloadedPlan(ctx)
-	if err != nil {
-		return 0, 0, 0, 0, fmt.Errorf("release plan: %w", err)
-	}
-	// The .torrent files of the plan for the Wayfinderr of the clients: a
-	// Wayfinderr that does not answer never fails the sync.
-	toWayfinderr, dropped, err = Wayfinderr(ctx, s.store)
-	if err != nil {
-		if ctx.Err() != nil {
-			return 0, 0, 0, 0, err
-		}
-		slog.Error("plan torrents for Wayfinderr", "err", err)
-	}
-	// The pairs of the merge films on Wayfinderr: planned, read again.
-	pairs, err = MergePlans(ctx, s.store)
-	if err != nil {
-		if ctx.Err() != nil {
-			return 0, 0, 0, 0, err
-		}
-		slog.Error("merge pairs on Wayfinderr", "err", err)
-	}
-	return downloaded, toWayfinderr, dropped, pairs, nil
 }

@@ -30,7 +30,7 @@ func TestLogs(t *testing.T) {
 	log.Info("sync completato", "ok", 1)
 	log.Warn("client non raggiungibile", "client", "nas")
 
-	srv := New(config.Config{}, st, nil, nil, nil, nil, nil, nil, fstest.MapFS{}, "test")
+	srv := New(config.Config{}, st, nil, nil, nil, nil, fstest.MapFS{}, "test")
 	// Without log files.
 	h := srv.Handler()
 	var files struct {
