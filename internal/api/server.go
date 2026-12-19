@@ -179,6 +179,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/config/test", s.testConfig)
 	mux.HandleFunc("GET /api/settings", s.getSettings)
 	mux.HandleFunc("PUT /api/settings", s.saveSettings)
+	mux.HandleFunc("PUT /api/settings/plan-moved", s.setPlanMoved)
+	mux.HandleFunc("GET /api/export/plan", s.exportPublish)
 
 	mux.HandleFunc("GET /api/logs", s.readLogs)
 	mux.HandleFunc("GET /api/logs/files", s.logFiles)
@@ -191,7 +193,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/webhook/qbit", s.webhook)
 
 	mux.Handle("/", s.static())
-	return s.logging(s.auth(compress(mux)))
+	return s.logging(s.auth(compress(s.planMovedGuard(mux))))
 }
 
 // auth applies optional HTTP basic auth to everything except the health

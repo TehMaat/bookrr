@@ -2,6 +2,8 @@
 
 [Documentation](README.md) · [Italiano](../it/missing.md)
 
+> **Moving to Wayfinderr.** The release plan and the missing films are moving to [Wayfinderr](https://github.com/TehMaat/wayfinderr). In Settings → Plan, **Export plan and missing films** downloads them for Wayfinderr to import; then **Plan moved** stops them here and leaves their pages read only (see [API](api.md#move-to-wayfinderr)).
+
 With the UNIT3D tracker and `BOOKRR_TMDB_API_KEY` set, the **Missing** page tells you, in its **TV series** tab, for every series you uploaded at least one season of, **which seasons are missing** in your quality and whether others already uploaded them to the tracker; the **Sagas** tab does the same for the **films of the sagas** and the **Collections** tab for the lists of films you follow on MDBList. Without one of the keys the page is off and says what is missing.
 
 ![Missing seasons, by season](../img/screenshot/en/missing-series-light.png)

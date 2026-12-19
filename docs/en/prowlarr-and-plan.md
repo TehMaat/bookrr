@@ -2,6 +2,12 @@
 
 [Documentation](README.md) · [Italiano](../it/prowlarr-and-plan.md)
 
+> **Moving to Wayfinderr.** The release plan and the missing films are moving to [Wayfinderr](https://github.com/TehMaat/wayfinderr). In Settings → Plan, **Export plan and missing films** downloads them for Wayfinderr to import; then **Plan moved** stops them here and leaves their pages read only (see [API](api.md#move-to-wayfinderr)).
+
+![Settings, Plan tab: export and the Plan moved switch](../img/screenshot/en/settings-plan-light.png)
+
+![Plan page once moved to Wayfinderr](../img/screenshot/en/plan-moved-light.png)
+
 ## Max resolution
 
 With `BOOKRR_PROWLARR_URL` and `BOOKRR_PROWLARR_API_KEY` (and the UNIT3D tracker, where the films come from) the **Torrents** page gets the **Max** column: the best existing version of every film you uploaded, **in any language** (the audio in your language you add yourself with a mux). "Best" means the **type** first (Remux > Encode > WEB-DL > WEBRip > HDTV; a Full Disc of yours counts as a Remux), then the **resolution**: a 1080p Remux beats a 2160p WEB-DL. It shows:

@@ -131,7 +131,12 @@ func (f *Finder) Run(ctx context.Context) {
 			return
 		case <-t.C:
 		}
-		f.Check(ctx)
+		// Moved to Wayfinderr (issue #109): the searches run there.
+		if moved, err := f.store.PlanMoved(ctx); err == nil && moved {
+			slog.Info("Prowlarr searches skipped: the plan moved to Wayfinderr")
+		} else {
+			f.Check(ctx)
+		}
 		wait = 24 * time.Hour
 	}
 }

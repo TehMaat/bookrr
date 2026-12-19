@@ -2,6 +2,12 @@
 
 [Documentazione](README.md) · [English](../en/prowlarr-and-plan.md)
 
+> **Passaggio a Wayfinderr.** Il piano release e i film mancanti stanno passando a [Wayfinderr](https://github.com/TehMaat/wayfinderr). In Impostazioni → Piano, **Esporta piano e mancanti** li scarica perché Wayfinderr li importi; poi **Piano spostato** li ferma qui e lascia le loro pagine solo da guardare (vedi [API](api.md#spostamento-su-wayfinderr)).
+
+![Impostazioni, scheda Piano: esportazione e interruttore Piano spostato](../img/screenshot/it/settings-plan-light.png)
+
+![Pagina Piano spostata su Wayfinderr](../img/screenshot/it/plan-moved-light.png)
+
 ## Risoluzione massima
 
 Con `BOOKRR_PROWLARR_URL` e `BOOKRR_PROWLARR_API_KEY` (e il tracker UNIT3D, da cui vengono i film) la pagina **Torrent** ha la colonna **Max**: la versione migliore che esiste di ogni film che hai caricato, **in qualsiasi lingua** (l'audio nella tua lingua lo aggiungi tu con un mux). «Migliore» vuol dire prima il **tipo** (Remux > Encode > WEB-DL > WEBRip > HDTV; un tuo Full Disc conta come un Remux), poi la **risoluzione**: un 1080p Remux batte un 2160p WEB-DL. Mostra:

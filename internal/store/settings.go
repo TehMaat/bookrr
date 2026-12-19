@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"strconv"
 	"strings"
@@ -21,6 +22,10 @@ type Settings struct {
 	// The client the .torrent files of the plan are sent to without asking;
 	// 0 asks every time.
 	PlanClientID int64 `json:"planClientId"`
+	// The plan and the missing films moved to Wayfinderr (issue #109): their
+	// jobs are off and their pages read only. Set apart (SetPlanMoved), not
+	// by SaveSettings.
+	PlanMoved bool `json:"planMoved"`
 }
 
 const (
@@ -29,6 +34,7 @@ const (
 	keyArchiveMinCompleted = "archive_min_completed"
 	keyArchiveDays         = "archive_days"
 	keyPlanClientID        = "plan_client_id"
+	keyPlanMoved           = "plan_moved"
 )
 
 // DefaultSettings are used for the keys never saved.
@@ -67,6 +73,8 @@ func (s *Store) GetSettings(ctx context.Context) (Settings, error) {
 			num(v, &out.ArchiveDays)
 		case keyPlanClientID:
 			num(v, &out.PlanClientID)
+		case keyPlanMoved:
+			out.PlanMoved = v == "1"
 		}
 	}
 	return out, rows.Err()
@@ -150,4 +158,27 @@ func (s *Store) SaveConfigValues(ctx context.Context, values map[string]string) 
 		}
 	}
 	return tx.Commit()
+}
+
+// PlanMoved says whether the plan and the missing films moved to Wayfinderr
+// (issue #109): then nothing of theirs runs and their pages are read only.
+func (s *Store) PlanMoved(ctx context.Context) (bool, error) {
+	var v string
+	err := s.db.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, keyPlanMoved).Scan(&v)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return v == "1", err
+}
+
+// SetPlanMoved switches the plan and the missing films off (moved to
+// Wayfinderr) or back on.
+func (s *Store) SetPlanMoved(ctx context.Context, moved bool) error {
+	v := "0"
+	if moved {
+		v = "1"
+	}
+	_, err := s.db.ExecContext(ctx,
+		`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value`, keyPlanMoved, v)
+	return err
 }

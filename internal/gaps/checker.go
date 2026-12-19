@@ -144,7 +144,12 @@ func (c *Checker) Run(ctx context.Context) {
 			timer.Stop()
 			c.update(func(s *State) { only, c.pending = c.pending, nil })
 		}
-		c.check(ctx, only)
+		// Moved to Wayfinderr (issue #109): the check runs there.
+		if moved, err := c.store.PlanMoved(ctx); err == nil && moved {
+			slog.Info("missing films check skipped: the plan moved to Wayfinderr")
+		} else {
+			c.check(ctx, only)
+		}
 		// A check of some kinds only (a list just added) leaves the next one
 		// as it was, catching up on the others.
 		if only == nil || len(only) == len(checks) {

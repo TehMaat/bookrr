@@ -722,6 +722,8 @@ export type Settings = {
   archiveDays: number
   /** The client the .torrent files of the plan are sent to without asking; 0 asks every time. */
   planClientId: number
+  /** The plan and the missing films moved to Wayfinderr: nothing of theirs runs, their pages are read only (#109). */
+  planMoved: boolean
 }
 
 /** Group of the options of the configuration, as shown in the settings. */
@@ -1168,6 +1170,9 @@ export const api = {
   settings: () => request<Settings>("GET", "/api/settings"),
   /** Options left out keep their value. */
   saveSettings: (st: Partial<Settings>) => request<Settings>("PUT", "/api/settings", st),
+  setPlanMoved: (moved: boolean) => request<{ moved: boolean }>("PUT", "/api/settings/plan-moved", { moved }),
+  /** The plan and the missing films as JSON, for Wayfinderr to import (#109). */
+  exportPlanUrl: "/api/export/plan",
 
   syncState: () => request<SyncState>("GET", "/api/sync"),
   syncNow: () => request<{ result: string }>("POST", "/api/sync"),

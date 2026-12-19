@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Archive, Download } from "lucide-react"
+import { Archive, ArrowRightLeft, Download, FileDown } from "lucide-react"
 
 import { ConfigForm } from "@/components/config-form"
 import { Button } from "@/components/ui/button"
@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, type ConfigGroup, type Settings } from "@/lib/api"
 import { useAction, useClients, useInfo, useSettings } from "@/lib/queries"
@@ -128,8 +129,9 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               </div>
             </form>
           </TabsContent>
-          <TabsContent value="plan" className="pt-2">
+          <TabsContent value="plan" className="grid gap-6 pt-2">
             <PlanSettings open={open} />
+            <MoveToWayfinderr />
           </TabsContent>
           {groups.map((g) => (
             <TabsContent key={g.group} value={g.group} className="grid gap-4 pt-2">
@@ -204,5 +206,44 @@ function PlanSettings({ open }: { open: boolean }) {
         </Button>
       </div>
     </form>
+  )
+}
+
+/**
+ * The move of the plan and of the missing films to Wayfinderr (#109): their
+ * export for Wayfinderr to import, and the switch that turns them off here.
+ */
+function MoveToWayfinderr() {
+  const settings = useSettings()
+  const moved = settings.data?.planMoved ?? false
+  const toggle = useAction(
+    (on: boolean) => api.setPlanMoved(on),
+    moved ? t("Plan and missing films back on") : t("Plan and missing films switched off"),
+  )
+  return (
+    <section className="grid gap-3 border-t pt-4">
+      <div className="flex items-center gap-2">
+        <ArrowRightLeft className="text-muted-foreground size-4" />
+        <h3 className="text-sm font-semibold">{t("Move to Wayfinderr")}</h3>
+      </div>
+      <p className="text-muted-foreground text-sm">
+        {t("Download the plan and the missing films (films, notes, versions, .torrent files, merges, marks, minimum qualities, lists, banned groups) and import the file in Wayfinderr. Then switch on \"Plan moved\": here the plan and the missing films stop (no checks, no Prowlarr searches, nothing sent to Wayfinderr) and their pages become read only. Switched off, everything starts again.")}
+      </p>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button variant="outline" asChild>
+          <a href={api.exportPlanUrl} download>
+            <FileDown /> {t("Export plan and missing films")}
+          </a>
+        </Button>
+        <Label className="flex items-center gap-2 font-normal">
+          <Switch
+            checked={moved}
+            disabled={!settings.data || toggle.isPending}
+            onCheckedChange={(on) => toggle.mutate(on)}
+          />
+          {t("Plan moved")}
+        </Label>
+      </div>
+    </section>
   )
 }

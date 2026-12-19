@@ -39,6 +39,7 @@ import { ActionSeparator, IconAction } from "@/components/icon-action"
 import { NavbarStats, StatCard } from "@/components/navbar-stats"
 import { PlanStatusBadge } from "@/components/plan-page"
 import { AddWithTorrentsDialog } from "@/components/plan-torrents"
+import { PlanMovedAlert, usePlanMoved } from "@/components/plan-moved"
 import { Alert as AlertBox, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   AlertDialog,
@@ -1746,6 +1747,7 @@ function GapList({
 /** Missing seasons of the series and films of the sagas and the collections, one tab each, with the shared check. */
 export function MissingPage({ view, onView }: { view: MissingView; onView: (v: MissingView) => void }) {
   const series = useMissingSeries()
+  const moved = usePlanMoved()
   const sagas = useMissingSagas()
   const lists = useMissingLists()
   const check = useAction(() => api.checkMissing())
@@ -1845,7 +1847,7 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
                 {data?.checkAt && t(" · every night at {checkAt}", { checkAt: data.checkAt })}
               </TooltipContent>
             </Tooltip>
-            {data?.enabled && (
+            {data?.enabled && !moved && (
               <Button variant="outline" size="sm" disabled={running} onClick={run}>
                 <RefreshCw className={cn(running && "animate-spin")} /> {t("Check now")}
               </Button>
@@ -1853,7 +1855,8 @@ export function MissingPage({ view, onView }: { view: MissingView; onView: (v: M
           </div>
         </div>
 
-        {data && !data.enabled && (
+        <PlanMovedAlert />
+        {data && !data.enabled && !moved && (
           <AlertBox variant="warning">
             <CloudOff />
             <AlertTitle>{t("Check not enabled")}</AlertTitle>
