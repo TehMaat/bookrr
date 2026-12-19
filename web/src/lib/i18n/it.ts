@@ -1359,6 +1359,16 @@ const it: Record<string, string> = {
   "{a} lists not found": "{a} liste non trovate",
   "{a} films that can't be checked": "{a} film che non si possono controllare",
   "{a} that can't be checked": "{a} che non si possono controllare",
+  "Moved to Wayfinderr": "Spostato su Wayfinderr",
+  "The plan and the missing films now live in Wayfinderr: here they are read only and no longer updated. To use them here again, switch off \"Plan moved\" in Settings → Plan.": "Il piano e i film mancanti adesso stanno in Wayfinderr: qui si possono solo guardare e non si aggiornano più. Per usarli di nuovo qui, spegni «Piano spostato» in Impostazioni → Piano.",
+  "Plan and missing films back on": "Piano e mancanti di nuovo attivi",
+  "Plan and missing films switched off": "Piano e mancanti spenti",
+  "Move to Wayfinderr": "Spostamento su Wayfinderr",
+  "Download the plan and the missing films (films, notes, versions, .torrent files, merges, marks, minimum qualities, lists, banned groups) and import the file in Wayfinderr. Then switch on \"Plan moved\": here the plan and the missing films stop (no checks, no Prowlarr searches, nothing sent to Wayfinderr) and their pages become read only. Switched off, everything starts again.": "Scarica il piano e i film mancanti (film, note, versioni, file .torrent, merge, segni, qualità minime, liste, gruppi bannati) e importa il file in Wayfinderr. Poi accendi «Piano spostato»: qui piano e mancanti si fermano (niente controlli, niente ricerche su Prowlarr, niente invii a Wayfinderr) e le loro pagine si possono solo guardare. Spento, ripartono.",
+  "Export plan and missing films": "Esporta piano e mancanti",
+  "Plan moved": "Piano spostato",
+  "send {\"moved\": true} or {\"moved\": false}": "manda {\"moved\": true} oppure {\"moved\": false}",
+  "the plan and the missing films moved to Wayfinderr: switch off \"Plan moved\" in the settings to change them here": "il piano e i film mancanti sono passati a Wayfinderr: per cambiarli qui spegni «Piano spostato» nelle impostazioni",
 }
 
 export default it

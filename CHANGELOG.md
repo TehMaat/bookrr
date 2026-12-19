@@ -4,6 +4,12 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-19
+
+### New
+- **Move to Wayfinderr**: the release plan and the missing films are moving to Wayfinderr (#109). Settings → Plan has **Export plan and missing films**, a JSON file with everything they hold (films, notes, versions, .torrent files, merges, marks, minimum qualities, lists, banned groups; no address or key) for Wayfinderr to import, and **Plan moved**: switched on, they stop here (no nightly check, no Prowlarr search, nothing sent to Wayfinderr) and their pages are read only, with a notice. Switched off, everything starts again.
+- **API**: the fields of `GET /api/releases` that Wayfinderr reads are documented and kept (see [API](docs/en/api.md#get-apireleases-for-wayfinderr)).
+
 ## [0.45.0] - 2026-12-02
 
 ### New

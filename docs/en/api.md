@@ -18,8 +18,28 @@ Everything the interface does is available as a JSON REST API under `/api`, behi
 | Missing | see [Missing seasons and films](missing.md#when-it-runs) |
 | Plan | see [Release plan](prowlarr-and-plan.md#release-plan) |
 | Logs | see [Logs](logs.md) |
-| Settings | `GET`/`PUT /api/settings` (archivable thresholds, `archiveMinSeeders`, `archiveMinCompleted`, `archiveDays`, and the address used by the QR codes, `publicUrl`) |
+| Settings | `GET`/`PUT /api/settings` (archivable thresholds, `archiveMinSeeders`, `archiveMinCompleted`, `archiveDays`, and the address used by the QR codes, `publicUrl`; `planMoved` is read only here) |
+| Move to Wayfinderr | `GET /api/export/plan` (the plan and the missing films as a JSON file), `PUT /api/settings/plan-moved` with `{"moved": true}` or `{"moved": false}`, see [below](#move-to-wayfinderr) |
 | Configuration | `GET /api/config` (the options, without the keys), `PUT /api/config` with `{"values": {"BOOKRR_UNIT3D_URL": "https://…", "BOOKRR_UNIT3D_API_KEY": null}}` (`null` keeps the value, `""` goes back to the default), `POST /api/config/test` with `{"service": "unit3d" \| "tmdb" \| "mdblist" \| "prowlarr" \| "radarr" \| "sonarr", "values": {…}}` |
 | Webhook | `POST /api/webhook/qbit`, see [Clients and alerts](clients-and-alerts.md#removal-webhook) |
 
 Every torrent and every release has the `archivable` field (`null` when not on a client), with `neverArchive` for those never to archive.
+
+## Move to Wayfinderr
+
+The release plan and the missing films are moving to [Wayfinderr](https://github.com/TehMaat/wayfinderr). Until then bookrr helps the move:
+
+- **`GET /api/export/plan`** downloads them as JSON: `format` (now `1`, raised when a field is dropped or renamed), `exportedAt`, `bookrrVersion`, `tables` (every row of `release_plan`, `plan_torrents`, `plan_merges`, `gap_groups`, `gap_marks`, `gap_lists` and `best_resolutions`, by column name; the `.torrent` files in base64), `settings` (the options of the missing films and the plan's default client) and `clients` (`id` and `name` only). No address, password or API key.
+- **`PUT /api/settings/plan-moved`** (*Plan moved* in Settings → Plan): switched on, the plan and the missing films stop (no nightly check, no Prowlarr search, nothing promoted, completed or sent to Wayfinderr) and every change of `/api/plan…` and `/api/missing/…` answers `409`. Reading still works. Switched off, everything starts again.
+
+### `GET /api/releases` for Wayfinderr
+
+Wayfinderr reads your uploads on the tracker here, to know which films of its plan are done. These fields are kept: one is dropped or renamed only with a note under *Upgrade notes* in the [changelog](../../CHANGELOG.md).
+
+| Field | Meaning |
+|---|---|
+| `enabled` | whether the tracker is configured (`BOOKRR_UNIT3D_URL`) |
+| `syncedAt` | when the uploads were last read, `null` never |
+| `releases[]` | your uploads: `id`, `name`, `category`, `type`, `resolution`, `tmdbId`, `imdbId`, `tvdbId` (`0` none), `personalRelease`, `createdAt`, `detailsLink`, `removedAt` (`null` while it is on the tracker) |
+
+The other fields of the answer (`state`, `notOnTracker`, `best`, the status and `archivable` of each release) are for the interface and may change. With `BOOKRR_AUTH_USER` set, Wayfinderr sends the same user and password (HTTP Basic).

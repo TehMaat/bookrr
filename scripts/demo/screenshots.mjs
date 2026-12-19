@@ -114,4 +114,22 @@ for (lang of langs) {
     },
   })
 }
+
+// The plan moved to Wayfinderr (#109): the switch in the settings and the page read only. Last, as
+// it changes the pages of the plan and of the missing films; switched back off at the end.
+const setMoved = (moved) =>
+  fetch(`${base}/api/settings/plan-moved`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ moved }) })
+await setMoved(true)
+for (lang of langs) {
+  out = join(docs, lang)
+  console.log(`— ${lang}`)
+  await shoot("settings-plan", "torrents", {
+    act: async (p) => {
+      await p.getByRole("button", { name: tx("Settings") }).click()
+      await p.getByRole("tab", { name: tx("Plan") }).click()
+    },
+  })
+  await shoot("plan-moved", "plan")
+}
+await setMoved(false)
 await browser.close()

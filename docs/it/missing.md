@@ -2,6 +2,8 @@
 
 [Documentazione](README.md) · [English](../en/missing.md)
 
+> **Passaggio a Wayfinderr.** Il piano release e i film mancanti stanno passando a [Wayfinderr](https://github.com/TehMaat/wayfinderr). In Impostazioni → Piano, **Esporta piano e mancanti** li scarica perché Wayfinderr li importi; poi **Piano spostato** li ferma qui e lascia le loro pagine solo da guardare (vedi [API](api.md#spostamento-su-wayfinderr)).
+
 Con il tracker UNIT3D e `BOOKRR_TMDB_API_KEY` configurati, la pagina **Mancanti** ti dice, nella scheda **Serie TV**, per ogni serie di cui hai caricato almeno una stagione, **quali stagioni mancano** nella tua qualità e se sul tracker le hanno già caricate altri; la scheda **Saghe** fa lo stesso per i **film delle saghe** e la scheda **Collezioni** per le liste di film che segui su MDBList. Senza una delle due chiavi la pagina è disattivata e spiega cosa manca.
 
 ![Stagioni mancanti, per stagione](../img/screenshot/it/missing-series-light.png)

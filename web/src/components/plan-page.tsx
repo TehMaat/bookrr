@@ -26,6 +26,7 @@ import { SiteIcon } from "@/components/brand-icons"
 import { ActionSeparator, IconAction, rowActions } from "@/components/icon-action"
 import { NavbarStats, StatCard } from "@/components/navbar-stats"
 import { PlanDiscsDialog } from "@/components/plan-discs"
+import { PlanMovedAlert, usePlanMoved } from "@/components/plan-moved"
 import {
   LoadTorrentDialog,
   PlanTorrents,
@@ -146,6 +147,7 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
   const plan = usePlan()
   const data = plan.data
   const [filter, setFilter] = useState<Filter>("open")
+  const moved = usePlanMoved()
   const [query, setQuery] = useState("")
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<PlanItem | null>(null)
@@ -244,11 +246,12 @@ export function PlanPage({ onResolve }: { onResolve: (a: Alert) => void }) {
         <p className="text-muted-foreground max-w-3xl text-sm">
           {t("The films you want to release: add them by their TMDB, or from Missing. For each one bookrr searches Prowlarr for the best existing version up to a Remux (type first, then resolution); its full discs you search with the disc icon of the film. Load its .torrent (two for a merge) and download it on a client: the film becomes downloaded when complete, and done when you upload it to the tracker.")}
         </p>
-        <Button className="ml-auto" disabled={!data?.enabled} onClick={() => setAdding(true)}>
+        <Button className="ml-auto" disabled={!data?.enabled || moved} onClick={() => setAdding(true)}>
           <Plus /> {t("Add film")}
         </Button>
       </div>
 
+      <PlanMovedAlert />
       {data && !data.enabled && (
         <AlertBox>
           <TriangleAlert />
