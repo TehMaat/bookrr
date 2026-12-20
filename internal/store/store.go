@@ -426,6 +426,23 @@ CREATE TABLE plan_merges (
 ALTER TABLE release_plan ADD COLUMN version TEXT;
 ALTER TABLE plan_merges ADD COLUMN version TEXT;
 `,
+	`
+-- The missing films, the best versions and the release plan moved to
+-- Wayfinderr in 1.0.0 (issue #110): their tables, the Wayfinderr fields
+-- of the clients and their settings go (issue #111).
+DROP TABLE IF EXISTS plan_merges;
+DROP TABLE IF EXISTS plan_torrents;
+DROP TABLE IF EXISTS release_plan;
+DROP TABLE IF EXISTS best_resolutions;
+DROP TABLE IF EXISTS gap_lists;
+DROP TABLE IF EXISTS gap_marks;
+DROP TABLE IF EXISTS gap_groups;
+ALTER TABLE clients DROP COLUMN wayfinderr_url;
+ALTER TABLE clients DROP COLUMN wayfinderr_api_key;
+DELETE FROM settings WHERE substr(key, 1, 5) = 'gaps_' OR substr(key, 1, 5) = 'plan_'
+	OR key IN ('env:BOOKRR_TMDB_API_KEY', 'env:BOOKRR_MDBLIST_API_KEY', 'env:BOOKRR_MISSING_CHECK_AT',
+		'env:BOOKRR_PROWLARR_URL', 'env:BOOKRR_PROWLARR_API_KEY', 'env:BOOKRR_PROWLARR_RECHECK');
+`,
 }
 
 // compact gives back to the disk the space a migration freed (the files

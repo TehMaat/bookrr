@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -348,5 +350,83 @@ func TestSettings(t *testing.T) {
 		if err != nil || st.PublicURL != u {
 			t.Fatalf("SaveSettings(%q) = %+v, %v", u, st, err)
 		}
+	}
+}
+
+// A database of 1.0.0 still holds the tables of the missing films and of
+// the plan: the migration of issue #111 drops them, with their settings,
+// and leaves clients, torrents, adopters and the other settings as they are.
+func TestMigrateDropsMissingAndPlan(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "old.db")
+	db, err := sql.Open("sqlite", "file:"+path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := len(migrations) - 1
+	for _, m := range migrations[:last] {
+		if _, err := db.Exec(m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.Exec(`
+INSERT INTO clients (name, url, created_at, wayfinderr_url, wayfinderr_api_key)
+	VALUES ('alpha', 'http://192.0.2.10:8080', 't', 'http://192.0.2.20:3000', 'wf-key');
+INSERT INTO torrents (hash, name, first_seen_at, updated_at) VALUES ('h1', 'Lantern.Bay.2019.1080p-EXAMPLE', 't', 't');
+INSERT INTO adopters (name, created_at) VALUES ('Adopter One', 't');
+INSERT INTO adoptions (hash, adopter_id, created_at) VALUES ('h1', 1, 't');
+INSERT INTO gap_groups (kind, key, title, checked_at) VALUES ('saga', 'collection:900', 'Lantern Collection', 't');
+INSERT INTO gap_marks (kind, group_key, action, created_at) VALUES ('saga', 'collection:900', 'hide', 't');
+INSERT INTO gap_lists (source, path, created_at) VALUES ('mdblist', 'user/example', 't');
+INSERT INTO best_resolutions (film, resolution, checked_at) VALUES ('tmdb:900901', '2160p', 't');
+INSERT INTO release_plan (tmdb_id, title, status, created_at) VALUES (900901, 'Lantern Bay', 'doing', 't');
+INSERT INTO plan_torrents (plan_id, position, hash, name, data, created_at) VALUES (1, 0, 'p1', 'Lantern.Bay.torrent', x'00', 't');
+INSERT INTO plan_merges (plan_id, hashes, client_id, updated_at) VALUES (1, 'p1,p2', 1, 't');
+INSERT INTO settings (key, value) VALUES ('public_url', 'http://192.0.2.10:8080'), ('plan_client_id', '1'),
+	('plan_moved', '1'), ('gaps_banned_groups', '["EXAMPLE"]'), ('env:BOOKRR_TMDB_API_KEY', 'tmdb-key'),
+	('env:BOOKRR_PROWLARR_URL', 'http://192.0.2.30:9696'), ('env:BOOKRR_UNIT3D_URL', 'https://tracker.example.org');
+PRAGMA user_version = ` + strconv.Itoa(last) + `;`); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for _, table := range []string{"gap_groups", "gap_marks", "gap_lists", "best_resolutions", "release_plan", "plan_torrents", "plan_merges"} {
+		var n int
+		s.db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE name = ?`, table).Scan(&n)
+		if n != 0 {
+			t.Errorf("table %s is still there", table)
+		}
+	}
+	var cols int
+	s.db.QueryRowContext(ctx, `SELECT count(*) FROM pragma_table_info('clients') WHERE name LIKE 'wayfinderr%'`).Scan(&cols)
+	if cols != 0 {
+		t.Errorf("the Wayfinderr columns of the clients are still there")
+	}
+	var keys []string
+	rows, _ := s.db.QueryContext(ctx, `SELECT key FROM settings ORDER BY key`)
+	for rows.Next() {
+		var k string
+		rows.Scan(&k)
+		keys = append(keys, k)
+	}
+	rows.Close()
+	if strings.Join(keys, ",") != "env:BOOKRR_UNIT3D_URL,public_url" {
+		t.Errorf("settings left: %v", keys)
+	}
+	clients, err := s.ListClients(ctx)
+	if err != nil || len(clients) != 1 || clients[0].Name != "alpha" || clients[0].URL != "http://192.0.2.10:8080" {
+		t.Fatalf("clients: %+v %v", clients, err)
+	}
+	tr, err := s.GetTorrent(ctx, "h1")
+	if err != nil || len(tr.Adoptions) != 1 || tr.Adoptions[0].AdopterName != "Adopter One" {
+		t.Fatalf("torrent: %+v %v", tr, err)
+	}
+	if st, _ := s.GetSettings(ctx); st.PublicURL != "http://192.0.2.10:8080" {
+		t.Errorf("public URL: %q", st.PublicURL)
 	}
 }

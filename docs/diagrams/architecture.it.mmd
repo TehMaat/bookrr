@@ -11,7 +11,6 @@ flowchart LR
   S3 -- elenco dei file, ogni ora --> B
   U3 -- i tuoi upload, ogni 6 ore --> B
   B -- film ed episodi archiviati --> AR
-  B -- i tuoi upload, GET /api/releases --> WF[Wayfinderr]
   B[bookrr] --> DB[(SQLite in ./data)]
   B --> UI[Interfaccia web e API REST]
   WH[Script, qbit_manage, n8n…] -- webhook di rimozione --> B

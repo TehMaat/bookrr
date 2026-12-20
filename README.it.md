@@ -35,7 +35,7 @@ L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su qu
 - 📥 **Import da CSV/Excel** dei torrent già archiviati.
 - 🚀 **Storico release** dal tracker UNIT3D (anche gli upload anonimi) con seeder e completati, collegato ai torrent di bookrr; l'**hash** dei torrent aggiunti senza viene cercato sul tracker.
 - 📦 **Release archiviabili**: le tue release ancora su un client che altri stanno già seminando.
-- 🧭 **Per [Wayfinderr](https://github.com/TehMaat/wayfinderr)**: legge da bookrr i tuoi upload. Le stagioni e i film mancanti, la versione migliore di ogni film (Max) e il piano release sono passati lì con bookrr 1.0 ([Spostati in Wayfinderr](docs/it/missing.md)).
+- 🧭 **Spostati in [Wayfinderr](https://github.com/TehMaat/wayfinderr)**: le stagioni e i film mancanti, la versione migliore di ogni film (Max) e il piano release sono passati lì con bookrr 1.0; da Wayfinderr 0.71 legge i tuoi upload dal tracker ([Spostati in Wayfinderr](docs/it/missing.md)).
 - 📜 Pagina dei **log**, con un file al giorno conservato nella cartella dati.
 - 🌗 Tema chiaro e scuro e sei **colori di spada laser** per il logo e i pulsanti.
 - 🌍 In **italiano e inglese**: la lingua del browser, o quella scelta in fondo alla barra laterale.
@@ -45,7 +45,7 @@ L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su qu
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/diagrams/architecture.it-dark.svg">
-  <img src="docs/img/diagrams/architecture.it-light.svg" alt="Come bookrr si collega a qBittorrent, S3, tracker, Radarr, Sonarr e Wayfinderr">
+  <img src="docs/img/diagrams/architecture.it-light.svg" alt="Come bookrr si collega a qBittorrent, S3, tracker, Radarr e Sonarr">
 </picture>
 
 Servono solo i client qBittorrent: ogni altro servizio è facoltativo e attiva le sue pagine.
