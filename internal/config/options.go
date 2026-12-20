@@ -18,11 +18,9 @@ type Option struct {
 
 // Groups of the options, as shown in the UI.
 const (
-	GroupGeneral  = "general"
-	GroupUnit3D   = "unit3d"
-	GroupMissing  = "missing"
-	GroupProwlarr = "prowlarr"
-	GroupArr      = "arr"
+	GroupGeneral = "general"
+	GroupUnit3D  = "unit3d"
+	GroupArr     = "arr"
 )
 
 var Options = []Option{
@@ -45,20 +43,6 @@ var Options = []Option{
 		Help: "On the tracker: Settings → API key."},
 	{Key: "BOOKRR_UNIT3D_RELEASES_INTERVAL", Group: GroupUnit3D, Label: "Your uploads reads", Default: "6h",
 		Help: "How often to read your uploads again for the release history (minimum 15m)."},
-
-	{Key: "BOOKRR_TMDB_API_KEY", Group: GroupMissing, Label: "TMDB key", Secret: true,
-		Help: "TMDB API key (v3) or read access token (v4): with the tracker it enables missing seasons and saga films."},
-	{Key: "BOOKRR_MDBLIST_API_KEY", Group: GroupMissing, Label: "MDBList key", Secret: true,
-		Help: "Free, in your MDBList account preferences: with the tracker and TMDB it enables collections."},
-	{Key: "BOOKRR_MISSING_CHECK_AT", Group: GroupMissing, Label: "Nightly check time", Default: "04:00",
-		Help: "Local time of the missing seasons and films check."},
-
-	{Key: "BOOKRR_PROWLARR_URL", Group: GroupProwlarr, Label: "Prowlarr address",
-		Help: "E.g. http://prowlarr:9696: with the tracker it enables the max resolution of your uploaded films."},
-	{Key: "BOOKRR_PROWLARR_API_KEY", Group: GroupProwlarr, Label: "API key", Secret: true,
-		Help: "In Prowlarr: Settings → General → API Key."},
-	{Key: "BOOKRR_PROWLARR_RECHECK", Group: GroupProwlarr, Label: "New search of each film", Default: "7d",
-		Help: "How often to search each film again (minimum 1d; hours work too, e.g. 36h)."},
 
 	{Key: "BOOKRR_RADARR_URL", Group: GroupArr, Label: "Radarr address",
 		Help: "E.g. http://radarr:7878: when you archive films on a disk from its listing, bookrr deletes them from Radarr too."},

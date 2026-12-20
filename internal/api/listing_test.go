@@ -57,7 +57,7 @@ func TestDiskListing(t *testing.T) {
 	}
 	defer st.Close()
 	srv := New(config.Config{RadarrURL: radarr.URL, RadarrAPIKey: "K"}, st, syncer.New(st, "Personal Release", time.Minute),
-		nil, nil, nil, nil, nil, nil, "test")
+		nil, nil, nil, nil, "test")
 	h := srv.Handler()
 
 	c, err := st.CreateClient(ctx, store.Client{Name: "seedbox", URL: qb.URL, Enabled: true})
@@ -199,7 +199,7 @@ func TestDiskListingByContent(t *testing.T) {
 	}
 	defer st.Close()
 	h := New(config.Config{RadarrURL: radarr.URL, RadarrAPIKey: "K"}, st, syncer.New(st, "Personal Release", time.Minute),
-		nil, nil, nil, nil, nil, nil, "test").Handler()
+		nil, nil, nil, nil, "test").Handler()
 	c, _ := st.CreateClient(ctx, store.Client{Name: "seedbox", URL: qb.URL, Enabled: true})
 	st.ApplySnapshot(ctx, c, []store.SnapshotTorrent{
 		{Hash: hashA, Name: "Film.A.2020.1080p-GRP", Size: 4030 * mb, Progress: 1},
@@ -272,7 +272,7 @@ func TestDiskListingRadarrBySizeAndByHand(t *testing.T) {
 	}
 	defer st.Close()
 	cfg := config.Config{RadarrURL: radarr.URL, RadarrAPIKey: "K", RadarrLinkURL: "http://nas:7878"}
-	h := New(cfg, st, nil, nil, nil, nil, nil, nil, nil, "test").Handler()
+	h := New(cfg, st, nil, nil, nil, nil, nil, "test").Handler()
 	for _, ti := range []store.TorrentInput{
 		{Hash: hashA, Name: "BARBIE.2023.REMUX.2160P", Size: 60000*mb + 3},
 		{Hash: hashB, Name: "Batman.1989.1080p", Size: 9000 * mb},

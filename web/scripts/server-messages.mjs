@@ -85,17 +85,11 @@ function callArgs(src, open) {
   return args
 }
 
-// The summaries of a sync or a check are parts joined with ", " (or " · "): tr() translates them
-// part by part. These parts, with the words that plural() chooses in internal/gaps, are written here;
-// the others come from the Sprintf of the summaries.
-const SUMMARY_PARTS = [
-  "{a} collection", "{a} collections", "{a} saga", "{a} sagas", "{a} missing film", "{a} missing films",
-  "{a} missing season", "{a} missing seasons",
-]
+// The summaries of a sync are parts joined with ", ": tr() translates them part by part, from the
+// Sprintf of the summaries.
 const SUMMARY = new RegExp(String.raw`(?:append\(parts, |\[\]string\{|(?:result|res|s) (?::=|\+=) )fmt\.Sprintf\((${GO_STR})`, "g")
 
-/** A format split into its parts, each with its own placeholders from {a}; the parts with a %s
- * (a word chosen by plural()) are in SUMMARY_PARTS. */
+/** A format split into its parts, each with its own placeholders from {a}. */
 function summaryParts(format) {
   return JSON.parse(format)
     .split(", ")
@@ -109,7 +103,6 @@ export function serverMessages() {
   const add = (text, file) => {
     if (/[a-zA-Z]{2}/.test(text.replace(/\{\w\}/g, "")) && !out.has(text)) out.set(text, path.relative(root, file))
   }
-  for (const part of SUMMARY_PARTS) add(part, path.join(root, "internal", "gaps"))
   for (const f of [...goFiles(path.join(root, "internal")), ...goFiles(path.join(root, "cmd"))]) {
     const src = fs.readFileSync(f, "utf8")
     for (const m of src.matchAll(SUMMARY)) for (const part of summaryParts(m[1])) add(part, f)

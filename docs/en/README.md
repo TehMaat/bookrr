@@ -16,8 +16,7 @@ The guides:
 | [Clients, duplicates and alerts](clients-and-alerts.md) | sync, duplicates, removed releases, moves and adoptions, adopters, removal webhook |
 | [Archives](archives.md) | disks and QR codes, SMART data, cloud archives on S3, reading a disk listing (with Radarr and Sonarr), CSV import |
 | [Tracker](tracker.md) | hash lookup on UNIT3D, release history, archivable releases |
-| [Max resolution and release plan](prowlarr-and-plan.md) | the best existing version of your films, with Prowlarr, and the films to release |
-| [Missing seasons and films](missing.md) | series, sagas, collections, views, minimum quality, choices, banned groups |
+| [Moved to Wayfinderr](missing.md) | missing seasons and films, Max resolution, release plan: since bookrr 1.0 in Wayfinderr |
 | [Logs](logs.md) | log files and the Logs page |
 | [API](api.md) | the REST API |
 | [Development](development.md) | build, tests, demo and screenshots, project structure, versions |
@@ -25,7 +24,7 @@ The guides:
 
 ## The interface
 
-The menu on the left has a page for each part of bookrr; the counters at the top of a page filter its list. On **Torrents**, besides *Total*, they are the torrents with something to do (*Duplicates*, *To locate*, *Dead*, *Archivable*, *Upgradable*) and show only when there are some; where a torrent is, or its status, you filter from the **Location** column (also *Any client*, *Any disk*, *Any adopter*) and the **Status** column. ⚙️ at the bottom left opens **Settings**, 🎨 picks the color of the logo and the buttons (a lightsaber color, remembered by the browser), ☀️ the light, dark or system theme.
+The menu on the left has a page for each part of bookrr; the counters at the top of a page filter its list. On **Torrents**, besides *Total*, they are the torrents with something to do (*Duplicates*, *To locate*, *Dead*, *Archivable*) and show only when there are some; where a torrent is, or its status, you filter from the **Location** column (also *Any client*, *Any disk*, *Any adopter*) and the **Status** column. ⚙️ at the bottom left opens **Settings**, 🎨 picks the color of the logo and the buttons (a lightsaber color, remembered by the browser), ☀️ the light, dark or system theme.
 
 <p align="center">
   <img src="../img/logo/bookrr-viola.svg" alt="Purple" width="48">

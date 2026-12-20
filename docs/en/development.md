@@ -21,11 +21,11 @@ cd web && npm run lint
 
 ## Demo and screenshots
 
-`scripts/demo` runs bookrr with made-up data: two qBittorrent clients, a UNIT3D tracker, TMDB, MDBList, Prowlarr and an S3 bucket are faked in the same process, and the data is entered through bookrr's own API. Every title, release group and user is invented. It is how the screenshots of this documentation are made:
+`scripts/demo` runs bookrr with made-up data: two qBittorrent clients, a UNIT3D tracker, Radarr, Sonarr and an S3 bucket are faked in the same process, and the data is entered through bookrr's own API. Every title, release group and user is invented. It is how the screenshots of this documentation are made:
 
 ```bash
 cd web && npm run build && cd ..
-go run ./scripts/demo -listen 127.0.0.1:8080       # waits for the fake searches, then logs "demo ready"
+go run ./scripts/demo -listen 127.0.0.1:8080       # enters the data, then logs "demo ready"
 node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # writes docs/img/screenshot/en/ and it/*.png
 ```
 
@@ -44,10 +44,7 @@ The screenshot script needs [Playwright](https://playwright.dev) with Chromium (
 | `internal/qbit` | minimal client of the qBittorrent Web API |
 | `internal/bucket`, `internal/s3` | read-only S3 client (ListObjectsV2, SigV4) and the reads of the cloud archives |
 | `internal/smart` | SMART reports (smartctl, CrystalDiskInfo) |
-| `internal/unit3d` | UNIT3D tracker: hash lookup, release history, release names and qualities |
-| `internal/gaps` | missing seasons, saga films and collection films |
-| `internal/tmdb`, `internal/mdblist` | minimal clients of The Movie Database and MDBList |
-| `internal/prowlarr` | Prowlarr searches: max resolution and release plan |
+| `internal/unit3d` | UNIT3D tracker: hash lookup, release history, release names |
 | `internal/logs` | log files, one per day |
 | `web/` | React + Vite + Tailwind + shadcn/ui frontend |
 | `scripts/demo` | the demo and the screenshots |
@@ -56,11 +53,10 @@ The screenshot script needs [Playwright](https://playwright.dev) with Chromium (
 flowchart LR
   UI[web/ React] -- /api --> API[internal/api]
   API --> ST[(internal/store SQLite)]
-  APP[internal/app] --> SY[syncer] & BU[bucket] & U3[unit3d] & GA[gaps] & PW[prowlarr]
+  APP[internal/app] --> SY[syncer] & BU[bucket] & U3[unit3d]
   SY --> QB[qbit] --> ST
   BU --> S3[s3]
-  GA --> TM[tmdb] & MD[mdblist]
-  SY & BU & U3 & GA & PW --> ST
+  SY & BU & U3 --> ST
 ```
 
 The logo and its colors are defined in `web/src/lib/accent.ts`; after changing them, `cd web && npm run logos` writes `docs/img/logo/` and `web/public/favicon.svg` again.

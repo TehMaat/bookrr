@@ -2,14 +2,12 @@
 package qbit
 
 import (
-	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"mime/multipart"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
@@ -211,61 +209,6 @@ func (c *Client) postBody(ctx context.Context, path string, build func() (io.Rea
 		}
 		return strings.TrimSpace(string(answer)), nil
 	}
-}
-
-// AddOptions are where and how a torrent is added: the empty ones leave
-// the defaults of the client.
-type AddOptions struct {
-	Category string
-	// Comma separated.
-	Tags     string
-	SavePath string
-}
-
-// AddTorrent adds a .torrent file to the client, started.
-func (c *Client) AddTorrent(ctx context.Context, filename string, data []byte, o AddOptions) error {
-	fields := [][2]string{{"category", o.Category}, {"tags", o.Tags}, {"savepath", o.SavePath}}
-	if o.SavePath != "" {
-		// With automatic management the client would choose the folder.
-		fields = append(fields, [2]string{"autoTMM", "false"})
-	}
-	answer, err := c.postBody(ctx, "/api/v2/torrents/add", func() (io.Reader, string, error) {
-		var buf bytes.Buffer
-		mw := multipart.NewWriter(&buf)
-		fw, err := mw.CreateFormFile("torrents", filename)
-		if err != nil {
-			return nil, "", err
-		}
-		if _, err := fw.Write(data); err != nil {
-			return nil, "", err
-		}
-		for _, f := range fields {
-			if f[1] == "" {
-				continue
-			}
-			if err := mw.WriteField(f[0], f[1]); err != nil {
-				return nil, "", err
-			}
-		}
-		if err := mw.Close(); err != nil {
-			return nil, "", err
-		}
-		return &buf, mw.FormDataContentType(), nil
-	})
-	var se *statusError
-	errors.As(err, &se)
-	switch {
-	case se != nil && se.code == http.StatusUnsupportedMediaType:
-		return errors.New("qBittorrent says the .torrent file is not valid")
-	case se != nil && se.code == http.StatusConflict:
-		return errors.New("qBittorrent refused the torrent: it is already on the client")
-	case err != nil:
-		return err
-	case answer == "Fails.":
-		// Older versions say so when the torrent is already there, or invalid.
-		return errors.New("qBittorrent refused the torrent: already on the client, or not valid")
-	}
-	return nil
 }
 
 // statusError is an answer of the client that is not a success.

@@ -18,7 +18,7 @@ func TestConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer st.Close()
-	srv := New(config.Config{}, st, nil, nil, nil, nil, nil, nil, fstest.MapFS{}, "test")
+	srv := New(config.Config{}, st, nil, nil, nil, nil, fstest.MapFS{}, "test")
 	var applied []config.Config
 	srv.Reconfigure = func(cfg config.Config) Services {
 		applied = append(applied, cfg)
@@ -84,16 +84,16 @@ func TestConfig(t *testing.T) {
 }
 
 func TestTestConfig(t *testing.T) {
-	prowlarr := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/v1/system/status" || r.Header.Get("X-Api-Key") != "good" {
+	radarr := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v3/system/status" || r.Header.Get("X-Api-Key") != "good" {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		w.Write([]byte(`{"version": "1.30.2"}`))
+		w.Write([]byte(`{"version": "5.14.0"}`))
 	}))
-	defer prowlarr.Close()
+	defer radarr.Close()
 	st, h := newServer(t)
-	if err := st.SaveConfigValues(t.Context(), map[string]string{"BOOKRR_PROWLARR_API_KEY": "good"}); err != nil {
+	if err := st.SaveConfigValues(t.Context(), map[string]string{"BOOKRR_RADARR_API_KEY": "good"}); err != nil {
 		t.Fatal(err)
 	}
 	var res struct {
@@ -102,12 +102,22 @@ func TestTestConfig(t *testing.T) {
 		Error   string `json:"error"`
 	}
 	// The saved key, with the address being typed.
-	body := map[string]any{"service": "prowlarr", "values": map[string]any{"BOOKRR_PROWLARR_URL": prowlarr.URL, "BOOKRR_PROWLARR_API_KEY": nil}}
-	if code := call(t, h, "POST", "/api/config/test", body, &res); code != 200 || !res.OK || res.Message != "Connected to Prowlarr 1.30.2" {
+	body := map[string]any{"service": "radarr", "values": map[string]any{"BOOKRR_RADARR_URL": radarr.URL, "BOOKRR_RADARR_API_KEY": nil}}
+	if code := call(t, h, "POST", "/api/config/test", body, &res); code != 200 || !res.OK || res.Message != "Connected to Radarr 5.14.0" {
 		t.Fatalf("%d %+v", code, res)
 	}
-	body["values"] = map[string]any{"BOOKRR_PROWLARR_URL": prowlarr.URL, "BOOKRR_PROWLARR_API_KEY": "bad"}
+	body["values"] = map[string]any{"BOOKRR_RADARR_URL": radarr.URL, "BOOKRR_RADARR_API_KEY": "bad"}
 	if code := call(t, h, "POST", "/api/config/test", body, &res); code != 200 || res.OK || res.Error == "" {
 		t.Fatalf("%d %+v", code, res)
+	}
+	// Moved to Wayfinderr (issue #110): no longer an option.
+	body = map[string]any{"service": "radarr", "values": map[string]any{"BOOKRR_PROWLARR_URL": "http://192.0.2.10:9696"}}
+	if code := call(t, h, "POST", "/api/config/test", body, nil); code != 400 {
+		t.Fatalf("removed option: %d", code)
+	}
+	for _, service := range []string{"tmdb", "mdblist", "prowlarr"} {
+		if code := call(t, h, "POST", "/api/config/test", map[string]any{"service": service}, nil); code != 400 {
+			t.Fatalf("%s: %d", service, code)
+		}
 	}
 }

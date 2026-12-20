@@ -21,11 +21,11 @@ cd web && npm run lint
 
 ## Demo e screenshot
 
-`scripts/demo` avvia bookrr con dati inventati: due client qBittorrent, un tracker UNIT3D, TMDB, MDBList, Prowlarr e un bucket S3 sono simulati nello stesso processo, e i dati vengono inseriti attraverso l'API di bookrr. Ogni titolo, release group e utente è inventato. È così che sono fatti gli screenshot di questa documentazione:
+`scripts/demo` avvia bookrr con dati inventati: due client qBittorrent, un tracker UNIT3D, Radarr, Sonarr e un bucket S3 sono simulati nello stesso processo, e i dati vengono inseriti attraverso l'API di bookrr. Ogni titolo, release group e utente è inventato. È così che sono fatti gli screenshot di questa documentazione:
 
 ```bash
 cd web && npm run build && cd ..
-go run ./scripts/demo -listen 127.0.0.1:8080       # aspetta le ricerche finte, poi scrive "demo ready"
+go run ./scripts/demo -listen 127.0.0.1:8080       # inserisce i dati, poi scrive "demo ready"
 node scripts/demo/screenshots.mjs http://127.0.0.1:8080   # scrive docs/img/screenshot/en/ e it/*.png
 ```
 
@@ -44,10 +44,7 @@ Lo script degli screenshot richiede [Playwright](https://playwright.dev) con Chr
 | `internal/qbit` | client minimale della Web API di qBittorrent |
 | `internal/bucket`, `internal/s3` | client S3 in sola lettura (ListObjectsV2, SigV4) e letture degli archivi cloud |
 | `internal/smart` | rapporti SMART (smartctl, CrystalDiskInfo) |
-| `internal/unit3d` | tracker UNIT3D: ricerca degli hash, storico release, nomi e qualità delle release |
-| `internal/gaps` | stagioni mancanti, film delle saghe e delle collezioni |
-| `internal/tmdb`, `internal/mdblist` | client minimali di The Movie Database e MDBList |
-| `internal/prowlarr` | ricerche con Prowlarr: risoluzione massima e piano release |
+| `internal/unit3d` | tracker UNIT3D: ricerca degli hash, storico release, nomi delle release |
 | `internal/logs` | file di log, uno al giorno |
 | `web/` | frontend React + Vite + Tailwind + shadcn/ui |
 | `scripts/demo` | il demo e gli screenshot |
@@ -56,11 +53,10 @@ Lo script degli screenshot richiede [Playwright](https://playwright.dev) con Chr
 flowchart LR
   UI[web/ React] -- /api --> API[internal/api]
   API --> ST[(internal/store SQLite)]
-  APP[internal/app] --> SY[syncer] & BU[bucket] & U3[unit3d] & GA[gaps] & PW[prowlarr]
+  APP[internal/app] --> SY[syncer] & BU[bucket] & U3[unit3d]
   SY --> QB[qbit] --> ST
   BU --> S3[s3]
-  GA --> TM[tmdb] & MD[mdblist]
-  SY & BU & U3 & GA & PW --> ST
+  SY & BU & U3 --> ST
 ```
 
 Il logo e i suoi colori sono definiti in `web/src/lib/accent.ts`; dopo averli cambiati, `cd web && npm run logos` rigenera `docs/img/logo/` e `web/public/favicon.svg`.

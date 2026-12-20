@@ -22,9 +22,9 @@
 
 ## Cosa fa
 
-L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su quale disco d'archivio, chi li ha adottati) e **cosa è sparito** dai client. Per chi carica su un tracker UNIT3D tiene anche lo **storico delle tue release**, trova le **stagioni e i film che ti mancano** e la **versione migliore** di ogni film, e ti dice quali release puoi **archiviare**.
+L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su quale disco d'archivio, chi li ha adottati) e **cosa è sparito** dai client. Per chi carica su un tracker UNIT3D tiene anche lo **storico delle tue release** e ti dice quali release puoi **archiviare**.
 
-> L'interfaccia è in inglese: in questa documentazione i nomi di pagine, pulsanti e filtri sono scritti come li vedi (es. **Mancanti**, **Impostazioni**).
+> L'interfaccia è in inglese: in questa documentazione i nomi di pagine, pulsanti e filtri sono scritti come li vedi (es. **Dischi**, **Impostazioni**).
 
 - 📋 **Un solo elenco** di tutti i torrent di uno o più client qBittorrent, con ricerca e **filtri su ogni colonna**.
 - 🧬 **Duplicati**: lo stesso torrent su più client, dove è ancora in download, e la rimozione da un client (con o senza i file) da bookrr.
@@ -34,10 +34,8 @@ L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su qu
 - 🤝 **Adottatori**: le persone che hanno adottato le tue release e continuano a condividerle.
 - 📥 **Import da CSV/Excel** dei torrent già archiviati.
 - 🚀 **Storico release** dal tracker UNIT3D (anche gli upload anonimi) con seeder e completati, collegato ai torrent di bookrr; l'**hash** dei torrent aggiunti senza viene cercato sul tracker.
-- 🧩 **Stagioni e film mancanti**: per le tue serie, per le **saghe** dei tuoi film (TMDB) e per le **collezioni** che segui (MDBList), cosa manca nella tua qualità, con qualità minima, gruppi bannati e le tue scelte.
-- 📺 **Risoluzione massima**: con Prowlarr, i film che esistono in una versione migliore della tua.
-- 📝 **Piano release**: i film che vuoi rilasciare, con la versione migliore che esiste; carichi il loro .torrent (due per un merge), lo scarichi su un client e ne segui l'avanzamento; segnati come fatti quando li carichi. Con [Wayfinderr](https://github.com/TehMaat/wayfinderr) dietro un client, il .torrent scaricato va lì come .torrent sorgente del film, i due di un merge vengono pianificati lì come coppia (ogni file trattenuto appena arriva), e bookrr cancella la sua copia quando il film è rilasciato; la versione del film (Extended, Director's Cut…) va con loro per il nome della release.
 - 📦 **Release archiviabili**: le tue release ancora su un client che altri stanno già seminando.
+- 🧭 **Per [Wayfinderr](https://github.com/TehMaat/wayfinderr)**: legge da bookrr i tuoi upload. Le stagioni e i film mancanti, la versione migliore di ogni film (Max) e il piano release sono passati lì con bookrr 1.0 ([Spostati in Wayfinderr](docs/it/missing.md)).
 - 📜 Pagina dei **log**, con un file al giorno conservato nella cartella dati.
 - 🌗 Tema chiaro e scuro e sei **colori di spada laser** per il logo e i pulsanti.
 - 🌍 In **italiano e inglese**: la lingua del browser, o quella scelta in fondo alla barra laterale.
@@ -47,7 +45,7 @@ L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su qu
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/diagrams/architecture.it-dark.svg">
-  <img src="docs/img/diagrams/architecture.it-light.svg" alt="Come bookrr si collega a qBittorrent, S3, tracker, TMDB, MDBList, Prowlarr, Radarr e Sonarr">
+  <img src="docs/img/diagrams/architecture.it-light.svg" alt="Come bookrr si collega a qBittorrent, S3, tracker, Radarr, Sonarr e Wayfinderr">
 </picture>
 
 Servono solo i client qBittorrent: ogni altro servizio è facoltativo e attiva le sue pagine.
@@ -56,8 +54,8 @@ Servono solo i client qBittorrent: ogni altro servizio è facoltativo e attiva l
 
 | | |
 |---|---|
-| ![Upload](docs/img/screenshot/it/releases-light.png) **Uploads**: i tuoi upload sul tracker tra i torrent, con la versione migliore che esiste (Max) | ![Stagioni mancanti](docs/img/screenshot/it/missing-series-light.png) **Mancanti**: la versione migliore di ogni stagione rispetto alla tua qualità minima |
-| ![Piano release](docs/img/screenshot/it/plan-light.png) **Piano**: i film da rilasciare e cosa ha trovato Prowlarr | ![Disco](docs/img/screenshot/it/disk-archives-light.png) **Pagina del disco**: i torrent su un disco, aperta dal suo QR code |
+| ![Upload](docs/img/screenshot/it/releases-light.png) **Uploads**: i tuoi upload sul tracker tra i torrent | ![Listing di un disco](docs/img/screenshot/it/disk-listing-light.png) **Listing di un disco**: i torrent trovati su un disco, da togliere dai client |
+| ![Dettagli del torrent](docs/img/screenshot/it/torrent-details-light.png) **Dettagli**: dove sta un torrent e il suo upload sul tracker | ![Disco](docs/img/screenshot/it/disk-archives-light.png) **Pagina del disco**: i torrent su un disco, aperta dal suo QR code |
 | ![Dove è finito](docs/img/screenshot/it/resolve-light.png) **Avvisi**: dove è finita la release rimossa? | ![Tema scuro](docs/img/screenshot/it/torrents-dark.png) **Tema scuro** |
 
 Altri nella [documentazione](docs/it/README.md).
@@ -71,7 +69,7 @@ Altri nella [documentazione](docs/it/README.md).
    docker compose up -d
    ```
 2. Apri `http://IP-DEL-SERVER:8080`, vai in **Client** e aggiungi i tuoi client qBittorrent.
-3. Collega tracker, TMDB, MDBList e Prowlarr da **Impostazioni** (⚙️ in basso a sinistra), se li usi.
+3. Collega tracker, Radarr e Sonarr da **Impostazioni** (⚙️ in basso a sinistra), se li usi.
 
 Tutto viene salvato in `./data`. Gli altri modi di installarlo, i tag dell'immagine e gli aggiornamenti: [Installazione](docs/it/installation.md). Tutte le opzioni: [Configurazione](docs/it/configuration.md).
 
@@ -84,8 +82,7 @@ Tutto viene salvato in `./data`. Gli altri modi di installarlo, i tag dell'immag
 | [Client, duplicati e segnalazioni](docs/it/clients-and-alerts.md) | sincronizzazione, release rimosse, spostamenti e adozioni, webhook di rimozione |
 | [Archivi](docs/it/archives.md) | dischi e QR code, dati SMART, bucket S3, listing di un disco con Radarr e Sonarr, import CSV |
 | [Tracker](docs/it/tracker.md) | ricerca degli hash, storico release, release archiviabili |
-| [Risoluzione massima e piano release](docs/it/prowlarr-and-plan.md) | ricerche con Prowlarr |
-| [Stagioni e film mancanti](docs/it/missing.md) | serie, saghe, collezioni, qualità minima, gruppi bannati |
+| [Spostati in Wayfinderr](docs/it/missing.md) | stagioni e film mancanti, risoluzione massima, piano release |
 | [Log](docs/it/logs.md) | file di log e pagina Logs |
 | [API](docs/it/api.md) | l'API REST |
 | [Sviluppo](docs/it/development.md) | compilazione, test, struttura del progetto, demo e screenshot |

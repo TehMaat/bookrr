@@ -1,6 +1,6 @@
 // Command demo runs bookrr with made-up data, for the screenshots of the
-// documentation: two qBittorrent clients, a UNIT3D tracker, TMDB, MDBList,
-// Prowlarr and an S3 bucket are faked in this process, and the data is
+// documentation: two qBittorrent clients, a UNIT3D tracker, Radarr, Sonarr
+// and an S3 bucket are faked in this process, and the data is
 // entered through bookrr's own API. Every title, group and name is invented.
 //
 //	cd web && npm run build && cd .. && go run ./scripts/demo
@@ -17,12 +17,9 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"io"
 	"log/slog"
-	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"os/signal"
 	"strconv"
@@ -35,10 +32,7 @@ import (
 	"github.com/tehmaat/bookrr/internal/app"
 	"github.com/tehmaat/bookrr/internal/config"
 	"github.com/tehmaat/bookrr/internal/logs"
-	"github.com/tehmaat/bookrr/internal/mdblist"
 	"github.com/tehmaat/bookrr/internal/store"
-	"github.com/tehmaat/bookrr/internal/tmdb"
-	"github.com/tehmaat/bookrr/internal/unit3d"
 	"github.com/tehmaat/bookrr/web"
 )
 
@@ -89,82 +83,6 @@ var releases = []release{
 	{27, "Neon.Run.2020.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1.ITA.ENG-KITE", "Movie", "Remux", "1080p", 27 * gb, 4, 0, 16, 9051, 0, false, "2025-02-02T10:00:00Z"},
 }
 
-// TMDB: series with their seasons, films with their saga.
-type season struct {
-	n    int
-	date string
-}
-
-type series struct {
-	name    string
-	seasons []season
-}
-
-type film struct {
-	title, date string
-	collection  int64
-}
-
-var tvShows = map[int64]series{
-	8001: {"Harbor Lights", []season{{1, "2019-09-20"}, {2, "2021-07-16"}, {3, "2023-06-02"}, {4, "2025-08-29"}}},
-	8011: {"Northbound", []season{{1, "2018-03-11"}, {2, "2019-04-07"}, {3, "2022-02-20"}}},
-	8021: {"Velvet Static", []season{{1, "2020-10-02"}, {2, "2022-10-07"}}},
-}
-
-var films = map[int64]film{
-	9001: {"Starfall Courier", "2019-05-10", 7001},
-	9002: {"Starfall Courier II", "2021-06-18", 7001},
-	9003: {"Starfall Courier III", "2024-03-01", 7001},
-	9011: {"The Quiet Orchard", "2016-09-23", 0},
-	9021: {"Paper Lanterns", "2021-11-12", 0},
-	9031: {"Iron Tide", "2018-07-27", 7011},
-	9032: {"Iron Tide: Undertow", "2020-08-14", 7011},
-	9033: {"Iron Tide: Riptide", "2023-10-20", 7011},
-	9041: {"Glass Meridian", "2022-04-08", 0},
-	9051: {"Neon Run", "2020-02-21", 0},
-	9052: {"Neon Run: Afterglow", "2023-12-01", 0},
-	9061: {"Lantern Bay", "2019-03-15", 0},
-	9071: {"The Long Thaw", "2027-02-12", 0},
-}
-
-var collections = map[int64]string{7001: "Starfall Collection", 7011: "Iron Tide Collection"}
-
-// Prowlarr: the best releases its indexers have of each film.
-var prowlarrResults = map[int64][]map[string]any{
-	9011: {{"title": "The.Quiet.Orchard.2016.2160p.UHD.BluRay.REMUX.HDR.HEVC.DTS-HD.MA.5.1-ARCADE", "indexer": "Indexer A", "seeders": 12, "size": 58 * gb}},
-	9021: {{"title": "Paper.Lanterns.2021.2160p.AMZN.WEB-DL.DDP5.1.HDR.H.265-ARCADE", "indexer": "Indexer B", "seeders": 31, "size": 15 * gb}},
-	9031: {{"title": "Iron.Tide.2018.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-ARCADE", "indexer": "Indexer A", "seeders": 4, "size": 27 * gb}},
-	9041: {{"title": "Glass.Meridian.2022.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.H.265-ARCADE", "indexer": "Indexer B", "seeders": 22, "size": 17 * gb}},
-	9002: {
-		{"title": "Starfall.Courier.II.2021.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.TrueHD.7.1-ARCADE", "indexer": "Indexer A", "seeders": 9, "size": 66 * gb},
-		// Full discs, for the search of the full discs of the plan.
-		discResult("Starfall.Courier.II.2021.COMPLETE.UHD.BLURAY.ITA.ENG-DISCO", "Indexer A", 5, 88*gb, true),
-		discResult("Starfall Courier II 2021 1080p Blu-ray AVC DTS-HD MA 5.1", "Indexer B", 14, 44*gb, true),
-		discResult("Starfall.Courier.II.2021.BD50.ITA-SILVER", "Indexer C", 2, 41*gb, false),
-	},
-	9033: {{"title": "Iron.Tide.Riptide.2023.2160p.WEB-DL.DDP5.1.HDR.H.265-ARCADE", "indexer": "Indexer B", "seeders": 40, "size": 16 * gb}},
-	9061: {{"title": "Lantern.Bay.2019.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-ARCADE", "indexer": "Indexer A", "seeders": 6, "size": 25 * gb}},
-	9052: {{"title": "Neon.Run.Afterglow.2023.2160p.WEB-DL.DDP5.1.DV.H.265-ARCADE", "indexer": "Indexer B", "seeders": 18, "size": 19 * gb}},
-}
-
-// discResult is a full disc found by an indexer; without a .torrent, a
-// magnet link only.
-func discResult(title, indexer string, seeders, size int64, torrent bool) map[string]any {
-	r := map[string]any{"title": title, "indexer": indexer, "seeders": seeders, "size": size, "protocol": "torrent",
-		"guid": indexer + "/" + title, "categories": []map[string]any{{"id": 2050}}}
-	if torrent {
-		r["downloadUrl"] = "http://prowlarr.local/1/download?" + url.Values{"apikey": {"demo"}, "file": {title},
-			"size": {strconv.FormatInt(size, 10)}}.Encode()
-	}
-	return r
-}
-
-// torrentFile is a made-up .torrent of one file.
-func torrentFile(name string, size int64) []byte {
-	info := fmt.Sprintf("d6:lengthi%de4:name%d:%s12:piece lengthi16777216e6:pieces20:%se", size, len(name), name, strings.Repeat("x", 20))
-	return []byte("d8:announce30:https://other.example/announce4:info" + info + "e")
-}
-
 func main() {
 	listen := flag.String("listen", "127.0.0.1:8080", "address of bookrr")
 	data := flag.String("data", "", "data folder (default: a new temporary one)")
@@ -179,25 +97,17 @@ func main() {
 
 	qbit := newQbit()
 	fakes := map[string]*httptest.Server{
-		"seedbox":    httptest.NewServer(qbit.handler("seedbox")),
-		"nas":        httptest.NewServer(qbit.handler("nas")),
-		"tracker":    httptest.NewServer(http.HandlerFunc(serveTracker)),
-		"tmdb":       httptest.NewServer(http.HandlerFunc(serveTMDB)),
-		"mdblist":    httptest.NewServer(http.HandlerFunc(serveMDBList)),
-		"prowlarr":   httptest.NewServer(http.HandlerFunc(serveProwlarr)),
-		"s3":         httptest.NewServer(http.HandlerFunc(serveS3)),
-		"wayfinderr": httptest.NewServer(http.HandlerFunc(serveWayfinderr)),
-		"radarr":     httptest.NewServer(http.HandlerFunc(serveRadarr)),
-		"sonarr":     httptest.NewServer(http.HandlerFunc(serveSonarr)),
+		"seedbox": httptest.NewServer(qbit.handler("seedbox")),
+		"nas":     httptest.NewServer(qbit.handler("nas")),
+		"tracker": httptest.NewServer(http.HandlerFunc(serveTracker)),
+		"s3":      httptest.NewServer(http.HandlerFunc(serveS3)),
+		"radarr":  httptest.NewServer(http.HandlerFunc(serveRadarr)),
+		"sonarr":  httptest.NewServer(http.HandlerFunc(serveSonarr)),
 	}
-	tmdb.DefaultBaseURL = fakes["tmdb"].URL
-	mdblist.DefaultBaseURL = fakes["mdblist"].URL
 
 	for k, v := range map[string]string{
 		"BOOKRR_LISTEN": *listen, "BOOKRR_DATA_DIR": *data, "TZ": "Europe/Rome",
 		"BOOKRR_UNIT3D_URL": fakes["tracker"].URL, "BOOKRR_UNIT3D_API_KEY": "demo",
-		"BOOKRR_TMDB_API_KEY": "demo", "BOOKRR_MDBLIST_API_KEY": "demo",
-		"BOOKRR_PROWLARR_URL": fakes["prowlarr"].URL, "BOOKRR_PROWLARR_API_KEY": "demo",
 		"BOOKRR_RADARR_URL": fakes["radarr"].URL, "BOOKRR_RADARR_API_KEY": "demo",
 		"BOOKRR_SONARR_URL": fakes["sonarr"].URL, "BOOKRR_SONARR_API_KEY": "demo",
 	} {
@@ -223,7 +133,7 @@ func main() {
 	runner := app.New(ctx, st)
 	runner.Logs = logFiles
 	svc := runner.Apply(cfg)
-	server := api.New(cfg, st, svc.Syncer, svc.Buckets, svc.Hashes, svc.History, svc.Missing, svc.Best, web.FS(), "demo")
+	server := api.New(cfg, st, svc.Syncer, svc.Buckets, svc.Hashes, svc.History, web.FS(), "demo")
 	server.SetServices(svc)
 	server.Reconfigure = runner.Apply
 	server.Logs = logFiles
@@ -234,9 +144,6 @@ func main() {
 	}()
 	go func() {
 		seed(ctx, "http://"+*listen, fakes, qbit)
-		// The daily searches would start minutes after the start: now.
-		svc.Missing.Check(ctx)
-		svc.Best.Check(ctx)
 		slog.Info("demo ready", "url", "http://"+*listen, "data", *data)
 	}()
 	slog.Info("bookrr demo", "url", "http://"+*listen, "data", *data)
@@ -274,8 +181,7 @@ func seed(ctx context.Context, base string, fakes map[string]*httptest.Server, q
 	}
 	id := func(m map[string]any) int64 { f, _ := m["id"].(float64); return int64(f) }
 
-	seedbox := id(call("POST", "/api/clients", map[string]any{"name": "seedbox", "url": fakes["seedbox"].URL, "username": "admin", "password": "demo", "enabled": true,
-		"wayfinderrUrl": fakes["wayfinderr"].URL, "wayfinderrApiKey": "demo"}))
+	call("POST", "/api/clients", map[string]any{"name": "seedbox", "url": fakes["seedbox"].URL, "username": "admin", "password": "demo", "enabled": true})
 	call("POST", "/api/clients", map[string]any{"name": "nas", "url": fakes["nas"].URL, "username": "admin", "password": "demo", "enabled": true})
 
 	orchid := id(call("POST", "/api/adopters", map[string]any{"name": "orchid", "contact": "tracker profile: orchid", "notes": "Keeps the series packs seeded."}))
@@ -343,13 +249,7 @@ ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_
 	// Another one left earlier and was recorded as moved.
 	qbit.remove("nas", hashOf("Copper.Skies.2020.2160p.WEB-DL.DDP5.1.HDR.H.265.ITA.ENG-NOVA"))
 
-	call("PUT", "/api/missing/banned-groups", map[string]any{"groups": []string{"YIFX"}})
-	call("POST", "/api/missing/lists/sources", map[string]any{"url": "https://mdblist.com/lists/demo/neon-cinema"})
 	call("POST", "/api/releases/sync", nil)
-	lantern := call("POST", "/api/plan", map[string]any{"tmdb": "9061", "note": "Italian audio from the 2019 DVD"})
-	call("POST", "/api/plan", map[string]any{"tmdb": "9071"})
-	call("POST", "/api/plan", map[string]any{"tmdb": "9033", "source": "saga:7011", "sourceTitle": "Iron Tide Collection"})
-	call("POST", "/api/plan", map[string]any{"tmdb": "9002", "source": "saga:7001", "sourceTitle": "Starfall Collection"})
 	// Wait for the tracker: its requests are spaced out.
 	for i := 0; i < 120; i++ {
 		var rs struct {
@@ -363,39 +263,8 @@ ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_
 		}
 		time.Sleep(time.Second)
 	}
-	// Lantern Bay is a merge: the remux of others and the Italian audio of the DVD, downloading on the seedbox,
-	// whose Wayfinderr holds the two files for the pair as they arrive.
-	if id, ok := lantern["id"].(float64); ok {
-		plan := "/api/plan/" + strconv.FormatInt(int64(id), 10)
-		upload(ctx, base+plan+"/torrents", "Lantern.Bay.2019.Extended.Cut.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-ARCADE", 25*gb, "video")
-		upload(ctx, base+plan+"/torrents", "Lantern.Bay.2019.DVD9.ITA-OLDIES", 7*gb, "audio ITA")
-		call("POST", plan+"/torrents/send", map[string]any{"clientId": seedbox})
-		// The version Wayfinderr writes in the release name of the merged file.
-		call("PATCH", plan, map[string]any{"version": "Extended"})
-	}
 	call("POST", "/api/sync", nil)
 	call("POST", "/api/disks/"+strconv.FormatInt(cloud, 10)+"/scan", nil)
-}
-
-// upload loads on a film of the plan a made-up .torrent of one file.
-func upload(ctx context.Context, url, name string, size int64, label string) {
-	var body bytes.Buffer
-	mw := multipart.NewWriter(&body)
-	fw, _ := mw.CreateFormFile("file", name+".torrent")
-	fw.Write(torrentFile(name, size))
-	mw.WriteField("label", label)
-	mw.Close()
-	req, _ := http.NewRequestWithContext(ctx, "POST", url, &body)
-	req.Header.Set("Content-Type", mw.FormDataContentType())
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		slog.Warn("demo seed", "path", url, "err", err)
-		return
-	}
-	resp.Body.Close()
-	if resp.StatusCode >= 300 {
-		slog.Warn("demo seed", "path", url, "status", resp.StatusCode)
-	}
 }
 
 // qbitFake serves the torrents of two qBittorrent clients.
@@ -476,31 +345,6 @@ func (q *qbitFake) handler(client string) http.Handler {
 				}
 			}
 			json.NewEncoder(w).Encode(files)
-		case "/api/v2/torrents/add":
-			// The .torrent files of the plan: the audio is quick, the video takes its time.
-			f, _, err := r.FormFile("torrents")
-			if err != nil {
-				w.WriteHeader(http.StatusBadRequest)
-				return
-			}
-			data, _ := io.ReadAll(f)
-			m, err := unit3d.ReadTorrent(data)
-			if err != nil {
-				w.WriteHeader(http.StatusUnsupportedMediaType)
-				return
-			}
-			state, progress := "downloading", 0.37
-			if strings.Contains(m.Name, "DVD") {
-				state, progress = "uploading", 1.0
-			}
-			q.mu.Lock()
-			defer q.mu.Unlock()
-			q.torrents[client] = append(q.torrents[client], map[string]any{
-				"hash": m.Hash, "name": m.Name, "size": m.Size, "total_size": m.Size, "category": r.FormValue("category"),
-				"tags": r.FormValue("tags"), "save_path": "/downloads/merge", "state": state, "progress": progress,
-				"added_on": time.Now().Unix(), "tracker": "https://other.example/announce",
-			})
-			w.Write([]byte("Ok."))
 		default:
 			w.WriteHeader(http.StatusOK)
 		}
@@ -541,106 +385,6 @@ func serveTracker(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]any{"data": data})
 }
 
-func serveTMDB(w http.ResponseWriter, r *http.Request) {
-	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	if len(parts) != 2 {
-		http.NotFound(w, r)
-		return
-	}
-	n, _ := strconv.ParseInt(strings.TrimPrefix(parts[1], "tt"), 10, 64)
-	var out any
-	switch parts[0] {
-	case "tv":
-		s, ok := tvShows[n]
-		if !ok {
-			break
-		}
-		var seasons []map[string]any
-		for _, x := range s.seasons {
-			seasons = append(seasons, map[string]any{"season_number": x.n, "name": fmt.Sprintf("Season %d", x.n), "air_date": x.date, "episode_count": 8})
-		}
-		out = map[string]any{"id": n, "name": s.name, "original_name": s.name, "first_air_date": s.seasons[0].date, "status": "Returning Series", "seasons": seasons}
-	case "movie":
-		f, ok := films[n]
-		if !ok {
-			break
-		}
-		m := map[string]any{"id": n, "title": f.title, "original_title": f.title, "release_date": f.date, "imdb_id": fmt.Sprintf("tt%07d", 9100000+n)}
-		if f.collection != 0 {
-			m["belongs_to_collection"] = map[string]any{"id": f.collection, "name": collections[f.collection]}
-		}
-		out = m
-	case "collection":
-		name, ok := collections[n]
-		if !ok {
-			break
-		}
-		var ps []map[string]any
-		for id := int64(9001); id <= 9099; id++ {
-			if f, ok := films[id]; ok && f.collection == n {
-				ps = append(ps, map[string]any{"id": id, "title": f.title, "release_date": f.date})
-			}
-		}
-		out = map[string]any{"id": n, "name": name, "parts": ps}
-	case "find":
-		id := n - 9100000
-		var movies []any
-		if _, ok := films[id]; ok {
-			movies = append(movies, map[string]any{"id": id})
-		}
-		out = map[string]any{"movie_results": movies, "tv_results": []any{}}
-	}
-	if out == nil {
-		http.NotFound(w, r)
-		return
-	}
-	json.NewEncoder(w).Encode(out)
-}
-
-func serveMDBList(w http.ResponseWriter, r *http.Request) {
-	switch r.URL.Path {
-	case "/lists/demo/neon-cinema":
-		w.Write([]byte(`[{"id":4242,"name":"Neon Cinema","slug":"neon-cinema","items":4,"user_name":"demo"}]`))
-	case "/lists/demo/neon-cinema/items/movie":
-		var items []map[string]any
-		for i, id := range []int64{9051, 9052, 9011, 9021} {
-			items = append(items, map[string]any{"id": id, "imdb_id": fmt.Sprintf("tt%07d", 9100000+id), "title": films[id].title, "mediatype": "movie", "rank": i + 1})
-		}
-		json.NewEncoder(w).Encode(items)
-	default:
-		http.NotFound(w, r)
-	}
-}
-
-func serveProwlarr(w http.ResponseWriter, r *http.Request) {
-	switch r.URL.Path {
-	case "/api/v1/system/status":
-		w.Write([]byte(`{"version":"1.30.2"}`))
-		return
-	case "/1/download":
-		size, _ := strconv.ParseInt(r.URL.Query().Get("size"), 10, 64)
-		w.Write(torrentFile(r.URL.Query().Get("file"), size))
-		return
-	}
-	q := r.URL.Query().Get("query")
-	var out []map[string]any
-	for id, rs := range prowlarrResults {
-		if strings.Contains(q, fmt.Sprintf("{TmdbId:%d}", id)) {
-			for _, x := range rs {
-				y := map[string]any{"tmdbId": id, "imdbId": 9100000 + id, "infoUrl": "https://indexer.example/details/" + strconv.FormatInt(id, 10)}
-				for k, v := range x {
-					y[k] = v
-				}
-				out = append(out, y)
-			}
-		}
-	}
-	if out == nil {
-		out = []map[string]any{}
-	}
-	json.NewEncoder(w).Encode(out)
-}
-
 // serveS3 lists the bucket of the cloud archive.
 func serveS3(w http.ResponseWriter, r *http.Request) {
 	keys := []struct {
@@ -660,27 +404,6 @@ func serveS3(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`</ListBucketResult>`)
 	w.Header().Set("Content-Type", "application/xml")
 	w.Write([]byte(b.String()))
-}
-
-// serveWayfinderr is a Wayfinderr that takes the source .torrent files and
-// plans the pairs to merge, which wait for their files.
-func serveWayfinderr(w http.ResponseWriter, r *http.Request) {
-	switch {
-	case r.URL.Path == "/api/auth/status":
-		w.Write([]byte(`{"configured":true,"username":"demo"}`))
-	case r.URL.Path == "/api/source-torrents" && r.Method == http.MethodGet:
-		w.Write([]byte(`[]`))
-	case r.URL.Path == "/api/source-torrents":
-		w.WriteHeader(http.StatusCreated)
-		w.Write([]byte(`{}`))
-	case r.URL.Path == "/api/merge/plans" && r.Method == http.MethodPost:
-		w.WriteHeader(http.StatusCreated)
-		w.Write([]byte(`{"id":"plan-lantern","status":"WAITING","pairId":null,"message":null}`))
-	case strings.HasPrefix(r.URL.Path, "/api/merge/plans/") && r.Method == http.MethodGet:
-		w.Write([]byte(`{"id":"plan-lantern","status":"WAITING","pairId":null,"message":null}`))
-	default:
-		http.NotFound(w, r)
-	}
 }
 
 // Radarr: The Quiet Orchard was imported from its torrent; Paper Lanterns

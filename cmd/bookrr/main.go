@@ -70,10 +70,14 @@ func main() {
 	} else {
 		cfg = full
 	}
+	// Moved to Wayfinderr (issue #110): no longer read, never an error.
+	for _, k := range config.RemovedInEnv() {
+		slog.Warn("variable no longer used: the missing films and the plan moved to Wayfinderr, remove it", "var", k)
+	}
 	runner := app.New(ctx, st)
 	runner.Logs = logFiles
 	svc := runner.Apply(cfg)
-	server := api.New(cfg, st, svc.Syncer, svc.Buckets, svc.Hashes, svc.History, svc.Missing, svc.Best, web.FS(), version)
+	server := api.New(cfg, st, svc.Syncer, svc.Buckets, svc.Hashes, svc.History, web.FS(), version)
 	server.SetServices(svc)
 	server.Reconfigure = runner.Apply
 	server.Logs = logFiles
@@ -91,7 +95,7 @@ func main() {
 	}()
 
 	slog.Info("bookrr started", "version", version, "listen", cfg.Listen, "data", cfg.DataDir,
-		"sync", cfg.SyncInterval.String(), "s3Scan", cfg.S3ScanInterval.String(), "releaseTag", cfg.ReleaseTag, "unit3d", cfg.Unit3DURL, "unit3dReleases", cfg.Unit3DReleasesInterval.String(), "missingSeasonsAndSagas", svc.Missing != nil, "missingLists", svc.Missing != nil && svc.Missing.MDBList != nil, "prowlarr", svc.Best != nil, "logs", cfg.LogDir(), "logRetentionDays", cfg.LogRetentionDays, "logLevel", cfg.LogLevel.String())
+		"sync", cfg.SyncInterval.String(), "s3Scan", cfg.S3ScanInterval.String(), "releaseTag", cfg.ReleaseTag, "unit3d", cfg.Unit3DURL, "unit3dReleases", cfg.Unit3DReleasesInterval.String(), "logs", cfg.LogDir(), "logRetentionDays", cfg.LogRetentionDays, "logLevel", cfg.LogLevel.String())
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		slog.Error("server", "err", err)
 		os.Exit(1)

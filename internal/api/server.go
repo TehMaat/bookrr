@@ -24,16 +24,12 @@ import (
 
 	"github.com/tehmaat/bookrr/internal/bucket"
 	"github.com/tehmaat/bookrr/internal/config"
-	"github.com/tehmaat/bookrr/internal/gaps"
 	"github.com/tehmaat/bookrr/internal/logs"
-	"github.com/tehmaat/bookrr/internal/prowlarr"
 	"github.com/tehmaat/bookrr/internal/qbit"
 	"github.com/tehmaat/bookrr/internal/smart"
 	"github.com/tehmaat/bookrr/internal/store"
 	"github.com/tehmaat/bookrr/internal/syncer"
-	"github.com/tehmaat/bookrr/internal/tmdb"
 	"github.com/tehmaat/bookrr/internal/unit3d"
-	"github.com/tehmaat/bookrr/internal/wayfinderr"
 )
 
 // Services are what runs with the current configuration. They change when
@@ -44,9 +40,6 @@ type Services struct {
 	Buckets *bucket.Scanner
 	Hashes  *unit3d.Resolver // nil when no UNIT3D tracker is configured
 	History *unit3d.History  // nil when no UNIT3D tracker is configured
-	Missing *gaps.Checker    // nil without UNIT3D tracker or TMDB key
-	Best    *prowlarr.Finder // nil without UNIT3D tracker or Prowlarr
-	TMDB    *tmdb.Client     // nil without TMDB key
 }
 
 type Server struct {
@@ -67,9 +60,9 @@ type Server struct {
 	torrentFiles sync.Map
 }
 
-func New(cfg config.Config, s *store.Store, sy *syncer.Syncer, buckets *bucket.Scanner, hashes *unit3d.Resolver, history *unit3d.History, missing *gaps.Checker, best *prowlarr.Finder, web fs.FS, version string) *Server {
+func New(cfg config.Config, s *store.Store, sy *syncer.Syncer, buckets *bucket.Scanner, hashes *unit3d.Resolver, history *unit3d.History, web fs.FS, version string) *Server {
 	return &Server{store: s, web: web, version: version,
-		svc: Services{Config: cfg, Syncer: sy, Buckets: buckets, Hashes: hashes, History: history, Missing: missing, Best: best}}
+		svc: Services{Config: cfg, Syncer: sy, Buckets: buckets, Hashes: hashes, History: history}}
 }
 
 // SetServices replaces the services running now (keeping the configuration).
@@ -115,38 +108,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/releases/sync", s.syncReleases)
 	mux.HandleFunc("POST /api/releases/add", s.addReleases)
 	mux.HandleFunc("POST /api/releases/unflag", s.unflagReleases)
-	mux.HandleFunc("GET /api/missing/series", s.missingSeries)
-	mux.HandleFunc("GET /api/missing/sagas", s.missingSagas)
-	mux.HandleFunc("GET /api/missing/lists", s.missingLists)
-	mux.HandleFunc("POST /api/missing/lists/sources", s.addMissingList)
-	mux.HandleFunc("DELETE /api/missing/lists/sources/{id}", s.deleteMissingList)
-	mux.HandleFunc("POST /api/missing/check", s.checkMissing)
-	mux.HandleFunc("PUT /api/missing/banned-groups", s.saveBannedGroups)
-	mux.HandleFunc("PUT /api/missing/{kind}/prefs", s.saveMissingPrefs)
-	mux.HandleFunc("POST /api/missing/{kind}/marks", s.setMissingMark)
-	mux.HandleFunc("DELETE /api/missing/{kind}/marks", s.deleteMissingMark)
-
-	mux.HandleFunc("GET /api/plan", s.listPlan)
-	mux.HandleFunc("GET /api/plan/lookup", s.lookupPlan)
-	mux.HandleFunc("POST /api/plan", s.addPlan)
-	mux.HandleFunc("POST /api/plan/bulk", s.addPlanBulk)
-	mux.HandleFunc("PATCH /api/plan/{id}", s.updatePlan)
-	mux.HandleFunc("DELETE /api/plan/{id}", s.deletePlan)
-	mux.HandleFunc("POST /api/plan/{id}/search", s.searchPlanNow)
-	mux.HandleFunc("GET /api/plan/{id}/discs", s.planDiscs)
-	mux.HandleFunc("POST /api/plan/{id}/discs", s.searchPlanDiscs)
-	mux.HandleFunc("POST /api/plan/{id}/discs/{disc}/load", s.loadPlanDisc)
-	mux.HandleFunc("POST /api/plan/{id}/torrents", s.addPlanTorrent)
-	mux.HandleFunc("POST /api/plan/{id}/torrents/send", s.sendPlanTorrents)
-	mux.HandleFunc("PUT /api/plan/{id}/torrents/{position}", s.replacePlanTorrent)
-	mux.HandleFunc("PATCH /api/plan/{id}/torrents/{position}", s.updatePlanTorrent)
-	mux.HandleFunc("DELETE /api/plan/{id}/torrents/{position}", s.deletePlanTorrent)
-	mux.HandleFunc("GET /api/plan/{id}/torrents/{position}/file", s.planTorrentFile)
-	mux.HandleFunc("POST /api/plan/{id}/torrents/{position}/wayfinderr", s.sendPlanTorrentToWayfinderr)
-	mux.HandleFunc("POST /api/plan/{id}/merge-plan", s.planMerge)
-	mux.HandleFunc("DELETE /api/plan/{id}/merge-plan", s.removeMerge)
-	mux.HandleFunc("POST /api/plan/{id}/merge-plan/pair", s.pairMergeAgain)
-
 	mux.HandleFunc("GET /api/alerts", s.listAlerts)
 	mux.HandleFunc("POST /api/alerts/{id}/resolve", s.resolveAlert)
 	mux.HandleFunc("POST /api/alerts/resolve", s.resolveAlerts)
@@ -179,8 +140,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/config/test", s.testConfig)
 	mux.HandleFunc("GET /api/settings", s.getSettings)
 	mux.HandleFunc("PUT /api/settings", s.saveSettings)
-	mux.HandleFunc("PUT /api/settings/plan-moved", s.setPlanMoved)
-	mux.HandleFunc("GET /api/export/plan", s.exportPublish)
 
 	mux.HandleFunc("GET /api/logs", s.readLogs)
 	mux.HandleFunc("GET /api/logs/files", s.logFiles)
@@ -193,7 +152,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/webhook/qbit", s.webhook)
 
 	mux.Handle("/", s.static())
-	return s.logging(s.auth(compress(s.planMovedGuard(mux))))
+	return s.logging(s.auth(compress(mux)))
 }
 
 // auth applies optional HTTP basic auth to everything except the health
@@ -883,15 +842,6 @@ func (s *Server) saveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st.PublicURL = u
-	if st.PlanClientID > 0 {
-		if _, err := s.store.GetClient(r.Context(), st.PlanClientID); errors.Is(err, store.ErrNotFound) {
-			writeError(w, http.StatusBadRequest, "the default client of the plan does not exist")
-			return
-		} else if err != nil {
-			s.fail(w, err)
-			return
-		}
-	}
 	st, err = s.store.SaveSettings(r.Context(), st)
 	if errors.Is(err, store.ErrInvalidSettings) {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -1310,10 +1260,6 @@ type clientInput struct {
 	Password      *string `json:"password"` // nil = keep current
 	SkipTLSVerify bool    `json:"skipTlsVerify"`
 	Enabled       *bool   `json:"enabled"`
-	// The Wayfinderr this client's downloads go to ("" none) and its API
-	// key (nil = keep current).
-	WayfinderrURL    string  `json:"wayfinderrUrl"`
-	WayfinderrAPIKey *string `json:"wayfinderrApiKey"`
 }
 
 func (in *clientInput) validate(w http.ResponseWriter) bool {
@@ -1328,30 +1274,7 @@ func (in *clientInput) validate(w http.ResponseWriter) bool {
 		writeError(w, http.StatusBadRequest, "invalid URL (e.g. http://192.168.1.10:8080)")
 		return false
 	}
-	in.WayfinderrURL = strings.TrimRight(strings.TrimSpace(in.WayfinderrURL), "/")
-	if in.WayfinderrAPIKey != nil {
-		k := strings.TrimSpace(*in.WayfinderrAPIKey)
-		in.WayfinderrAPIKey = &k
-	}
-	if in.WayfinderrURL != "" {
-		u, err := url.Parse(in.WayfinderrURL)
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-			writeError(w, http.StatusBadRequest, "invalid Wayfinderr address (e.g. http://192.168.1.10:3000)")
-			return false
-		}
-	}
 	return true
-}
-
-// applyWayfinderr sets the Wayfinderr of c from in: no address, no key.
-func (in *clientInput) applyWayfinderr(c *store.Client) {
-	c.WayfinderrURL = in.WayfinderrURL
-	if in.WayfinderrAPIKey != nil {
-		c.WayfinderrAPIKey = *in.WayfinderrAPIKey
-	}
-	if c.WayfinderrURL == "" {
-		c.WayfinderrAPIKey = ""
-	}
 }
 
 func (s *Server) listClients(w http.ResponseWriter, r *http.Request) {
@@ -1374,11 +1297,6 @@ func (s *Server) createClient(w http.ResponseWriter, r *http.Request) {
 	}
 	if in.Enabled != nil {
 		c.Enabled = *in.Enabled
-	}
-	in.applyWayfinderr(&c)
-	if c.WayfinderrURL != "" && c.WayfinderrAPIKey == "" {
-		writeError(w, http.StatusBadRequest, "the API key of Wayfinderr is required (its account menu, API key)")
-		return
 	}
 	c, err := s.store.CreateClient(r.Context(), c)
 	if err != nil {
@@ -1409,11 +1327,6 @@ func (s *Server) updateClient(w http.ResponseWriter, r *http.Request) {
 	}
 	if in.Enabled != nil {
 		c.Enabled = *in.Enabled
-	}
-	in.applyWayfinderr(&c)
-	if c.WayfinderrURL != "" && c.WayfinderrAPIKey == "" {
-		writeError(w, http.StatusBadRequest, "the API key of Wayfinderr is required (its account menu, API key)")
-		return
 	}
 	c, err = s.store.UpdateClient(r.Context(), c)
 	if err != nil {
@@ -1451,39 +1364,14 @@ func (s *Server) testClient(w http.ResponseWriter, r *http.Request) {
 	if !in.validate(w) {
 		return
 	}
-	password, wayfinderrKey := "", ""
+	password := ""
 	if in.Password != nil {
 		password = *in.Password
 	}
-	if in.WayfinderrAPIKey != nil {
-		wayfinderrKey = *in.WayfinderrAPIKey
-	}
-	if in.ID != nil {
-		// Editing an existing client without retyping the password or the key.
+	if in.ID != nil && in.Password == nil {
+		// Editing an existing client without retyping the password.
 		if c, err := s.store.GetClient(r.Context(), *in.ID); err == nil {
-			if in.Password == nil {
-				password = c.Password
-			}
-			if in.WayfinderrAPIKey == nil {
-				wayfinderrKey = c.WayfinderrAPIKey
-			}
-		}
-	}
-	// The Wayfinderr of the client, when it has one: tested beside it.
-	var wf map[string]any
-	if in.WayfinderrURL != "" {
-		wf = map[string]any{"ok": false}
-		if wayfinderrKey == "" {
-			wf["error"] = "the API key is missing"
-		} else {
-			wctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
-			user, err := wayfinderr.New(in.WayfinderrURL, wayfinderrKey).Ping(wctx)
-			cancel()
-			if err != nil {
-				wf["error"] = err.Error()
-			} else {
-				wf["ok"], wf["user"] = true, user
-			}
+			password = c.Password
 		}
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
@@ -1491,15 +1379,15 @@ func (s *Server) testClient(w http.ResponseWriter, r *http.Request) {
 	q := qbit.New(in.URL, in.Username, password, in.SkipTLSVerify)
 	v, err := q.Version(ctx)
 	if err != nil {
-		writeJSON(w, 200, map[string]any{"ok": false, "error": err.Error(), "wayfinderr": wf})
+		writeJSON(w, 200, map[string]any{"ok": false, "error": err.Error()})
 		return
 	}
 	ts, err := q.Torrents(ctx)
 	if err != nil {
-		writeJSON(w, 200, map[string]any{"ok": false, "error": err.Error(), "wayfinderr": wf})
+		writeJSON(w, 200, map[string]any{"ok": false, "error": err.Error()})
 		return
 	}
-	writeJSON(w, 200, map[string]any{"ok": true, "version": v, "torrents": len(ts), "wayfinderr": wf})
+	writeJSON(w, 200, map[string]any{"ok": true, "version": v, "torrents": len(ts)})
 }
 
 // --- sync ---

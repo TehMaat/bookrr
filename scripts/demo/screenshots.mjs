@@ -24,13 +24,11 @@ const tx = (text) => (lang === "it" ? (it.get(text) ?? text) : text)
 const get = async (path) => (await fetch(base + path)).json()
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// The demo is ready once the missing check and the Prowlarr searches ran.
+// The demo is ready once the uploads on the tracker were read.
 for (let i = 0; ; i++) {
-  const [missing, releases, plan] = await Promise.all([get("/api/missing/series"), get("/api/releases"), get("/api/plan")])
-  const ready =
-    missing.checkedAt && !missing.state?.running && releases.best?.lastRunAt && !releases.best?.running && !plan.entries.some((e) => e.searching)
-  if (ready) break
-  if (i === 0) console.log("waiting for the demo to finish its searches…")
+  const releases = await get("/api/releases")
+  if (releases.syncedAt && !releases.state?.running) break
+  if (i === 0) console.log("waiting for the demo to read the tracker…")
   await sleep(3000)
 }
 
@@ -78,11 +76,6 @@ for (lang of langs) {
     act: (p) => p.getByText("Starfall.Courier.2019", { exact: false }).first().click(),
   })
   await shoot("releases", "torrents/uploads")
-  await shoot("missing-series", "missing")
-  await shoot("missing-series-by-quality", "missing", { act: (p) => p.getByRole("button", { name: tx("By quality") }).click() })
-  await shoot("missing-sagas", "missing/sagas")
-  await shoot("missing-collections", "missing/lists")
-  await shoot("plan", "plan")
   await shoot("disks", "disks")
   await shoot("disk-archives", "disks/1")
   await shoot("clients", "clients")
@@ -115,21 +108,4 @@ for (lang of langs) {
   })
 }
 
-// The plan moved to Wayfinderr (#109): the switch in the settings and the page read only. Last, as
-// it changes the pages of the plan and of the missing films; switched back off at the end.
-const setMoved = (moved) =>
-  fetch(`${base}/api/settings/plan-moved`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ moved }) })
-await setMoved(true)
-for (lang of langs) {
-  out = join(docs, lang)
-  console.log(`— ${lang}`)
-  await shoot("settings-plan", "torrents", {
-    act: async (p) => {
-      await p.getByRole("button", { name: tx("Settings") }).click()
-      await p.getByRole("tab", { name: tx("Plan") }).click()
-    },
-  })
-  await shoot("plan-moved", "plan")
-}
-await setMoved(false)
 await browser.close()

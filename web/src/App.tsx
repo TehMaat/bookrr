@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BellRing, HandHeart, HardDrive, ListTodo, ListTree, Puzzle, ScrollText, Server } from "lucide-react"
+import { BellRing, HandHeart, HardDrive, ListTree, ScrollText, Server } from "lucide-react"
 
 import { AdoptersPage } from "@/components/adopters-page"
 import { AlertsBanner } from "@/components/alerts-banner"
@@ -8,9 +8,7 @@ import { ClientsPage } from "@/components/clients-page"
 import { DisksPage } from "@/components/disks-page"
 import { Header } from "@/components/header"
 import { LogsPage } from "@/components/logs-page"
-import { MissingPage, type MissingView } from "@/components/missing-page"
 import { NavbarSlot } from "@/components/navbar-stats"
-import { PlanPage } from "@/components/plan-page"
 import { ResolveDialog } from "@/components/resolve-dialog"
 import { Sidebar, type NavItem } from "@/components/sidebar"
 import { TorrentsPage, torrentViews } from "@/components/torrents-page"
@@ -19,18 +17,18 @@ import type { Alert } from "@/lib/api"
 import { useAlerts } from "@/lib/queries"
 import { t } from "@/lib/i18n"
 
-const tabs = ["torrents", "missing", "plan", "alerts", "disks", "adopters", "clients", "logs"] as const
+const tabs = ["torrents", "alerts", "disks", "adopters", "clients", "logs"] as const
 type Tab = (typeof tabs)[number]
 
-type Route = { tab: Tab; diskId: number | null; missingView: MissingView; torrentView: string }
+type Route = { tab: Tab; diskId: number | null; torrentView: string }
 
 /** The pages Releases and Dead of the earlier versions, now counters of the torrents. */
 const oldTabs: Record<string, string> = { releases: "uploads", dead: "dead" }
 
 /**
  * "#torrents" or "#torrents/dead" (the torrents with that counter chosen, or a filter of the earlier counters);
- * "#disks" or "#disks/3" (the torrents archived on disk 3, the target of its QR code);
- * "#missing" (the series), "#missing/sagas" or "#missing/lists".
+ * "#disks" or "#disks/3" (the torrents archived on disk 3, the target of its QR code).
+ * The pages Missing and Plan moved to Wayfinderr (issue #110): their addresses open the torrents.
  */
 function routeFromHash(): Route {
   let [h, id] = window.location.hash.replace("#", "").split("/")
@@ -41,13 +39,12 @@ function routeFromHash(): Route {
   }
   const tab = (tabs as readonly string[]).includes(h) ? (h as Tab) : "torrents"
   const diskId = tab === "disks" && /^\d+$/.test(id ?? "") ? Number(id) : null
-  const missingView = tab === "missing" && (id === "sagas" || id === "lists") ? id : "series"
   const torrentView = tab === "torrents" && torrentViews.includes(id) ? id : "all"
-  return { tab, diskId, missingView, torrentView }
+  return { tab, diskId, torrentView }
 }
 
 export default function App() {
-  const [{ tab, diskId, missingView, torrentView }, setRoute] = useState<Route>(routeFromHash)
+  const [{ tab, diskId, torrentView }, setRoute] = useState<Route>(routeFromHash)
   const [resolving, setResolving] = useState<Alert[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
@@ -68,8 +65,6 @@ export default function App() {
 
   const nav: (NavItem & { id: Tab })[] = [
     { id: "torrents", label: t("Torrents"), icon: ListTree },
-    { id: "missing", label: t("Missing"), icon: Puzzle },
-    { id: "plan", label: t("Plan"), icon: ListTodo },
     { id: "alerts", label: t("Alerts"), icon: BellRing, count: openCount },
     { id: "disks", label: t("Disks"), icon: HardDrive },
     { id: "adopters", label: t("Adopters"), icon: HandHeart },
@@ -119,10 +114,6 @@ export default function App() {
                 onFilter={(f) => window.history.replaceState(null, "", f === "all" ? "#torrents" : `#torrents/${f}`)}
               />
             )}
-            {tab === "missing" && (
-              <MissingPage view={missingView} onView={(v) => go(v === "series" ? "missing" : `missing/${v}`)} />
-            )}
-            {tab === "plan" && <PlanPage onResolve={resolveOne} />}
             {tab === "alerts" && <AlertsPage onResolve={setResolving} />}
             {tab === "disks" && (
               <DisksPage diskId={diskId} onOpenDisk={(id) => go(id === null ? "disks" : `disks/${id}`)} onResolve={resolveOne} />

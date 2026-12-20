@@ -14,11 +14,6 @@ import { t } from "@/lib/i18n"
 const tests: Record<ConfigGroup, { service: ConfigService; label: string }[]> = {
   general: [],
   unit3d: [{ service: "unit3d", label: t("Test the tracker") }],
-  missing: [
-    { service: "tmdb", label: t("Test TMDB") },
-    { service: "mdblist", label: t("Test MDBList") },
-  ],
-  prowlarr: [{ service: "prowlarr", label: t("Test Prowlarr") }],
   arr: [
     { service: "radarr", label: t("Test Radarr") },
     { service: "sonarr", label: t("Test Sonarr") },

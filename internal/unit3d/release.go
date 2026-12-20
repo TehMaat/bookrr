@@ -228,10 +228,6 @@ type pack struct {
 	episode  bool  // one or a few episodes, not whole seasons
 }
 
-// isPack reports whether the name is a season pack or a pack of several
-// seasons (or the whole series): what counts when looking for missing seasons.
-func (p pack) isPack() bool { return !p.episode && (len(p.seasons) > 0 || p.complete) }
-
 // String is "s1", "s1-s5" for a range, "s1+s3" otherwise; "" for no seasons.
 func (p pack) String() string {
 	if len(p.seasons) == 0 {

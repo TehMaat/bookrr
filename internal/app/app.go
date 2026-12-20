@@ -13,13 +13,9 @@ import (
 	"github.com/tehmaat/bookrr/internal/api"
 	"github.com/tehmaat/bookrr/internal/bucket"
 	"github.com/tehmaat/bookrr/internal/config"
-	"github.com/tehmaat/bookrr/internal/gaps"
 	"github.com/tehmaat/bookrr/internal/logs"
-	"github.com/tehmaat/bookrr/internal/mdblist"
-	"github.com/tehmaat/bookrr/internal/prowlarr"
 	"github.com/tehmaat/bookrr/internal/store"
 	"github.com/tehmaat/bookrr/internal/syncer"
-	"github.com/tehmaat/bookrr/internal/tmdb"
 	"github.com/tehmaat/bookrr/internal/unit3d"
 )
 
@@ -87,33 +83,6 @@ func (r *Runner) Apply(cfg config.Config) api.Services {
 			r.start("hashes", svc.Hashes.Run)
 			svc.History = unit3d.NewHistory(r.store, r.tracker, cfg.Unit3DReleasesInterval)
 			r.start("history", svc.History.Run)
-		}
-	}
-	if tracker || changed(func(c config.Config) any { return [3]any{c.TMDBAPIKey, c.MDBListAPIKey, c.MissingCheckAt} }) {
-		r.stop("missing")
-		svc.Missing = nil
-		if r.tracker != nil && cfg.TMDBAPIKey != "" {
-			svc.Missing = gaps.New(r.store, r.tracker, tmdb.New(cfg.TMDBAPIKey), cfg.Unit3DURL, cfg.MissingCheckAt)
-			if cfg.MDBListAPIKey != "" {
-				svc.Missing.MDBList = mdblist.New(cfg.MDBListAPIKey)
-			}
-			r.start("missing", svc.Missing.Run)
-		}
-	}
-	if changed(func(c config.Config) any { return c.TMDBAPIKey }) {
-		svc.TMDB = nil
-		if cfg.TMDBAPIKey != "" {
-			svc.TMDB = tmdb.New(cfg.TMDBAPIKey)
-		}
-	}
-	// The films searched are the user's uploads on the tracker and the
-	// films of the release plan.
-	if tracker || changed(func(c config.Config) any { return [3]any{c.ProwlarrURL, c.ProwlarrAPIKey, c.ProwlarrRecheck} }) {
-		r.stop("best")
-		svc.Best = nil
-		if r.tracker != nil && cfg.ProwlarrURL != "" {
-			svc.Best = prowlarr.NewFinder(r.store, prowlarr.New(cfg.ProwlarrURL, cfg.ProwlarrAPIKey), cfg.ProwlarrRecheck)
-			r.start("best", svc.Best.Run)
 		}
 	}
 	r.svc = svc

@@ -26,7 +26,7 @@ func TestApply(t *testing.T) {
 
 	cfg := config.Config{ReleaseTag: "PR", SyncInterval: time.Hour, S3ScanInterval: time.Hour, Unit3DReleasesInterval: time.Hour}
 	a := r.Apply(cfg)
-	if a.Syncer == nil || a.Buckets == nil || a.History != nil || a.Missing != nil || a.Best != nil {
+	if a.Syncer == nil || a.Buckets == nil || a.History != nil {
 		t.Fatalf("first %+v", a)
 	}
 
@@ -37,25 +37,24 @@ func TestApply(t *testing.T) {
 		t.Fatal("sync interval")
 	}
 
-	// A tracker, TMDB and Prowlarr: every part that reads the tracker starts.
-	cfg.Unit3DURL, cfg.Unit3DAPIKey, cfg.TMDBAPIKey = tracker.URL, "k", "t"
-	cfg.ProwlarrURL, cfg.ProwlarrAPIKey, cfg.ProwlarrRecheck = "http://prowlarr", "p", 24*time.Hour
+	// A tracker: every part that reads it starts.
+	cfg.Unit3DURL, cfg.Unit3DAPIKey = tracker.URL, "k"
 	c := r.Apply(cfg)
-	if c.Syncer != b.Syncer || c.Hashes == nil || c.History == nil || c.Missing == nil || c.Missing.MDBList != nil || c.Best == nil {
+	if c.Syncer != b.Syncer || c.Hashes == nil || c.History == nil {
 		t.Fatalf("tracker %+v", c)
 	}
 
-	// MDBList: only the check of the missing ones starts again.
-	cfg.MDBListAPIKey = "m"
+	// Only how often the uploads are read: the history starts again.
+	cfg.Unit3DReleasesInterval = 2 * time.Hour
 	d := r.Apply(cfg)
-	if d.History != c.History || d.Best != c.Best || d.Missing == c.Missing || d.Missing.MDBList == nil {
-		t.Fatalf("mdblist %+v", d)
+	if d.History == c.History || d.Syncer != c.Syncer {
+		t.Fatalf("releases interval %+v", d)
 	}
 
 	// No tracker: nothing reads it.
 	cfg.Unit3DURL, cfg.Unit3DAPIKey = "", ""
 	e := r.Apply(cfg)
-	if e.Hashes != nil || e.History != nil || e.Missing != nil || e.Best != nil || e.Syncer != d.Syncer {
+	if e.Hashes != nil || e.History != nil || e.Syncer != d.Syncer {
 		t.Fatalf("no tracker %+v", e)
 	}
 	if len(r.stops) != 2 {

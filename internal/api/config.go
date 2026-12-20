@@ -11,9 +11,6 @@ import (
 
 	"github.com/tehmaat/bookrr/internal/arr"
 	"github.com/tehmaat/bookrr/internal/config"
-	"github.com/tehmaat/bookrr/internal/mdblist"
-	"github.com/tehmaat/bookrr/internal/prowlarr"
-	"github.com/tehmaat/bookrr/internal/tmdb"
 	"github.com/tehmaat/bookrr/internal/unit3d"
 )
 
@@ -166,31 +163,6 @@ func (s *Server) testConfig(w http.ResponseWriter, r *http.Request) {
 		var name string
 		if name, err = unit3d.New(url, key).Username(ctx); err == nil {
 			msg = "Connected as " + name
-		}
-	case "tmdb":
-		if key := get("BOOKRR_TMDB_API_KEY"); key == "" {
-			err = errors.New("the key is needed")
-		} else if err = tmdb.New(key).Check(ctx); err == nil {
-			msg = "Valid TMDB key"
-		}
-	case "mdblist":
-		if key := get("BOOKRR_MDBLIST_API_KEY"); key == "" {
-			err = errors.New("the key is needed")
-		} else {
-			var name string
-			if name, err = mdblist.New(key).User(ctx); err == nil {
-				msg = strings.TrimSpace("Valid MDBList key " + name)
-			}
-		}
-	case "prowlarr":
-		url, key := strings.TrimRight(get("BOOKRR_PROWLARR_URL"), "/"), get("BOOKRR_PROWLARR_API_KEY")
-		if url == "" || key == "" {
-			err = errors.New("address and API key are needed")
-			break
-		}
-		var v string
-		if v, err = prowlarr.New(url, key).Version(ctx); err == nil {
-			msg = strings.TrimSpace("Connected to Prowlarr " + v)
 		}
 	case "radarr", "sonarr":
 		name := strings.ToUpper(in.Service)

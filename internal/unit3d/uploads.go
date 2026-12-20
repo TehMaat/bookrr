@@ -123,22 +123,6 @@ func (c *Client) Uploads(ctx context.Context, username string) ([]Upload, error)
 	return c.filter(ctx, url.Values{"uploader": {username}}, username)
 }
 
-// ByTmdb lists every torrent of the tracker with this TMDB id (a movie or
-// a series: TMDB numbers them separately, the caller tells them apart by
-// category), following the pages of the answer. username is the user the
-// API key belongs to (see filter).
-func (c *Client) ByTmdb(ctx context.Context, tmdbID int64, username string) ([]Upload, error) {
-	return c.filter(ctx, url.Values{"tmdbId": {strconv.FormatInt(tmdbID, 10)}}, username)
-}
-
-// ByCollection lists every torrent of the tracker of the films of a TMDB
-// saga (collection), following the pages of the answer. check sees each
-// page as it comes and stops the search with its error: a tracker that
-// does not know the filter answers with every torrent it has.
-func (c *Client) ByCollection(ctx context.Context, collectionID int64, username string, check func([]Upload) error) ([]Upload, error) {
-	return c.filterChecked(ctx, url.Values{"collectionId": {strconv.FormatInt(collectionID, 10)}}, username, check)
-}
-
 // filter reads every page of /api/torrents/filter with these parameters.
 func (c *Client) filter(ctx context.Context, params url.Values, username string) ([]Upload, error) {
 	return c.filterChecked(ctx, params, username, nil)

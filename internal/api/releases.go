@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tehmaat/bookrr/internal/prowlarr"
 	"github.com/tehmaat/bookrr/internal/store"
 )
 
@@ -26,7 +25,7 @@ type notOnTracker struct {
 func (s *Server) listReleases(w http.ResponseWriter, r *http.Request) {
 	svc := s.current()
 	ctx := r.Context()
-	out := map[string]any{"enabled": svc.History != nil, "state": nil, "syncedAt": nil, "notOnTracker": []notOnTracker{}, "best": nil}
+	out := map[string]any{"enabled": svc.History != nil, "state": nil, "syncedAt": nil, "notOnTracker": []notOnTracker{}}
 	if svc.History != nil {
 		out["state"] = svc.History.State()
 	}
@@ -34,15 +33,6 @@ func (s *Server) listReleases(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.fail(w, err)
 		return
-	}
-	if svc.Best != nil {
-		out["best"] = svc.Best.State()
-		found, err := s.store.BestResolutions(ctx)
-		if err != nil {
-			s.fail(w, err)
-			return
-		}
-		prowlarr.Annotate(releases, found)
 	}
 	out["releases"] = releases
 	synced, err := s.store.TrackerReleasesSyncedAt(ctx)

@@ -22,7 +22,7 @@
 
 ## What it does
 
-The inventory of your torrents: **where they are** (on which qBittorrent client, on which archive disk, who adopted them) and **what disappeared** from the clients. For uploaders on a UNIT3D tracker it also keeps the **history of your releases**, finds the **seasons and films you are missing** and the **best version** of each film, and tells you which releases you can **archive**.
+The inventory of your torrents: **where they are** (on which qBittorrent client, on which archive disk, who adopted them) and **what disappeared** from the clients. For uploaders on a UNIT3D tracker it also keeps the **history of your releases** and tells you which releases you can **archive**.
 
 - 📋 **One list** of all the torrents of one or more qBittorrent clients, with search and a **filter on every column**.
 - 🧬 **Duplicates**: the same torrent on several clients, where it is still downloading, and removal from one client (with or without the files) from bookrr.
@@ -32,10 +32,8 @@ The inventory of your torrents: **where they are** (on which qBittorrent client,
 - 🤝 **Adopters**: the people who adopted your releases and keep seeding them.
 - 📥 **CSV/Excel import** of the torrents already archived.
 - 🚀 **Release history** from the UNIT3D tracker (anonymous uploads included) with seeders and completions, linked to the torrents in bookrr; the **hash** of the torrents added without one is found on the tracker.
-- 🧩 **Missing seasons and films**: for your series, for the **sagas** of your films (TMDB) and for the **collections** you follow (MDBList), what is missing in your quality, with minimum quality, banned groups and your choices.
-- 📺 **Max resolution**: with Prowlarr, the films that exist in a better version than yours.
-- 📝 **Release plan**: the films you want to release, with their best existing version; load their .torrent (two for a merge), download it on a client and follow its progress; marked done when you upload them. With [Wayfinderr](https://github.com/TehMaat/wayfinderr) behind a client, the downloaded .torrent goes there as the film's source .torrent, the two of a merge are planned there as a pair (each file held as it arrives), and bookrr drops its copy once the film is released; the film's version (Extended, Director's Cut…) goes with them for the release name.
 - 📦 **Archivable releases**: your releases still on a client that others are already seeding.
+- 🧭 **For [Wayfinderr](https://github.com/TehMaat/wayfinderr)**: it reads your uploads from bookrr. The missing seasons and films, the best version of each film (Max) and the release plan moved there in bookrr 1.0 ([Moved to Wayfinderr](docs/en/missing.md)).
 - 📜 **Logs** page, with one file per day kept in the data folder.
 - 🌗 Light and dark theme and six **lightsaber colors** for the logo and the buttons.
 - 🌍 In **English and Italian**: the browser's language, or the one chosen at the bottom of the sidebar.
@@ -45,7 +43,7 @@ The inventory of your torrents: **where they are** (on which qBittorrent client,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/diagrams/architecture.en-dark.svg">
-  <img src="docs/img/diagrams/architecture.en-light.svg" alt="How bookrr connects to qBittorrent, S3, the tracker, TMDB, MDBList, Prowlarr, Radarr and Sonarr">
+  <img src="docs/img/diagrams/architecture.en-light.svg" alt="How bookrr connects to qBittorrent, S3, the tracker, Radarr, Sonarr and Wayfinderr">
 </picture>
 
 Only the qBittorrent clients are needed: every other service is optional and enables its own pages.
@@ -54,8 +52,8 @@ Only the qBittorrent clients are needed: every other service is optional and ena
 
 | | |
 |---|---|
-| ![Uploads](docs/img/screenshot/en/releases-light.png) **Uploads**: your uploads on the tracker among the torrents, with the best existing version (Max) | ![Missing seasons](docs/img/screenshot/en/missing-series-light.png) **Missing**: the best version of each season against your minimum quality |
-| ![Release plan](docs/img/screenshot/en/plan-light.png) **Plan**: the films to release and what Prowlarr found | ![Disk](docs/img/screenshot/en/disk-archives-light.png) **Disk page**: the torrents on a disk, opened by its QR code |
+| ![Uploads](docs/img/screenshot/en/releases-light.png) **Uploads**: your uploads on the tracker among the torrents | ![Disk listing](docs/img/screenshot/en/disk-listing-light.png) **Disk listing**: the torrents found on a disk, to remove from the clients |
+| ![Torrent details](docs/img/screenshot/en/torrent-details-light.png) **Details**: where a torrent is and its upload on the tracker | ![Disk](docs/img/screenshot/en/disk-archives-light.png) **Disk page**: the torrents on a disk, opened by its QR code |
 | ![Where did it go](docs/img/screenshot/en/resolve-light.png) **Alerts**: where did the removed release go? | ![Dark theme](docs/img/screenshot/en/torrents-dark.png) **Dark theme** |
 
 More in the [documentation](docs/en/README.md).
@@ -69,7 +67,7 @@ More in the [documentation](docs/en/README.md).
    docker compose up -d
    ```
 2. Open `http://SERVER-IP:8080`, go to **Clients** and add your qBittorrent clients.
-3. Connect the tracker, TMDB, MDBList and Prowlarr from **Settings** (⚙️ at the bottom left), if you use them.
+3. Connect the tracker, Radarr and Sonarr from **Settings** (⚙️ at the bottom left), if you use them.
 
 Everything is saved in `./data`. Other ways to install, image tags and updates: [Installation](docs/en/installation.md). Every option: [Configuration](docs/en/configuration.md).
 
@@ -82,8 +80,7 @@ Everything is saved in `./data`. Other ways to install, image tags and updates: 
 | [Clients, duplicates and alerts](docs/en/clients-and-alerts.md) | sync, removed releases, moves and adoptions, removal webhook |
 | [Archives](docs/en/archives.md) | disks and QR codes, SMART data, S3 buckets, disk listing with Radarr and Sonarr, CSV import |
 | [Tracker](docs/en/tracker.md) | hash lookup, release history, archivable releases |
-| [Max resolution and release plan](docs/en/prowlarr-and-plan.md) | Prowlarr searches |
-| [Missing seasons and films](docs/en/missing.md) | series, sagas, collections, minimum quality, banned groups |
+| [Moved to Wayfinderr](docs/en/missing.md) | missing seasons and films, Max resolution, release plan |
 | [Logs](docs/en/logs.md) | log files and the Logs page |
 | [API](docs/en/api.md) | the REST API |
 | [Development](docs/en/development.md) | build, tests, project structure, demo and screenshots |
