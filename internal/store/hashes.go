@@ -108,8 +108,8 @@ UPDATE torrents SET
 	tags = CASE WHEN tags = '' THEN ? ELSE tags END,
 	personal_release = MAX(personal_release, ?),
 	notes = CASE WHEN notes = '' THEN ? WHEN ? = '' OR notes = ? THEN notes ELSE notes || char(10) || ? END,
-	hash_lookup_at = ?, hash_lookup_error = '', tracker_url = ?, updated_at = ?
-WHERE hash = ?`, old.size, old.tags, boolInt(old.personal), old.notes, old.notes, old.notes, old.notes, ts, found.URL, ts, newHash)
+	hash_lookup_at = ?, hash_lookup_error = '', tracker_url = CASE WHEN ? = '' THEN tracker_url ELSE ? END, updated_at = ?
+WHERE hash = ?`, old.size, old.tags, boolInt(old.personal), old.notes, old.notes, old.notes, old.notes, ts, found.URL, found.URL, ts, newHash)
 	} else {
 		_, err = tx.ExecContext(ctx, `
 INSERT INTO torrents (hash, name, size, tags, category, tracker, personal_release, manual, notes, first_seen_at, last_seen_at, updated_at, hash_lookup_at, hash_lookup_error, tracker_url)
@@ -122,6 +122,13 @@ FROM torrents WHERE hash = ?`, newHash, ts, ts, found.URL, oldHash)
 	// The child tables reference torrents(hash) without ON UPDATE CASCADE:
 	// move the rows, then drop the placeholder. Rows that would duplicate
 	// one the existing torrent already has stay behind and go with it.
+	// An archive on a disk the existing torrent is already archived on
+	// would be the same copy twice.
+	if _, err := tx.ExecContext(ctx, `
+DELETE FROM archives WHERE hash = ? AND disk_id IS NOT NULL
+	AND EXISTS (SELECT 1 FROM archives b WHERE b.hash = ? AND b.disk_id = archives.disk_id)`, oldHash, newHash); err != nil {
+		return false, err
+	}
 	for _, q := range []string{
 		`UPDATE archives SET hash = ? WHERE hash = ?`,
 		`UPDATE OR IGNORE adoptions SET hash = ? WHERE hash = ?`,

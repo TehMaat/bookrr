@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -362,5 +363,165 @@ func TestDiskListingOnNoClient(t *testing.T) {
 	}
 	if fmt.Sprint(got) != fmt.Sprint(want) || len(p.Unmatched) != 1 || p.Unmatched[0].Name != "Film.F.2009.REMUX.2160P-GRP" {
 		t.Fatalf("preview\n got %v\nwant %v\n%+v", got, want, p.Unmatched)
+	}
+}
+
+// bencoded .torrent file with this content name and these files.
+func dotTorrent(name string, files ...int64) []byte {
+	s := func(v string) string { return fmt.Sprintf("%d:%s", len(v), v) }
+	info := "d"
+	if len(files) == 1 {
+		info += s("length") + fmt.Sprintf("i%de", files[0])
+	} else {
+		info += s("files") + "l"
+		for i, f := range files {
+			info += "d" + s("length") + fmt.Sprintf("i%de", f) + s("path") + "l" + s(fmt.Sprintf("f%d.mkv", i)) + "ee"
+		}
+		info += "e"
+	}
+	info += s("name") + s(name) + s("piece length") + "i16777216e" + s("pieces") + "0:" + "e"
+	return []byte("d" + s("announce") + s("https://tracker.example.org/announce") + s("info") + info + "e")
+}
+
+// The uploads on the tracker are found on the disk by the name inside their
+// .torrent file (not their title) or by their size, those bookrr does not
+// have included, and a torrent of bookrr at the same place on no client is
+// merged into the upload: one torrent, archived once.
+func TestDiskListingUploads(t *testing.T) {
+	ctx := context.Background()
+	st, err := store.Open(t.TempDir() + "/test.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	h := New(config.Config{}, st, nil, nil, nil, nil, nil, "test").Handler()
+	const (
+		hashD = "dddddddddddddddddddddddddddddddddddddddd"
+		hashE = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+		hashF = "ffffffffffffffffffffffffffffffffffffffff"
+		hashG = "9999999999999999999999999999999999999999"
+	)
+	if _, err := st.SaveTrackerReleases(ctx, []store.TrackerUpload{
+		{ID: 1, Name: "Film Uno 1984 2160p UHD VU REMUX DD 5.1-GRP", Size: 73533422347, PersonalRelease: true, DetailsLink: "https://tracker.example.org/torrents/1"},
+		{ID: 2, Name: "Film Tre 2009 2160p UHD VU REMUX DTS-HD MA 5.1-GRP", Size: 55811203168, PersonalRelease: true, DetailsLink: "https://tracker.example.org/torrents/2"},
+		{ID: 3, Name: "Film Quattro 2021 2160p UHD VU REMUX TrueHD 7.1-GRP", Size: 50083503234, PersonalRelease: true, DetailsLink: "https://tracker.example.org/torrents/3"},
+		{ID: 4, Name: "Film Cinque 2013 2160p UHD VU REMUX MLP-GRP", Size: 54536083582, PersonalRelease: true, DetailsLink: "https://tracker.example.org/torrents/4"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range []struct {
+		id   int64
+		hash string
+		file []byte
+	}{
+		{1, hashD, dotTorrent("Film.Uno.1984.REMUX.2160P-GRP", 73533422347, 1200)},
+		{2, hashE, dotTorrent("Film.Tre.2009.REMUX.2160P-GRP.mkv", 55811203168)},
+		{3, hashF, nil},
+		{4, hashG, nil},
+	} {
+		if err := st.SetTrackerReleaseHash(ctx, r.id, r.hash, r.file); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Film Uno was imported by hand with the name of its folder and a
+	// rounded size, and already archived on the disk.
+	manual, err := st.CreateManualTorrent(ctx, store.ManualInput{TorrentInput: store.TorrentInput{
+		Hash: store.ManualHashPrefix + "0001", Name: "Film.Uno.1984.REMUX.2160P-GRP", Size: 73578924933}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Film Cinque too, not archived yet; its upload has no .torrent file.
+	manual2, err := st.CreateManualTorrent(ctx, store.ManualInput{TorrentInput: store.TorrentInput{
+		Hash: store.ManualHashPrefix + "0002", Name: "Film.Cinque.2013.REMUX.2160P-GRP", Size: 54546084659}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var disk struct {
+		ID int64 `json:"id"`
+	}
+	call(t, h, "POST", "/api/disks", map[string]any{"label": "Archive 08", "kind": "HDD"}, &disk)
+	if err := st.AddArchive(ctx, manual.Hash, store.ArchiveInput{DiskID: &disk.ID, Path: "Film.Uno.1984.REMUX.2160P-GRP"}); err != nil {
+		t.Fatal(err)
+	}
+	text := fmt.Sprintf("%d Film.Uno.1984.REMUX.2160P-GRP/Film.Uno.1984.REMUX.2160P-GRP.mkv\n%d Film.Tre.2009.REMUX.2160P-GRP/Film.Tre.2009.REMUX.2160P-GRP.mkv\n%d Film.Quattro.2021.REMUX.2160P-GRP/Film.Quattro.2021.REMUX.2160P-GRP.mkv\n%d Film.Cinque.2013.REMUX.2160P-GRP/Film.Cinque.2013.REMUX.2160P-GRP.mkv\n",
+		73533422347, 55811203168, 50083503234, 54536083582)
+
+	var p listingPreview
+	if code := call(t, h, "POST", fmt.Sprintf("/api/disks/%d/listing", disk.ID), map[string]any{"listing": text}, &p); code != 200 {
+		t.Fatalf("preview: %d", code)
+	}
+	got := map[string]string{}
+	for _, it := range p.Items {
+		got[it.Hash] = fmt.Sprintf("%s %s %s release=%d merge=%v archived=%t", it.Via, it.Check, it.Path, it.ReleaseID, it.Merge, it.Archived)
+	}
+	want := map[string]string{
+		hashD: fmt.Sprintf("name complete Film.Uno.1984.REMUX.2160P-GRP release=1 merge=[{%s Film.Uno.1984.REMUX.2160P-GRP}] archived=true", manual.Hash),
+		hashE: "name complete Film.Tre.2009.REMUX.2160P-GRP release=2 merge=[] archived=false",
+		hashF: "size complete Film.Quattro.2021.REMUX.2160P-GRP release=3 merge=[] archived=false",
+		hashG: fmt.Sprintf("size complete Film.Cinque.2013.REMUX.2160P-GRP release=4 merge=[{%s Film.Cinque.2013.REMUX.2160P-GRP}] archived=false", manual2.Hash),
+	}
+	if fmt.Sprint(got) != fmt.Sprint(want) || len(p.Unmatched) != 0 {
+		t.Fatalf("preview\n got %v\nwant %v\n%+v", got, want, p.Unmatched)
+	}
+
+	apply := map[string]any{"listing": text, "items": []map[string]any{{"hash": hashD}, {"hash": hashE}, {"hash": hashF}, {"hash": hashG}}}
+	var res struct {
+		Results []listingResult `json:"results"`
+	}
+	if code := call(t, h, "POST", fmt.Sprintf("/api/disks/%d/listing/apply", disk.ID), apply, &res); code != 200 {
+		t.Fatalf("apply: %d", code)
+	}
+	for _, r := range res.Results {
+		for _, s := range r.Steps {
+			if !s.OK {
+				t.Errorf("%s: %s %s", r.Name, s.What, s.Message)
+			}
+		}
+	}
+	ts, err := st.ListTorrents(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []string
+	for _, x := range ts {
+		var arch []string
+		for _, a := range x.Archives {
+			arch = append(arch, a.Path)
+		}
+		rows = append(rows, fmt.Sprintf("%s %s %v", x.Hash[:1], x.Status, arch))
+	}
+	sort.Strings(rows)
+	if fmt.Sprint(rows) != "[9 archived [Film.Cinque.2013.REMUX.2160P-GRP] d archived [Film.Uno.1984.REMUX.2160P-GRP] e archived [Film.Tre.2009.REMUX.2160P-GRP] f archived [Film.Quattro.2021.REMUX.2160P-GRP]]" {
+		t.Fatalf("torrents %v", rows)
+	}
+	// Read again, the disk holds the same four torrents and nothing to do.
+	call(t, h, "POST", fmt.Sprintf("/api/disks/%d/listing", disk.ID), map[string]any{"listing": text}, &p)
+	for _, it := range p.Items {
+		if it.ReleaseID != 0 || len(it.Merge) != 0 || !it.Archived {
+			t.Errorf("read again: %+v", it)
+		}
+	}
+	if len(p.Items) != 4 {
+		t.Errorf("read again: %d rows", len(p.Items))
+	}
+}
+
+// Only the torrents on no client that are not uploads are merged: a torrent
+// on a client, or another upload, is really another torrent.
+func TestOneRowPerCopy(t *testing.T) {
+	onClient := []listingLocation{{ClientID: 1, ClientName: "seedbox"}}
+	rows := oneRowPerCopy([]listingItem{
+		{Hash: "manual", Path: "A", Merge: []listingMerge{}, Archived: true},
+		{Hash: "upload", Path: "A", Merge: []listingMerge{}, release: true},
+		{Hash: "client", Path: "A", Merge: []listingMerge{}, Locations: onClient},
+		{Hash: "upload2", Path: "A", Merge: []listingMerge{}, release: true},
+		{Hash: "alone", Path: "B", Merge: []listingMerge{}},
+	})
+	var got []string
+	for _, r := range rows {
+		got = append(got, fmt.Sprintf("%s %v %t", r.Hash, r.Merge, r.Archived))
+	}
+	if fmt.Sprint(got) != "[upload [{manual }] true client [] false upload2 [] false alone [] false]" {
+		t.Fatalf("%v", got)
 	}
 }

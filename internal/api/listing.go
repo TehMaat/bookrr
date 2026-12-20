@@ -15,6 +15,7 @@ import (
 	"github.com/tehmaat/bookrr/internal/config"
 	"github.com/tehmaat/bookrr/internal/listing"
 	"github.com/tehmaat/bookrr/internal/store"
+	"github.com/tehmaat/bookrr/internal/unit3d"
 )
 
 // The listing of a disk: the files on it, as printed by ls, find, dir or
@@ -59,8 +60,22 @@ type listingItem struct {
 	Locations []listingLocation `json:"locations"`
 	Radarr    *arr.Movie        `json:"radarr"`
 	Sonarr    *arr.Episodes     `json:"sonarr"`
+	// An upload on the tracker that bookrr does not have: added to bookrr
+	// when confirmed. 0 otherwise.
+	ReleaseID int64 `json:"releaseId"`
+	// Other torrents of bookrr found at the same place, on no client: the
+	// same content, merged into this one when confirmed.
+	Merge []listingMerge `json:"merge"`
 	// The sizes of its big files on the disk.
 	sizes []int64
+	// An upload on the tracker; the address of its page.
+	release    bool
+	trackerURL string
+}
+
+type listingMerge struct {
+	Hash string `json:"hash"`
+	Name string `json:"name"`
 }
 
 type listingOther struct {
@@ -134,17 +149,38 @@ func (s *Server) analyzeListing(ctx context.Context, d store.Disk, in listingReq
 			p.Sized = p.Sized && e.Sized
 		}
 	}
-	names, err := s.store.TorrentNames(ctx)
-	if err != nil {
-		return p, err
-	}
 	ts, err := s.store.ListTorrents(ctx)
 	if err != nil {
 		return p, err
 	}
+	// The uploads still on the tracker are looked for too, those bookrr
+	// does not have included: confirmed, they are added to it.
+	rels, err := s.store.ListingReleases(ctx)
+	if err != nil {
+		return p, err
+	}
+	releases := make(map[string]store.ListingRelease, len(rels))
+	for _, r := range rels {
+		releases[r.Hash] = r
+		if !r.InBookrr {
+			ts = append(ts, store.Torrent{Hash: r.Hash, Name: r.Name, Size: r.Size, PersonalRelease: r.PersonalRelease, TrackerURL: r.DetailsLink})
+		}
+	}
 	byHash := make(map[string]store.Torrent, len(ts))
+	// A torrent is named on the disk like itself or like the content of its
+	// .torrent file: the title of an upload is not the name of its folder.
+	names := map[string][]string{}
+	contentsOf := map[string]torrentContent{}
 	for _, t := range ts {
 		byHash[t.Hash] = t
+		names[t.Name] = append(names[t.Name], t.Hash)
+		r, isRelease := releases[t.Hash]
+		if c, ok := s.torrentContent(ctx, t, r, isRelease); ok {
+			contentsOf[t.Hash] = c
+			if listing.NameKey(c.name) != listing.NameKey(t.Name) {
+				names[c.name] = append(names[c.name], t.Hash)
+			}
+		}
 	}
 	svc := s.current()
 	radarr, sonarr := arrs(svc.Config)
@@ -168,11 +204,16 @@ func (s *Server) analyzeListing(ctx context.Context, d store.Disk, in listingReq
 	var contents []listing.Content
 	if len(sizes) > 0 {
 		contents = s.clientContents(ctx, svc, ts, named, sizes)
-		// The torrents on no client (from the tracker, added by hand) are
-		// known by their size only: a file of exactly that size is theirs,
-		// when the size is not one written by hand.
+		// The torrents on no client (from the tracker, added by hand): by
+		// the files of their .torrent, or else by their size, a file of
+		// exactly that size, when the size is not one written by hand.
 		for _, t := range ts {
-			if !named[t.Hash] && len(t.Locations) == 0 && sizes[t.Size] && listing.SizeMargin(t.Size) == 0 {
+			if named[t.Hash] || len(t.Locations) > 0 {
+				continue
+			}
+			if c, ok := contentsOf[t.Hash]; ok && len(c.files) > 0 {
+				contents = append(contents, listing.Content{Hash: t.Hash, Files: c.files, Via: "size"})
+			} else if sizes[t.Size] && listing.SizeMargin(t.Size) == 0 {
 				contents = append(contents, listing.Content{Hash: t.Hash, Files: []int64{t.Size}, Via: "size"})
 			}
 		}
@@ -203,7 +244,14 @@ func (s *Server) analyzeListing(ctx context.Context, d store.Disk, in listingReq
 			margin = listing.SizeMargin(t.Size)
 		}
 		it := listingItem{Hash: t.Hash, Name: t.Name, PersonalRelease: t.PersonalRelease, Size: t.Size,
-			DiskSize: f.Size, Files: f.Files, Check: f.Compare(t.Size, margin), Path: f.Path, Via: f.Via, Missing: f.Missing, Locations: []listingLocation{}, sizes: f.Sizes}
+			DiskSize: f.Size, Files: f.Files, Check: f.Compare(t.Size, margin), Path: f.Path, Via: f.Via, Missing: f.Missing, Locations: []listingLocation{},
+			Merge: []listingMerge{}, sizes: f.Sizes, trackerURL: t.TrackerURL}
+		if r, ok := releases[t.Hash]; ok {
+			it.release = true
+			if !r.InBookrr {
+				it.ReleaseID = r.ID
+			}
+		}
 		if prefix != "" {
 			it.Path = prefix + "/" + f.Path
 		}
@@ -217,6 +265,7 @@ func (s *Server) analyzeListing(ctx context.Context, d store.Disk, in listingReq
 		}
 		p.Items = append(p.Items, it)
 	}
+	p.Items = oneRowPerCopy(p.Items)
 	sort.Slice(p.Items, func(i, j int) bool { return strings.ToLower(p.Items[i].Path) < strings.ToLower(p.Items[j].Path) })
 	p.Unmatched = make([]listingOther, 0, len(others))
 	for _, o := range others {
@@ -370,6 +419,19 @@ func (s *Server) applyListing(w http.ResponseWriter, r *http.Request) {
 			res.add("Disk", errors.New("the copy on the disk is smaller than the torrent: nothing done"), "")
 			continue
 		}
+		if it.ReleaseID > 0 {
+			_, err := s.store.AddTrackerReleases(ctx, []int64{it.ReleaseID})
+			if errors.Is(err, store.ErrExists) {
+				err = nil
+			}
+			if !res.add("bookrr", err, "added from the tracker") {
+				continue
+			}
+		}
+		for _, m := range it.Merge {
+			_, err := s.store.ReplaceHash(ctx, m.Hash, store.TrackerTorrent{Hash: it.Hash, URL: it.trackerURL})
+			res.add("bookrr", err, "merged "+m.Name)
+		}
 		if it.Archived {
 			res.add("Archive", nil, "already on "+d.Label)
 		} else if !res.add("Archive", s.store.AddArchive(ctx, it.Hash, store.ArchiveInput{DiskID: &d.ID, Path: it.Path}), "recorded on "+d.Label+" · "+it.Path) {
@@ -508,6 +570,93 @@ func (s *Server) searchRadarr(w http.ResponseWriter, r *http.Request) {
 		linkMovie(cfg, &ms[i])
 	}
 	writeJSON(w, 200, map[string]any{"movies": ms})
+}
+
+// oneRowPerCopy keeps one row for the torrents found at the same place on
+// the disk: they are the same content. The row kept is the upload on the
+// tracker, else the torrent on a client; the others on no client are
+// merged into it when confirmed. Two uploads, or a torrent on a client,
+// keep rows of their own: those are really different torrents.
+func oneRowPerCopy(items []listingItem) []listingItem {
+	byPath := map[string][]int{}
+	var order []string
+	for i, it := range items {
+		if _, ok := byPath[it.Path]; !ok {
+			order = append(order, it.Path)
+		}
+		byPath[it.Path] = append(byPath[it.Path], i)
+	}
+	rank := func(it listingItem) int {
+		r := 0
+		if it.release {
+			r += 2
+		}
+		if len(it.Locations) > 0 {
+			r++
+		}
+		return r
+	}
+	out := make([]listingItem, 0, len(items))
+	for _, path := range order {
+		idx := byPath[path]
+		best := idx[0]
+		for _, i := range idx[1:] {
+			if rank(items[i]) > rank(items[best]) {
+				best = i
+			}
+		}
+		keep := items[best]
+		var apart []listingItem
+		for _, i := range idx {
+			o := items[i]
+			switch {
+			case i == best:
+			case o.release || len(o.Locations) > 0:
+				apart = append(apart, o)
+			default:
+				keep.Merge = append(keep.Merge, listingMerge{Hash: o.Hash, Name: o.Name})
+				keep.Archived = keep.Archived || o.Archived
+			}
+		}
+		out = append(out, keep)
+		out = append(out, apart...)
+	}
+	return out
+}
+
+// torrentContent is what the .torrent file of a torrent holds.
+type torrentContent struct {
+	name  string
+	files []int64
+}
+
+// torrentContent reads the .torrent file bookrr has for the torrent, or for
+// the upload r with its hash: it never changes, so it is read once.
+func (s *Server) torrentContent(ctx context.Context, t store.Torrent, r store.ListingRelease, isRelease bool) (torrentContent, bool) {
+	if v, ok := s.torrentContents.Load(t.Hash); ok {
+		c := v.(torrentContent)
+		return c, c.name != ""
+	}
+	var data []byte
+	var err error
+	switch {
+	case t.HasTorrentFile:
+		data, err = s.store.TorrentFile(ctx, t.Hash)
+	case isRelease && r.HasFile:
+		data, err = s.store.ReleaseFile(ctx, r.ID)
+	default:
+		return torrentContent{}, false
+	}
+	if err != nil {
+		return torrentContent{}, false
+	}
+	var c torrentContent
+	if c.name, c.files, err = unit3d.TorrentContent(data); err != nil {
+		slog.Debug(".torrent file not read", "hash", t.Hash, "err", err)
+		c = torrentContent{}
+	}
+	s.torrentContents.Store(t.Hash, c)
+	return c, c.name != ""
 }
 
 // clientContents returns the sizes of the files of the torrents on the

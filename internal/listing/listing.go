@@ -596,19 +596,9 @@ func (n *node) sorted() []*node {
 	return out
 }
 
-// under reports whether n is inside a folder named like a torrent.
-func (n *node) under() bool {
-	for p := n; p != nil; p = p.parent {
-		if p.taken {
-			return true
-		}
-	}
-	return false
-}
-
 // Match finds the torrents in the listing: a folder or a file with the
-// torrent's name (as qBittorrent names its content), at any depth. names
-// maps every torrent name, trimmed and lowercased, to its hashes (see
+// torrent's name (as qBittorrent names its content), at any depth, compared
+// with NameKey. names maps every torrent name to its hashes (see
 // store.TorrentNames). The torrents in contents not found by name are then
 // looked for by the sizes of their files. What holds no torrent is
 // returned as Other, as high up as possible.
@@ -634,8 +624,12 @@ func Match(l Listing, names map[string][]string, contents []Content) ([]Found, [
 			files = append(files, n)
 		}
 	}
+	byKey := make(map[string][]string, len(names))
+	for k, hs := range names {
+		byKey[NameKey(k)] = append(byKey[NameKey(k)], hs...)
+	}
 	hashes := func(n *node) []string {
-		return names[strings.ToLower(strings.TrimSpace(n.name))]
+		return byKey[NameKey(n.name)]
 	}
 
 	// By name.
@@ -657,10 +651,12 @@ func Match(l Listing, names map[string][]string, contents []Content) ([]Found, [
 	}
 	walkNames(root)
 
-	// By content: the files outside the folders found by name, by exact size.
+	// By content: the files by exact size, also inside the folders found by
+	// name: another torrent with the same files is the same content (an
+	// upload and the copy it was made from), shown as one by the caller.
 	bySize := map[int64][]*node{}
 	for _, f := range files {
-		if f.unsized == 0 && f.err == 0 && f.size >= MinContentSize && !f.under() {
+		if f.unsized == 0 && f.err == 0 && f.size >= MinContentSize {
 			bySize[f.size] = append(bySize[f.size], f)
 		}
 	}
@@ -737,6 +733,22 @@ func Match(l Listing, names map[string][]string, contents []Content) ([]Found, [
 		walk(c)
 	}
 	return found, others
+}
+
+// videoExt are the extensions NameKey drops.
+var videoExt = []string{".mkv", ".mp4", ".m4v", ".avi", ".ts", ".m2ts", ".iso", ".wmv", ".mov", ".mpg"}
+
+// NameKey is how names are compared: trimmed, lowercased and without the
+// extension of a video, so the torrent of one file "Film.2017.mkv" and the
+// folder "Film.2017" a client puts it in have the same name.
+func NameKey(name string) string {
+	k := strings.ToLower(strings.TrimSpace(name))
+	for _, ext := range videoExt {
+		if len(k) > len(ext) && strings.HasSuffix(k, ext) {
+			return k[:len(k)-len(ext)]
+		}
+	}
+	return k
 }
 
 // contentPath is where a torrent found by its files is on the disk: the

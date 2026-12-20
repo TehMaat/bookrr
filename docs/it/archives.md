@@ -92,9 +92,11 @@ Vanno bene anche gli elenchi senza dimensioni (`find`, `dir /s /b`, `ls -R`), ma
 
 Non cambia nulla finché non confermi. Un torrent viene riconosciuto:
 
-- dal **nome**: una cartella o un file con lo stesso nome del torrent (come per i bucket S3);
-- dai suoi **file**, quando sono stati rinominati, per esempio copiati dalla libreria di Radarr o Sonarr dopo un import con hardlink: un file sul disco con la dimensione esatta in byte di uno dei file del torrent è quel file. bookrr legge i file dei torrent ancora su un client (una volta sola: non cambiano mai); i file sotto i 50 MB (nfo, sample, sottotitoli) non contano. Un torrent che non è su nessun client (noto dal tracker, con il suo titolo, o aggiunto a mano) si trova dalla sua dimensione: un file di esattamente quella dimensione è il suo file, a meno che la dimensione non sia stata scritta a mano. Serve un listing con le dimensioni;
+- dal **nome**: una cartella o un file con lo stesso nome del torrent (come per i bucket S3), o con il nome del contenuto scritto nel suo file .torrent: il titolo di un'uscita sul tracker non è il nome della sua cartella. L'estensione del video non conta, quindi il torrent di un solo file `Film.2017.mkv` si trova nella cartella `Film.2017`;
+- dai suoi **file**, quando sono stati rinominati, per esempio copiati dalla libreria di Radarr o Sonarr dopo un import con hardlink: un file sul disco con la dimensione esatta in byte di uno dei file del torrent è quel file. bookrr legge i file dei torrent ancora su un client (una volta sola: non cambiano mai); i file sotto i 50 MB (nfo, sample, sottotitoli) non contano. Un torrent che non è su nessun client (noto dal tracker, con il suo titolo, o aggiunto a mano) si trova dai file del suo .torrent, oppure dalla sua dimensione: un file di esattamente quella dimensione è il suo file, a meno che la dimensione non sia stata scritta a mano. Serve un listing con le dimensioni;
 - **tramite Radarr**, per i film non più su un client: il file del film in Radarr con la stessa dimensione, e il suo torrent dalla cronologia di Radarr.
+
+Si cercano anche le tue **uscite sul tracker**, comprese quelle non ancora in bookrr (*Non in bookrr* nell'elenco dei torrent): quando confermi vengono aggiunte a bookrr. Un torrent è **una riga sola**: quando la stessa copia sul disco è l'uscita e un altro torrent di bookrr che non è su nessun client (aggiunto a mano o importato, con il nome della sua cartella), la riga è l'uscita e l'altro viene **fuso** in essa quando confermi, con archivi, adozioni e note. Rileggendo il listing si fondono anche i doppioni fatti prima. Un torrent che è su un client con un altro hash non viene mai fuso: sono due torrent.
 
 Per ognuno vedi:
 

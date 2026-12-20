@@ -33,9 +33,16 @@ const checks: Record<ListingCheck, { label: string; variant: "success" | "destru
   unknown: { label: t("Size unknown"), variant: "warning", hint: t("No size to compare: the listing has none, or the torrent has none.") },
 }
 
-/** Something would be done for the torrent: archive it, remove it from a client, delete it from Radarr or Sonarr. */
+/** Something would be done for the torrent: add it to bookrr, merge a duplicate into it, archive it, remove it from a client, delete it from Radarr or Sonarr. */
 function hasWork(it: ListingItem) {
-  return !it.archived || it.locations.length > 0 || (it.radarr !== null && radarrDeletable(it)) || (it.sonarr?.files.length ?? 0) > 0
+  return (
+    it.releaseId > 0 ||
+    it.merge.length > 0 ||
+    !it.archived ||
+    it.locations.length > 0 ||
+    (it.radarr !== null && radarrDeletable(it)) ||
+    (it.sonarr?.files.length ?? 0) > 0
+  )
 }
 
 const radarrDeletable = (it: ListingItem) => !!it.radarr && (!it.radarr.hasFile || it.radarr.sameFile)
@@ -119,6 +126,8 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
 
   // What will be done.
   const toArchive = chosen.filter((it) => !it.archived).length
+  const toAdd = chosen.filter((it) => it.releaseId > 0).length
+  const toMerge = chosen.reduce((n, it) => n + it.merge.length, 0)
   const onClients = clients ? chosen.filter((it) => it.locations.length > 0) : []
   const films = radarr ? chosen.filter(radarrDeletable) : []
   const series = useMemo(() => {
@@ -365,6 +374,8 @@ export function DiskListingDialog({ disk, onClose }: { disk: Disk | null; onClos
                   </Alert>
                 )}
                 <ul className="text-muted-foreground grid gap-0.5 text-xs">
+                  {toAdd > 0 && <li>{tn(toAdd, "{n} upload of the tracker added to bookrr", "{n} uploads of the tracker added to bookrr")}</li>}
+                  {toMerge > 0 && <li>{tn(toMerge, "{n} duplicate merged into its torrent", "{n} duplicates merged into their torrents")}</li>}
                   <li>{tn(toArchive, "{n} torrent", "{n} torrents")} {t("recorded as archived on")} {disk?.label}</li>
                   {clients && (
                     <li>
@@ -550,6 +561,16 @@ function Row({
         </div>
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           {it.personalRelease && <PersonalBadge />}
+          {it.releaseId > 0 && (
+            <span className="text-foreground" title={t("This upload of the tracker is not in bookrr yet: it is added when you confirm.")}>
+              {t("from the tracker, added to bookrr")}
+            </span>
+          )}
+          {it.merge.length > 0 && (
+            <span className="text-foreground" title={it.merge.map((m) => m.name).join("\n")}>
+              {t("merges {value}", { value: it.merge.map((m) => `"${m.name}"`).join(", ") })}
+            </span>
+          )}
           <span className="flex min-w-0 items-center gap-1 font-mono break-all">
             <FolderOpen className="size-3.5 shrink-0" /> {it.path}
           </span>

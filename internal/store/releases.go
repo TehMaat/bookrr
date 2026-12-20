@@ -262,6 +262,50 @@ SELECT id, name, size, hash, details_link, removed_at IS NOT NULL FROM tracker_r
 	return out, rows.Err()
 }
 
+// ListingRelease is an upload still on the tracker, for finding it in the
+// listing of a disk.
+type ListingRelease struct {
+	ID              int64
+	Name            string
+	Size            int64
+	Hash            string
+	DetailsLink     string
+	PersonalRelease bool
+	HasFile         bool // its .torrent file is saved (see ReleaseFile)
+	InBookrr        bool // a torrent of bookrr has its hash
+}
+
+func (s *Store) ListingReleases(ctx context.Context) ([]ListingRelease, error) {
+	rows, err := s.db.QueryContext(ctx, `
+SELECT r.id, r.name, r.size, r.hash, r.details_link, r.personal_release,
+	EXISTS (SELECT 1 FROM tracker_release_files f WHERE f.release_id = r.id),
+	EXISTS (SELECT 1 FROM torrents t WHERE t.hash = r.hash)
+FROM tracker_releases r WHERE r.hash != '' AND r.removed_at IS NULL ORDER BY r.id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []ListingRelease
+	for rows.Next() {
+		var r ListingRelease
+		if err := rows.Scan(&r.ID, &r.Name, &r.Size, &r.Hash, &r.DetailsLink, &r.PersonalRelease, &r.HasFile, &r.InBookrr); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// ReleaseFile returns the .torrent file saved for an upload.
+func (s *Store) ReleaseFile(ctx context.Context, id int64) ([]byte, error) {
+	var data []byte
+	err := s.db.QueryRowContext(ctx, `SELECT data FROM tracker_release_files WHERE release_id = ?`, id).Scan(&data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return data, err
+}
+
 // ManualTorrents returns every torrent that still has a placeholder hash.
 func (s *Store) ManualTorrents(ctx context.Context) ([]HashLookup, error) {
 	rows, err := s.db.QueryContext(ctx, `
