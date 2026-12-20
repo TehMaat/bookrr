@@ -316,3 +316,51 @@ func TestDiskListingRadarrBySizeAndByHand(t *testing.T) {
 		t.Fatalf("deleted %v %+v", deleted, res)
 	}
 }
+
+// The torrents on no client: a size written by hand ("58.3 GB") is checked
+// within its last digit, and a torrent named like on the tracker is found
+// by its exact size, never by a size written by hand.
+func TestDiskListingOnNoClient(t *testing.T) {
+	ctx := context.Background()
+	const gb = int64(1) << 30
+	st, err := store.Open(t.TempDir() + "/test.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	h := New(config.Config{}, st, nil, nil, nil, nil, nil, "test").Handler()
+	for _, ti := range []store.TorrentInput{
+		// Added by hand as "58.3 GB".
+		{Hash: hashA, Name: "Film.D.2017.REMUX.2160P-GRP", Size: 62599148339},
+		// From the tracker: its title, the exact size of its one file.
+		{Hash: hashB, Name: "Film E 2021 2160p UHD VU REMUX-GRP", Size: 50083503234},
+		// Added by hand as "52 GB": a file of 52 GB is not enough.
+		{Hash: hashC, Name: "Film F 2009 2160p UHD VU REMUX-GRP", Size: 52 * gb},
+	} {
+		if _, err := st.CreateManualTorrent(ctx, store.ManualInput{TorrentInput: ti}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var disk struct {
+		ID int64 `json:"id"`
+	}
+	call(t, h, "POST", "/api/disks", map[string]any{"label": "Archive 07", "kind": "HDD"}, &disk)
+	text := fmt.Sprintf("%d Film.D.2017.REMUX.2160P-GRP/Film.D.2017.REMUX.2160P-GRP.mkv\n%d Film.E.2021.REMUX.2160P-GRP/Film.E.2021.REMUX.2160P-GRP.mkv\n%d Film.F.2009.REMUX.2160P-GRP/Film.F.2009.REMUX.2160P-GRP.mkv\n",
+		62555790993, 50083503234, 52*gb)
+
+	var p listingPreview
+	if code := call(t, h, "POST", fmt.Sprintf("/api/disks/%d/listing", disk.ID), map[string]any{"listing": text}, &p); code != 200 {
+		t.Fatalf("preview: %d", code)
+	}
+	got := map[string]string{}
+	for _, it := range p.Items {
+		got[it.Name] = it.Via + " " + it.Check + " " + it.Path
+	}
+	want := map[string]string{
+		"Film.D.2017.REMUX.2160P-GRP":        "name complete Film.D.2017.REMUX.2160P-GRP",
+		"Film E 2021 2160p UHD VU REMUX-GRP": "size complete Film.E.2021.REMUX.2160P-GRP",
+	}
+	if fmt.Sprint(got) != fmt.Sprint(want) || len(p.Unmatched) != 1 || p.Unmatched[0].Name != "Film.F.2009.REMUX.2160P-GRP" {
+		t.Fatalf("preview\n got %v\nwant %v\n%+v", got, want, p.Unmatched)
+	}
+}

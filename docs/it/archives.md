@@ -93,12 +93,12 @@ Vanno bene anche gli elenchi senza dimensioni (`find`, `dir /s /b`, `ls -R`), ma
 Non cambia nulla finché non confermi. Un torrent viene riconosciuto:
 
 - dal **nome**: una cartella o un file con lo stesso nome del torrent (come per i bucket S3);
-- dai suoi **file**, quando sono stati rinominati, per esempio copiati dalla libreria di Radarr o Sonarr dopo un import con hardlink: un file sul disco con la dimensione esatta in byte di uno dei file del torrent è quel file. bookrr legge i file dei torrent ancora su un client (una volta sola: non cambiano mai); i file sotto i 50 MB (nfo, sample, sottotitoli) non contano. Serve un listing con le dimensioni;
+- dai suoi **file**, quando sono stati rinominati, per esempio copiati dalla libreria di Radarr o Sonarr dopo un import con hardlink: un file sul disco con la dimensione esatta in byte di uno dei file del torrent è quel file. bookrr legge i file dei torrent ancora su un client (una volta sola: non cambiano mai); i file sotto i 50 MB (nfo, sample, sottotitoli) non contano. Un torrent che non è su nessun client (noto dal tracker, con il suo titolo, o aggiunto a mano) si trova dalla sua dimensione: un file di esattamente quella dimensione è il suo file, a meno che la dimensione non sia stata scritta a mano. Serve un listing con le dimensioni;
 - **tramite Radarr**, per i film non più su un client: il file del film in Radarr con la stessa dimensione, e il suo torrent dalla cronologia di Radarr.
 
 Per ognuno vedi:
 
-- il **controllo della dimensione**: *Completo* (stessa dimensione del torrent; se riconosciuto dai file, ci sono tutti i file grandi del torrent), *Incompleto* (più piccola: mancano dati, non si può spuntare), *Più grande* (altri file accanto?) o *Dimensione sconosciuta*. All'inizio sono spuntati solo i completi; lo shift-click spunta un intervallo;
+- il **controllo della dimensione**: *Completo* (stessa dimensione del torrent; se riconosciuto dai file, ci sono tutti i file grandi del torrent; per una dimensione scritta a mano, come *58.3 GB*, a meno dell'ultima cifra), *Incompleto* (più piccola: mancano dati, non si può spuntare), *Più grande* (altri file accanto?) o *Dimensione sconosciuta*. All'inizio sono spuntati solo i completi; lo shift-click spunta un intervallo;
 - i **client** su cui si trova, se è già archiviato su questo disco;
 - con Radarr, il **film** che ha portato; con Sonarr, gli **episodi**.
 

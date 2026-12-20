@@ -149,7 +149,7 @@ func TestParseWithoutSizes(t *testing.T) {
 				t.Fatalf("found %+v (entries %+v)", found, l.Entries)
 			}
 			for _, f := range found {
-				if f.Sized || f.Compare(100) != CheckUnknown {
+				if f.Sized || f.Compare(100, 0) != CheckUnknown {
 					t.Errorf("%+v: no sizes in the listing", f)
 				}
 			}
@@ -177,7 +177,7 @@ func TestMatch(t *testing.T) {
 	if f := byHash["aaa"]; f.Path != "Films/Movie.2020.1080p.BluRay-GRP" || f.Files != 2 || f.Size != 4123457989 {
 		t.Errorf("aaa: %+v", f)
 	}
-	if f := byHash["bbb"]; f.Path != "Films/Single.2019.2160p.WEB-DL.mkv" || f.Compare(9000000000) != CheckIncomplete || f.Compare(8000000000) != CheckComplete || f.Compare(7000000000) != CheckLarger {
+	if f := byHash["bbb"]; f.Path != "Films/Single.2019.2160p.WEB-DL.mkv" || f.Compare(9000000000, 0) != CheckIncomplete || f.Compare(8000000000, 0) != CheckComplete || f.Compare(7000000000, 0) != CheckLarger {
 		t.Errorf("bbb: %+v", f)
 	}
 	if f := byHash["ccc"]; f.Path != "Series/Show/Show.S01.1080p.BluRay.x264-GRP" || f.Size != 1100 {
@@ -205,7 +205,7 @@ total 4
 		t.Fatalf("found %+v", found)
 	}
 	f := found[0]
-	if f.Compare(4123456789) != CheckComplete || f.Compare(3000000000) != CheckLarger || f.Compare(5000000000) != CheckIncomplete {
+	if f.Compare(4123456789, 0) != CheckComplete || f.Compare(3000000000, 0) != CheckLarger || f.Compare(5000000000, 0) != CheckIncomplete {
 		t.Errorf("%+v", f)
 	}
 }
@@ -249,7 +249,7 @@ func TestMatchByContent(t *testing.T) {
 	found, others := Match(l, names, contents)
 	got := map[string]string{}
 	for _, f := range found {
-		got[f.Hash] = fmt.Sprintf("%s %s %d %s", f.Via, f.Path, f.Files, f.Compare(1))
+		got[f.Hash] = fmt.Sprintf("%s %s %d %s", f.Via, f.Path, f.Files, f.Compare(1, 0))
 	}
 	want := map[string]string{
 		"aaa": "name Movie.2020.1080p.BluRay-GRP 1 larger",
@@ -268,5 +268,33 @@ func TestMatchByContent(t *testing.T) {
 	}
 	if !reflect.DeepEqual(paths, []string{"Unknown"}) {
 		t.Errorf("others %v", paths)
+	}
+}
+
+// A size written by hand ("58.3 GB") is a round number of bytes: the copy
+// on the disk is complete within the last digit written.
+func TestSizeMargin(t *testing.T) {
+	const gb = int64(1) << 30
+	for size, want := range map[int64]int64{
+		62599148339:      gb / 20,       // 58.3 GB
+		58 * gb:          gb / 2,        // 58 GB
+		5 * gb:           gb / 20,       // 5 GB, read as 5.0 GB
+		3 * gb / 2 << 10: gb << 10 / 20, // 1.5 TB
+		700 << 20:        1 << 19,       // 700 MB
+		62555790993:      0,             // from a client
+		4123456789:       0,
+		50083503234:      0,
+		0:                0,
+	} {
+		if got := SizeMargin(size); got != want {
+			t.Errorf("SizeMargin(%d) = %d, want %d", size, got, want)
+		}
+	}
+	f := Found{Size: 62555790993, Sized: true, Via: "name"}
+	if f.Compare(62599148339, 0) != CheckIncomplete || f.Compare(62599148339, SizeMargin(62599148339)) != CheckComplete {
+		t.Error("58.26 GB on the disk against 58.3 GB written by hand")
+	}
+	if f.Compare(57*gb, SizeMargin(57*gb)) != CheckLarger || f.Compare(59*gb, SizeMargin(59*gb)) != CheckIncomplete {
+		t.Error("the margin is the last digit written")
 	}
 }

@@ -168,6 +168,14 @@ func (s *Server) analyzeListing(ctx context.Context, d store.Disk, in listingReq
 	var contents []listing.Content
 	if len(sizes) > 0 {
 		contents = s.clientContents(ctx, svc, ts, named, sizes)
+		// The torrents on no client (from the tracker, added by hand) are
+		// known by their size only: a file of exactly that size is theirs,
+		// when the size is not one written by hand.
+		for _, t := range ts {
+			if !named[t.Hash] && len(t.Locations) == 0 && sizes[t.Size] && listing.SizeMargin(t.Size) == 0 {
+				contents = append(contents, listing.Content{Hash: t.Hash, Files: []int64{t.Size}, Via: "size"})
+			}
+		}
 		if look != nil {
 			ds, err := look.DownloadsBySize(ctx, sizes)
 			if err != nil {
@@ -189,8 +197,13 @@ func (s *Server) analyzeListing(ctx context.Context, d store.Disk, in listingReq
 			continue
 		}
 		seen[f.Hash] = true
+		// A torrent on no client can have a size written by hand.
+		var margin int64
+		if len(t.Locations) == 0 {
+			margin = listing.SizeMargin(t.Size)
+		}
 		it := listingItem{Hash: t.Hash, Name: t.Name, PersonalRelease: t.PersonalRelease, Size: t.Size,
-			DiskSize: f.Size, Files: f.Files, Check: f.Compare(t.Size), Path: f.Path, Via: f.Via, Missing: f.Missing, Locations: []listingLocation{}, sizes: f.Sizes}
+			DiskSize: f.Size, Files: f.Files, Check: f.Compare(t.Size, margin), Path: f.Path, Via: f.Via, Missing: f.Missing, Locations: []listingLocation{}, sizes: f.Sizes}
 		if prefix != "" {
 			it.Path = prefix + "/" + f.Path
 		}
