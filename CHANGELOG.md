@@ -4,6 +4,12 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
+### New
+- **Disk listing**: your uploads on the tracker are found on the disk by the name inside their .torrent file (the folder, not the title on the tracker) or by their files, also those not in bookrr yet, which are added when you confirm (#117).
+- **Disk listing**: one row per torrent. A torrent of bookrr on no client found at the same place as an upload (added by hand or imported under the name of its folder) is merged into the upload when you confirm; reading a listing again merges the duplicates made before (#117).
+
 ## [1.1.1] - 2026-12-20
 
 ### Fixed

@@ -58,6 +58,8 @@ type Server struct {
 	// The sizes of the files of the torrents ([]int64 by hash), read from
 	// the clients for the disk listings: they never change.
 	torrentFiles sync.Map
+	// What the .torrent files hold (see torrentContent).
+	torrentContents sync.Map
 }
 
 func New(cfg config.Config, s *store.Store, sy *syncer.Syncer, buckets *bucket.Scanner, hashes *unit3d.Resolver, history *unit3d.History, web fs.FS, version string) *Server {

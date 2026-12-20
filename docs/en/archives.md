@@ -92,9 +92,11 @@ Lists without sizes (`find`, `dir /s /b`, `ls -R`) work too, but then bookrr can
 
 Nothing changes until you confirm. A torrent is recognized:
 
-- by its **name**: a folder or file named like the torrent (as for the S3 buckets);
-- by its **files**, when they were renamed, for example copied from the library of Radarr or Sonarr after an import with a hardlink: a file on the disk with the exact size in bytes of one of the torrent's files is that file. bookrr reads the files of the torrents still on a client (once: they never change); the files under 50 MB (nfo, samples, subtitles) don't count. A torrent on no client (known from the tracker, under its title, or added by hand) is found by its size: a file of exactly that size is its file, unless the size was written by hand. It needs a listing with sizes;
+- by its **name**: a folder or file named like the torrent (as for the S3 buckets), or like the content inside its .torrent file: the title of an upload on the tracker is not the name of its folder. The extension of a video doesn't count, so the torrent of one file `Film.2017.mkv` is found in the folder `Film.2017`;
+- by its **files**, when they were renamed, for example copied from the library of Radarr or Sonarr after an import with a hardlink: a file on the disk with the exact size in bytes of one of the torrent's files is that file. bookrr reads the files of the torrents still on a client (once: they never change); the files under 50 MB (nfo, samples, subtitles) don't count. A torrent on no client (known from the tracker, under its title, or added by hand) is found by the files of its .torrent file, or else by its size: a file of exactly that size is its file, unless the size was written by hand. It needs a listing with sizes;
 - **through Radarr**, for the films no longer on a client: the file of the film in Radarr with the same size, and its torrent from Radarr's history.
+
+Your **uploads on the tracker** are looked for too, also those not in bookrr yet (*Not in bookrr* in the list of torrents): when you confirm, they are added to bookrr. A torrent is **one row**: when the same copy on the disk is the upload and another torrent of bookrr on no client (added by hand or imported, under the name of its folder), the row is the upload and the other one is **merged** into it when you confirm, with its archives, adoptions and notes. Reading the listing again merges the duplicates made before. A torrent that is on a client with another hash is never merged: those are two torrents.
 
 For each one you see:
 

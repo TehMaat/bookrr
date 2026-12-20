@@ -396,6 +396,10 @@ export type ListingItem = {
   missing: number
   /** Already recorded as archived on this disk. */
   archived: boolean
+  /** An upload on the tracker that bookrr does not have: added to bookrr when confirmed (0 otherwise). */
+  releaseId: number
+  /** Other torrents of bookrr found at the same place, on no client: merged into this one when confirmed. */
+  merge: { hash: string; name: string }[]
   locations: { clientId: number; clientName: string; savePath: string; progress: number }[]
   radarr: ArrMovie | null
   sonarr: ArrEpisodes | null

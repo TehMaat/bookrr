@@ -97,3 +97,100 @@ func skip(b []byte, i, depth int) (int, error) {
 		return 0, errBadTorrent
 	}
 }
+
+// TorrentContent returns what a .torrent file holds: the name of its
+// content (the folder, or the file of a torrent of one file, as a client
+// saves it) and the sizes of its files.
+func TorrentContent(data []byte) (string, []int64, error) {
+	info, err := infoDict(data)
+	if err != nil {
+		return "", nil, err
+	}
+	var name string
+	var files []int64
+	i := 1
+	for i < len(info) && info[i] != 'e' {
+		key, next, err := bstring(info, i)
+		if err != nil {
+			return "", nil, err
+		}
+		end, err := skip(info, next, 0)
+		if err != nil {
+			return "", nil, err
+		}
+		switch key {
+		case "name":
+			if name, _, err = bstring(info, next); err != nil {
+				return "", nil, err
+			}
+		case "length":
+			n, err := bint(info, next)
+			if err != nil {
+				return "", nil, err
+			}
+			files = append(files, n)
+		case "files":
+			if info[next] != 'l' {
+				return "", nil, errBadTorrent
+			}
+			for j := next + 1; j < end-1; {
+				n, after, err := fileLength(info, j)
+				if err != nil {
+					return "", nil, err
+				}
+				files = append(files, n)
+				j = after
+			}
+		}
+		i = end
+	}
+	if name == "" {
+		return "", nil, errBadTorrent
+	}
+	return name, files, nil
+}
+
+// fileLength reads the dictionary of a file of a torrent starting at i:
+// its "length", and the index right after it.
+func fileLength(b []byte, i int) (int64, int, error) {
+	if b[i] != 'd' {
+		return 0, 0, errBadTorrent
+	}
+	var n int64 = -1
+	j := i + 1
+	for j < len(b) && b[j] != 'e' {
+		key, next, err := bstring(b, j)
+		if err != nil {
+			return 0, 0, err
+		}
+		if key == "length" {
+			if n, err = bint(b, next); err != nil {
+				return 0, 0, err
+			}
+		}
+		if j, err = skip(b, next, 0); err != nil {
+			return 0, 0, err
+		}
+	}
+	if j >= len(b) || n < 0 {
+		return 0, 0, errBadTorrent
+	}
+	return n, j + 1, nil
+}
+
+// bint reads the bencoded integer starting at i.
+func bint(b []byte, i int) (int64, error) {
+	if i >= len(b) || b[i] != 'i' {
+		return 0, errBadTorrent
+	}
+	for j := i + 1; j < len(b); j++ {
+		if b[j] == 'e' {
+			n, err := strconv.ParseInt(string(b[i+1:j]), 10, 64)
+			if err != nil {
+				return 0, errBadTorrent
+			}
+			return n, nil
+		}
+	}
+	return 0, errBadTorrent
+}
