@@ -809,8 +809,9 @@ const (
 	CheckUnknown    = "unknown"    // no size in the listing or for the torrent
 )
 
-// Compare tells how the copy found stands against a torrent of size bytes.
-func (f Found) Compare(size int64) string {
+// Compare tells how the copy found stands against a torrent of size bytes;
+// margin is how far that size can be from the real one (see SizeMargin).
+func (f Found) Compare(size, margin int64) string {
 	if f.Via != "name" && f.Via != "" {
 		// Found by its files: the extras (nfo, samples) are often left out.
 		if f.Missing > 0 {
@@ -823,10 +824,36 @@ func (f Found) Compare(size int64) string {
 	}
 	d := f.Size - size
 	switch {
-	case d >= -f.Err && d <= f.Err:
+	case d >= -(f.Err+margin) && d <= f.Err+margin:
 		return CheckComplete
 	case d < 0:
 		return CheckIncomplete
 	}
 	return CheckLarger
+}
+
+// SizeMargin is how far a size written by hand can be from the real one:
+// "58.3 GB", turned into bytes as the interface does (58.3 × 1024³), is the
+// size of a file between 58.25 and 58.35 GB. It is 0 for a size that is no
+// round number of MB, GB or TB, as the sizes read from a client are. The
+// number written has at least two digits ("5 GB" is read as "5.0 GB").
+func SizeMargin(size int64) int64 {
+	if size <= 0 {
+		return 0
+	}
+	for exp := 4; exp >= 2; exp-- {
+		unit := math.Pow(1024, float64(exp))
+		for dec := 0; dec <= 2; dec++ {
+			scale := math.Pow(10, float64(dec))
+			n := math.Round(float64(size) / unit * scale)
+			if n < 10 {
+				continue
+			}
+			// As parseBytes in web/src/lib/format.ts: Math.round(v * unit).
+			if int64(math.Floor(n/scale*unit+0.5)) == size {
+				return int64(unit / scale / 2)
+			}
+		}
+	}
+	return 0
 }

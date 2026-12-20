@@ -4,6 +4,12 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-20
+
+### Fixed
+- **Disk listing**: a torrent added by hand or imported with a rounded size (*58.3 GB*) is no longer *Incomplete* when its copy on the disk is within that last digit (#115).
+- **Disk listing**: a torrent on no client, known under its tracker title, is found by its size when a file on the disk has exactly that size (#115).
+
 ## [1.1.0] - 2026-12-20
 
 ### Upgrade notes
