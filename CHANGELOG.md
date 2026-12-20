@@ -4,6 +4,11 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+### Upgrade notes
+- **The data of the missing films and of the plan is deleted**: at start bookrr drops their tables (`gap_groups`, `gap_marks`, `gap_lists`, `best_resolutions`, `release_plan`, `plan_torrents`, `plan_merges`), the Wayfinderr fields of the clients and the saved settings of the missing films, the plan, TMDB, MDBList and Prowlarr. Going back to 0.46 no longer brings them back: if you have not imported bookrr's export file in Wayfinderr yet, do it with 0.46 before this update, or copy `bookrr.db` first (#111, see [Moved to Wayfinderr](docs/en/missing.md)).
+
 ## [1.0.0] - 2026-12-19
 
 ### New

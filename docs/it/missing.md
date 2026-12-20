@@ -10,13 +10,13 @@ Wayfinderr legge i tuoi caricamenti da bookrr, con [`GET /api/releases`](api.md#
 
 1. **Prima di aggiornare**, in bookrr 0.46: Impostazioni → Piano → **Esporta piano e mancanti** scarica un file JSON.
 2. In Wayfinderr: il pulsante delle impostazioni di **Mancanti** → **Import da bookrr** → **Scegli il file** ([dettagli](https://github.com/TehMaat/wayfinderr/blob/main/docs/it/usage.md#spostamento-da-bookrr)).
-3. Aggiorna bookrr alla 1.0.
+3. Aggiorna bookrr.
 
-Hai già aggiornato senza esportare? Torna per un momento all'immagine `0.46`: i dati sono ancora nel database, bookrr 1.0 non li tocca.
+Sei già sulla 1.0 senza aver esportato? Torna per un momento all'immagine `0.46`: la 1.0 lascia i dati nel database. **Dalla 1.1 i dati si cancellano**: l'aggiornamento dalla 1.0 toglie le loro tabelle, e tornare alla 0.46 non li riporta più. Se non sei sicuro, copia `bookrr.db` prima di aggiornare.
 
 ## Cosa cambia in bookrr
 
 - Le pagine **Mancanti** e **Piano**, la scheda Piano delle Impostazioni, la colonna *Max*, il contatore *Migliorabili* e i campi Wayfinderr dei client non ci sono più; i vecchi indirizzi aprono i torrent.
 - `BOOKRR_TMDB_API_KEY`, `BOOKRR_MDBLIST_API_KEY`, `BOOKRR_MISSING_CHECK_AT`, `BOOKRR_PROWLARR_URL`, `BOOKRR_PROWLARR_API_KEY` e `BOOKRR_PROWLARR_RECHECK` vengono ignorate, con un avviso nei log all'avvio: toglile ([Configurazione](configuration.md)).
 - Gli endpoint `/api/missing/…`, `/api/plan/…`, `GET /api/export/plan` e `PUT /api/settings/plan-moved` non ci sono più, e nemmeno il campo `best` di `GET /api/releases`.
-- Le tabelle dei mancanti e del piano restano nel database, intatte, finché una versione successiva non le toglie.
+- Nella 1.0 le tabelle dei mancanti e del piano restano nel database, intatte. La 1.1 le toglie, insieme ai campi Wayfinderr dei client e alle impostazioni salvate di mancanti, piano, TMDB, MDBList e Prowlarr.
