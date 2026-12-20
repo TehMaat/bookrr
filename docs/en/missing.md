@@ -4,7 +4,7 @@
 
 Since bookrr 1.0 the **missing seasons and films**, the **best version of each film** (the *Max* column and the *Upgradable* counter) and the **release plan** are in [Wayfinderr](https://github.com/TehMaat/wayfinderr), on its **Missing films** and **Plan** pages ([how they work](https://github.com/TehMaat/wayfinderr/blob/main/docs/en/usage.md#missing-films)). bookrr keeps the archive: torrents, disks, cloud archives and adopters.
 
-Wayfinderr reads your uploads from bookrr, with [`GET /api/releases`](api.md#get-apireleases-for-wayfinderr): keep the UNIT3D tracker set in bookrr.
+Since Wayfinderr 0.71 it reads your uploads straight from the tracker: bookrr is no longer needed for it. Up to 0.70 it read them from bookrr, with [`GET /api/releases`](api.md#get-apireleases-for-wayfinderr).
 
 ## Bringing your data
 

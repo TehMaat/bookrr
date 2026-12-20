@@ -24,7 +24,7 @@ Every torrent and every release has the `archivable` field (`null` when not on a
 
 ## `GET /api/releases` for Wayfinderr
 
-Wayfinderr reads your uploads on the tracker here, to know which films of its plan are done. These fields are kept: one is dropped or renamed only with a note under *Upgrade notes* in the [changelog](../../CHANGELOG.md).
+Wayfinderr up to 0.70 read your uploads on the tracker here, to know which films of its plan are done (since 0.71 it reads them from the tracker). These fields are kept, for it and for scripts: one is dropped or renamed only with a note under *Upgrade notes* in the [changelog](../../CHANGELOG.md).
 
 | Field | Meaning |
 |---|---|

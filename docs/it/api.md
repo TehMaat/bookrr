@@ -24,7 +24,7 @@ Ogni torrent e ogni release hanno il campo `archivable` (`null` se non è su un 
 
 ## `GET /api/releases` per Wayfinderr
 
-Qui Wayfinderr legge i tuoi caricamenti sul tracker, per sapere quali film del suo piano sono fatti. Questi campi restano: uno sparisce o cambia nome solo con una nota sotto *Upgrade notes* nel [changelog](../../CHANGELOG.md).
+Qui Wayfinderr fino alla 0.70 leggeva i tuoi caricamenti sul tracker, per sapere quali film del suo piano sono fatti (dalla 0.71 li legge dal tracker). Questi campi restano, per lui e per gli script: uno sparisce o cambia nome solo con una nota sotto *Upgrade notes* nel [changelog](../../CHANGELOG.md).
 
 | Campo | Significato |
 |---|---|

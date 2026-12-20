@@ -4,7 +4,7 @@
 
 Da bookrr 1.0 le **stagioni e i film mancanti**, la **versione migliore di ogni film** (la colonna *Max* e il contatore *Migliorabili*) e il **piano release** stanno in [Wayfinderr](https://github.com/TehMaat/wayfinderr), nelle sue pagine **Mancanti** e **Piano** ([come funzionano](https://github.com/TehMaat/wayfinderr/blob/main/docs/it/usage.md#mancanti)). bookrr tiene l'archivio: torrent, dischi, archivi cloud e adottanti.
 
-Wayfinderr legge i tuoi caricamenti da bookrr, con [`GET /api/releases`](api.md#get-apireleases-per-wayfinderr): lascia impostato in bookrr il tracker UNIT3D.
+Da Wayfinderr 0.71 i tuoi caricamenti si leggono direttamente dal tracker: per questo bookrr non serve più. Fino alla 0.70 li leggeva da bookrr, con [`GET /api/releases`](api.md#get-apireleases-per-wayfinderr).
 
 ## Portare i tuoi dati
 
