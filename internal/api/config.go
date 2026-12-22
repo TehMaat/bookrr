@@ -100,6 +100,13 @@ func (s *Server) saveConfig(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	if err := s.movedSecret(ctx, in.Values); retype(err) {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	} else if err != nil {
+		s.fail(w, err)
+		return
+	}
 	values, err := s.merged(ctx, in.Values)
 	if err != nil {
 		s.fail(w, err)
@@ -137,6 +144,13 @@ func (s *Server) testConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	if msg := in.Values.unknown(); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	if err := s.movedSecret(r.Context(), in.Values); retype(err) {
+		writeJSON(w, 200, map[string]any{"ok": false, "error": err.Error()})
+		return
+	} else if err != nil {
+		s.fail(w, err)
 		return
 	}
 	values, err := s.merged(r.Context(), in.Values)

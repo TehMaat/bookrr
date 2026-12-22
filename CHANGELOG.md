@@ -4,6 +4,15 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
+### Fixed
+- **Security**: a saved password or key is sent only to the address it was saved for. Changing the address of a client, of a cloud archive, of the tracker, of Radarr or of Sonarr now needs the password or key typed again, both to test and to save; before, whoever could reach bookrr could have the saved ones sent to another server (#PR).
+- **Security**: bookrr refuses the changes (POST, PUT, PATCH, DELETE) that a browser sends from another site, so a web page cannot act in bookrr in your place, and it can no longer be shown inside a frame of another site (#PR).
+
+### Upgrade notes
+- bookrr can no longer be embedded in an `<iframe>` of another site (Organizr, Homarr…): open it in its own tab. Scripts, `curl` and the webhook work as before (#PR).
+
 ## [1.2.0] - 2026-12-20
 
 ### New

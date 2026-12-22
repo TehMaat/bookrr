@@ -27,3 +27,9 @@ Since bookrr 1.0 these variables are **no longer used**, because the missing fil
 
 > [!WARNING]
 > The passwords of the qBittorrent clients and the keys of the S3 buckets and of the services are stored in plain text in the database in `./data`: protect that folder. If bookrr is reachable from outside your network, set a login and a webhook token.
+
+## Protections
+
+- **A saved password or key goes only to its address.** When you change the address of a client, of a cloud archive or of a service (tracker, Radarr, Sonarr), type its password or key again: the form says so, and both **Test** and **Save** refuse a new address without it. A key set as an environment variable goes only to the address in the environment: set both there.
+- **Requests from other sites are refused.** A page opened in your browser cannot add, change or delete anything in bookrr in your place: the browser tells bookrr which site a request comes from, and bookrr accepts changes only from its own pages. Scripts, `curl` and the webhook are not affected.
+- **bookrr is not shown inside a frame of another site**, so another page cannot cover it and make you click on it. Dashboards that embed it in an `<iframe>` (Organizr, Homarr…) can no longer show it: open it in its own tab.

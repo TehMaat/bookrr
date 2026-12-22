@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { api, type Client, type ClientInput } from "@/lib/api"
-import { formatRelative } from "@/lib/format"
+import { formatRelative, sameAddress } from "@/lib/format"
 import { useAction, useClients, useInfo } from "@/lib/queries"
 import { t, tn } from "@/lib/i18n"
 
@@ -48,6 +48,8 @@ function ClientDialog({ open, client, onOpenChange }: { open: boolean; client: C
     setPassword("")
   }, [open, client])
 
+  // The saved password goes only to the saved address: a new one needs it typed again.
+  const keepsPassword = !!client?.hasPassword && sameAddress(form.url, client.url)
   const payload = (): ClientInput => ({
     ...form,
     id: client?.id,
@@ -110,7 +112,8 @@ function ClientDialog({ open, client, onOpenChange }: { open: boolean; client: C
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={client?.hasPassword ? "•••••• (unchanged)" : ""}
+                placeholder={keepsPassword ? "•••••• (unchanged)" : client?.hasPassword ? t("new address: type it again") : ""}
+                required={!!client?.hasPassword && !keepsPassword}
                 autoComplete="new-password"
               />
             </div>

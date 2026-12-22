@@ -27,3 +27,9 @@ Da bookrr 1.0 queste variabili **non servono più**, perché i film mancanti e i
 
 > [!WARNING]
 > Le password dei client qBittorrent e le chiavi dei bucket S3 e dei servizi sono salvate in chiaro nel database in `./data`: proteggi quella cartella. Se bookrr è raggiungibile da fuori della tua rete, imposta un login e un token per il webhook.
+
+## Protezioni
+
+- **Una password o una chiave salvata va solo al suo indirizzo.** Quando cambi l'indirizzo di un client, di un archivio cloud o di un servizio (tracker, Radarr, Sonarr), riscrivi la sua password o chiave: il modulo lo dice, e sia **Prova** sia **Salva** rifiutano un indirizzo nuovo senza. Una chiave impostata come variabile d'ambiente va solo all'indirizzo dell'ambiente: imposta lì tutti e due.
+- **Le richieste da altri siti vengono rifiutate.** Una pagina aperta nel tuo browser non può aggiungere, cambiare o cancellare niente in bookrr al posto tuo: il browser dice a bookrr da quale sito arriva una richiesta, e bookrr accetta modifiche solo dalle sue pagine. Script, `curl` e webhook non cambiano.
+- **bookrr non si mostra dentro un riquadro di un altro sito**, così un'altra pagina non può coprirlo e farti cliccare sopra. Le dashboard che lo incorporano in un `<iframe>` (Organizr, Homarr…) non riescono più a mostrarlo: aprilo in una scheda sua.

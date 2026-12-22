@@ -65,6 +65,11 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
       setTesting(null)
     }
   }
+  // A saved key goes only to its saved address: when that changes, the key is to be typed again.
+  const movedAddress = (key: string) => {
+    const url = key.replace(/_API_KEY$/, "_URL")
+    return url !== key && !!values[url]
+  }
   const set = (key: string, f: Partial<Field>) => setForm((s) => ({ ...s, [key]: { ...s[key], ...f } }))
 
   if (config.isLoading) return <Skeleton className="h-40 w-full" />
@@ -99,9 +104,11 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
                       ? t("set by the environment")
                       : f.clear
                         ? t("will be removed")
-                        : o.set
-                          ? t("set: leave empty to keep it")
-                          : ""
+                        : o.set && movedAddress(o.key)
+                          ? t("new address: type it again")
+                          : o.set
+                            ? t("set: leave empty to keep it")
+                            : ""
                     : o.default
                 }
                 onChange={(e) => set(o.key, { value: e.target.value })}

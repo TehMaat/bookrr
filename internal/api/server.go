@@ -154,7 +154,35 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/webhook/qbit", s.webhook)
 
 	mux.Handle("/", s.static())
-	return s.logging(s.auth(compress(mux)))
+	return s.logging(securityHeaders(crossOrigin().Handler(s.auth(compress(mux)))))
+}
+
+// crossOrigin refuses the requests that change something (POST, PUT,
+// PATCH, DELETE) when a browser sends them from another site, so a page
+// opened in the browser of who uses bookrr cannot act for them (CSRF). The
+// requests of scripts and curl, which send neither Sec-Fetch-Site nor
+// Origin, pass; the webhook, which has its own token, too.
+func crossOrigin() *http.CrossOriginProtection {
+	p := http.NewCrossOriginProtection()
+	p.AddInsecureBypassPattern("/api/webhook/")
+	p.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		slog.Warn("cross-site request refused", "method", r.Method, "path", r.URL.Path, "origin", r.Header.Get("Origin"))
+		writeError(w, http.StatusForbidden, "request refused: it comes from another site")
+	}))
+	return p
+}
+
+// securityHeaders forbids showing bookrr inside a frame of another site
+// (clickjacking) and guessing the type of what it serves.
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Content-Security-Policy", "frame-ancestors 'none'")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "same-origin")
+		next.ServeHTTP(w, r)
+	})
 }
 
 // auth applies optional HTTP basic auth to everything except the health
@@ -901,7 +929,7 @@ type s3Input struct {
 }
 
 // bucket validates the bucket settings and returns them with the secret
-// key, taken from old when it was not sent again.
+// key, taken from old when it was not sent again and the endpoint is the same.
 func (in *s3Input) bucket(old *store.DiskS3) (*store.DiskS3, error) {
 	b := &store.DiskS3{
 		Endpoint:  strings.TrimRight(strings.TrimSpace(in.Endpoint), "/"),
@@ -923,6 +951,9 @@ func (in *s3Input) bucket(old *store.DiskS3) (*store.DiskS3, error) {
 		return nil, errors.New("endpoint and bucket are required")
 	case strings.ContainsAny(b.Bucket, "/ "):
 		return nil, fmt.Errorf("invalid bucket name %q: put the folder in the prefix", b.Bucket)
+	case in.SecretKey == nil && b.SecretKey != "" && !sameAddress(old.Endpoint, b.Endpoint):
+		// The saved key goes only to its endpoint (see secrets.go).
+		return nil, errRetypeSecret
 	case b.AccessKey == "" || b.SecretKey == "":
 		return nil, errors.New("access key and secret key are required")
 	}
@@ -1323,6 +1354,10 @@ func (s *Server) updateClient(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
+	if in.Password == nil && c.Password != "" && !sameAddress(c.URL, in.URL) {
+		writeError(w, http.StatusBadRequest, errRetypePassword.Error())
+		return
+	}
 	c.Name, c.URL, c.Username, c.SkipTLSVerify = in.Name, in.URL, in.Username, in.SkipTLSVerify
 	if in.Password != nil {
 		c.Password = *in.Password
@@ -1373,6 +1408,10 @@ func (s *Server) testClient(w http.ResponseWriter, r *http.Request) {
 	if in.ID != nil && in.Password == nil {
 		// Editing an existing client without retyping the password.
 		if c, err := s.store.GetClient(r.Context(), *in.ID); err == nil {
+			if c.Password != "" && !sameAddress(c.URL, in.URL) {
+				writeJSON(w, 200, map[string]any{"ok": false, "error": errRetypePassword.Error()})
+				return
+			}
 			password = c.Password
 		}
 	}
