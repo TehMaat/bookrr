@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/tehmaat/bookrr/internal/auth"
 )
 
 func TestResolve(t *testing.T) {
@@ -74,6 +76,36 @@ func TestResolveLogs(t *testing.T) {
 	for k, v := range map[string]string{"BOOKRR_LOG_RETENTION": "-1d", "BOOKRR_LOG_MAX_SIZE": "tanti", "BOOKRR_LOG_LEVEL": "loud"} {
 		if _, err := Resolve(map[string]string{k: v}); err == nil {
 			t.Errorf("%s=%s accepted", k, v)
+		}
+	}
+}
+
+func TestAuthFromEnvironment(t *testing.T) {
+	auth.Iterations = 1000
+	hash, _ := auth.Hash("hashed-password")
+	for _, c := range []struct {
+		user, password, hash string
+		ok                   bool
+	}{
+		{"", "", "", true},
+		{"admin", "plain-password", "", true},
+		{"admin", "", hash, true},
+		{"admin", "", "", false},
+		{"", "plain-password", "", false},
+		{"", "", hash, false},
+		{"admin", "plain-password", hash, false},
+		{"admin", "", "not-a-hash", false},
+		{"ad:min", "plain-password", "", false},
+	} {
+		t.Setenv("BOOKRR_AUTH_USER", c.user)
+		t.Setenv("BOOKRR_AUTH_PASSWORD", c.password)
+		t.Setenv("BOOKRR_AUTH_PASSWORD_HASH", c.hash)
+		cfg, err := Load()
+		if (err == nil) != c.ok {
+			t.Errorf("%+v: %v", c, err)
+		}
+		if err == nil && cfg.AuthPasswordHash != c.hash {
+			t.Errorf("%+v: hash %q", c, cfg.AuthPasswordHash)
 		}
 	}
 }

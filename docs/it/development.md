@@ -35,8 +35,9 @@ Lo script degli screenshot richiede [Playwright](https://playwright.dev) con Chr
 
 | Cartella | Cosa fa |
 |---|---|
-| `cmd/bookrr` | punto di ingresso: configurazione, database, servizi, server web |
-| `internal/api` | API REST, webhook, file statici |
+| `cmd/bookrr` | punto di ingresso: configurazione, database, servizi, server web; `bookrr user` |
+| `internal/api` | API REST, webhook, file statici, login e sessioni |
+| `internal/auth` | hash delle password (PBKDF2) e limite alle password sbagliate |
 | `internal/app` | avvia e riavvia i servizi in background quando cambia la configurazione |
 | `internal/config` | variabili d'ambiente e opzioni delle Settings |
 | `internal/store` | database SQLite (modernc.org/sqlite, puro Go, niente CGO) e sue migrazioni |

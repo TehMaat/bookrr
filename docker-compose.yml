@@ -12,7 +12,7 @@ services:
       - ./data:/data
     environment:
       TZ: Europe/Rome
-      # The options below (except login and webhook) can also be set from the
+      # The options below (except the webhook) can also be set from the
       # interface, in Settings: when set here they take precedence.
       # How often to read the qBittorrent clients (min 30s)
       # BOOKRR_SYNC_INTERVAL: 5m
@@ -28,9 +28,13 @@ services:
       # BOOKRR_LOG_LEVEL: info
       # Token required by the webhook (recommended if bookrr is exposed)
       # BOOKRR_WEBHOOK_TOKEN: change-me
-      # Optional login for the web interface
+      # Login: better set from Settings → Access, or with
+      #   docker exec -it bookrr bookrr user set admin
+      # Here it takes precedence; instead of the password, its hash made with
+      #   docker exec -it bookrr bookrr user hash
       # BOOKRR_AUTH_USER: admin
       # BOOKRR_AUTH_PASSWORD: change-me
+      # BOOKRR_AUTH_PASSWORD_HASH: pbkdf2-sha256$600000$...  (write $ as $$ here)
       # UNIT3D tracker: finds the hash of torrents added without one and
       # reads the history of your uploads (Releases page)
       # BOOKRR_UNIT3D_URL: https://tracker.example

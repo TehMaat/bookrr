@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { Check, Languages, Laptop, Moon, Palette, RefreshCw, Settings, Sun } from "lucide-react"
+import { Check, Languages, Laptop, LogOut, Moon, Palette, RefreshCw, Settings, Sun } from "lucide-react"
 import { toast } from "sonner"
 
+import { useLogout } from "@/components/access-form"
 import { SettingsDialog } from "@/components/settings-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -16,7 +17,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { accents, logoUrl } from "@/lib/accent"
 import { api } from "@/lib/api"
 import { formatRelative } from "@/lib/format"
-import { useAction, useInfo, useSyncState } from "@/lib/queries"
+import { useAction, useAuth, useInfo, useSyncState } from "@/lib/queries"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 import { chooseLang, lang, t, type Lang } from "@/lib/i18n"
@@ -69,6 +70,8 @@ const LANG_NAMES: [Lang, string][] = [
 function SidebarFooter() {
   const { setTheme, accent, setAccent } = useTheme()
   const info = useInfo()
+  const auth = useAuth()
+  const logout = useLogout()
   const sync = useSyncState()
   const syncNow = useAction(() => api.syncNow())
   const running = sync.data?.running || syncNow.isPending
@@ -165,6 +168,16 @@ function SidebarFooter() {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        {auth.data?.session && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={t("Log out")} onClick={logout}>
+                <LogOut />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{t("Log out ({user})", { user: auth.data.username ?? "" })}</TooltipContent>
+          </Tooltip>
+        )}
         {info.data && (
           <Tooltip>
             <TooltipTrigger asChild>

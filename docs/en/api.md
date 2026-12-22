@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Italiano](../it/api.md)
 
-Everything the interface does is available as a JSON REST API under `/api`, behind the same login as the interface (`BOOKRR_AUTH_USER` / `BOOKRR_AUTH_PASSWORD`, HTTP Basic). Errors answer `{"error": "…"}` with a 4xx or 5xx status. The routes are in [`internal/api/server.go`](../../internal/api/server.go).
+Everything the interface does is available as a JSON REST API under `/api`, behind the same [login](configuration.md#login) as the interface: the interface uses its session cookie, scripts send the same user and password in HTTP Basic (`curl -u admin:password …`). Without a login it answers `401` (`{"error": "login required"}`), without asking for the password with `WWW-Authenticate`: send it with every request. `GET /api/health` and the webhook need no login. Errors answer `{"error": "…"}` with a 4xx or 5xx status. The routes are in [`internal/api/server.go`](../../internal/api/server.go).
 
 | Area | Routes |
 |---|---|
@@ -32,4 +32,4 @@ Wayfinderr up to 0.70 read your uploads on the tracker here, to know which films
 | `syncedAt` | when the uploads were last read, `null` never |
 | `releases[]` | your uploads: `id`, `name`, `category`, `type`, `resolution`, `tmdbId`, `imdbId`, `tvdbId` (`0` none), `personalRelease`, `createdAt`, `detailsLink`, `removedAt` (`null` while it is on the tracker) |
 
-The other fields of the answer (`state`, `notOnTracker`, the status and `archivable` of each release) are for the interface and may change. With `BOOKRR_AUTH_USER` set, Wayfinderr sends the same user and password (HTTP Basic).
+The other fields of the answer (`state`, `notOnTracker`, the status and `archivable` of each release) are for the interface and may change. With a login set, Wayfinderr sends the same user and password (HTTP Basic).

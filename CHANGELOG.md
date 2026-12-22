@@ -4,6 +4,16 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+### New
+- **Login from the interface** (#119): turn it on in **Settings → Access** with a username and a password, change them or turn it off there; bookrr shows a login page and **Log out** is at the bottom of the side bar. The password is saved as a hash, never in clear; a session lasts 30 days from its last use; after 5 wrong passwords an address waits longer and longer before trying again.
+- **`bookrr user` from the command line** (#119): `docker exec -it bookrr bookrr user set admin` sets user and password, `bookrr user reset` removes the login if you lose the password, `bookrr user hash` makes the hash for the new `BOOKRR_AUTH_PASSWORD_HASH`.
+
+### Upgrade notes
+- With `BOOKRR_AUTH_USER` and `BOOKRR_AUTH_PASSWORD` set nothing changes for scripts, which keep sending them in HTTP Basic; the browser now shows bookrr's login page instead of its own window. The API no longer answers `401` with `WWW-Authenticate`: a client that waits to be asked before sending the password must send it straight away, as `curl -u` does (#119).
+- To keep the password out of `docker-compose.yml`, replace `BOOKRR_AUTH_PASSWORD` with `BOOKRR_AUTH_PASSWORD_HASH` (from `bookrr user hash`, each `$` written as `$$`), or remove both and set the login from Settings → Access (#119).
+
 ## [1.2.1] - 2026-12-22
 
 ### Fixed

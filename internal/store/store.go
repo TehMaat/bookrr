@@ -443,6 +443,25 @@ DELETE FROM settings WHERE substr(key, 1, 5) = 'gaps_' OR substr(key, 1, 5) = 'p
 	OR key IN ('env:BOOKRR_TMDB_API_KEY', 'env:BOOKRR_MDBLIST_API_KEY', 'env:BOOKRR_MISSING_CHECK_AT',
 		'env:BOOKRR_PROWLARR_URL', 'env:BOOKRR_PROWLARR_API_KEY', 'env:BOOKRR_PROWLARR_RECHECK');
 `,
+	`
+-- The login (issue #119): one user, set from the interface or with
+-- "bookrr user set". password_hash is PBKDF2 (internal/auth), never the
+-- password. A session is a cookie of the browser: token_hash is the
+-- SHA-256 of its token, user_tag ties it to the user and password it was
+-- opened with (see Server.authUser), so a change of either closes it.
+CREATE TABLE users (
+	id INTEGER PRIMARY KEY CHECK (id = 1),
+	username TEXT NOT NULL,
+	password_hash TEXT NOT NULL,
+	updated_at TEXT NOT NULL
+);
+CREATE TABLE sessions (
+	token_hash TEXT PRIMARY KEY,
+	user_tag TEXT NOT NULL,
+	created_at TEXT NOT NULL,
+	expires_at TEXT NOT NULL
+);
+`,
 }
 
 // compact gives back to the disk the space a migration freed (the files

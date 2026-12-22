@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/tehmaat/bookrr/internal/auth"
 )
 
 type Config struct {
@@ -20,8 +22,11 @@ type Config struct {
 	S3ScanInterval time.Duration
 	ReleaseTag     string
 	WebhookToken   string
-	AuthUser       string
-	AuthPassword   string
+	// The login set in the environment (issue #119): the password, or its
+	// hash made by "bookrr user hash". Empty: the one saved from the UI, if any.
+	AuthUser         string
+	AuthPassword     string
+	AuthPasswordHash string
 	// UNIT3D tracker used to find the info hash of torrents added without one.
 	Unit3DURL    string
 	Unit3DAPIKey string
@@ -72,20 +77,21 @@ func Resolve(stored map[string]string) (Config, error) {
 		return def
 	}
 	c := Config{
-		Listen:        env("BOOKRR_LISTEN", ":8080"),
-		DataDir:       env("BOOKRR_DATA_DIR", "/data"),
-		ReleaseTag:    env("BOOKRR_RELEASE_TAG", "Personal Release"),
-		WebhookToken:  get("BOOKRR_WEBHOOK_TOKEN"),
-		AuthUser:      get("BOOKRR_AUTH_USER"),
-		AuthPassword:  get("BOOKRR_AUTH_PASSWORD"),
-		Unit3DURL:     strings.TrimRight(strings.TrimSpace(get("BOOKRR_UNIT3D_URL")), "/"),
-		Unit3DAPIKey:  strings.TrimSpace(get("BOOKRR_UNIT3D_API_KEY")),
-		RadarrURL:     strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_URL")), "/"),
-		RadarrAPIKey:  strings.TrimSpace(get("BOOKRR_RADARR_API_KEY")),
-		SonarrURL:     strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_URL")), "/"),
-		SonarrAPIKey:  strings.TrimSpace(get("BOOKRR_SONARR_API_KEY")),
-		RadarrLinkURL: strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_LINK_URL")), "/"),
-		SonarrLinkURL: strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_LINK_URL")), "/"),
+		Listen:           env("BOOKRR_LISTEN", ":8080"),
+		DataDir:          env("BOOKRR_DATA_DIR", "/data"),
+		ReleaseTag:       env("BOOKRR_RELEASE_TAG", "Personal Release"),
+		WebhookToken:     get("BOOKRR_WEBHOOK_TOKEN"),
+		AuthUser:         get("BOOKRR_AUTH_USER"),
+		AuthPassword:     get("BOOKRR_AUTH_PASSWORD"),
+		AuthPasswordHash: strings.TrimSpace(get("BOOKRR_AUTH_PASSWORD_HASH")),
+		Unit3DURL:        strings.TrimRight(strings.TrimSpace(get("BOOKRR_UNIT3D_URL")), "/"),
+		Unit3DAPIKey:     strings.TrimSpace(get("BOOKRR_UNIT3D_API_KEY")),
+		RadarrURL:        strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_URL")), "/"),
+		RadarrAPIKey:     strings.TrimSpace(get("BOOKRR_RADARR_API_KEY")),
+		SonarrURL:        strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_URL")), "/"),
+		SonarrAPIKey:     strings.TrimSpace(get("BOOKRR_SONARR_API_KEY")),
+		RadarrLinkURL:    strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_LINK_URL")), "/"),
+		SonarrLinkURL:    strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_LINK_URL")), "/"),
 	}
 	interval := env("BOOKRR_SYNC_INTERVAL", "5m")
 	d, err := time.ParseDuration(interval)
@@ -123,11 +129,24 @@ func Resolve(stored map[string]string) (Config, error) {
 	if err := c.LogLevel.UnmarshalText([]byte(strings.TrimSpace(level))); err != nil {
 		return c, fmt.Errorf("BOOKRR_LOG_LEVEL %q invalid (debug, info, warn or error)", level)
 	}
-	if (c.AuthUser == "") != (c.AuthPassword == "") {
-		return c, fmt.Errorf("BOOKRR_AUTH_USER e BOOKRR_AUTH_PASSWORD must be set together")
+	if c.AuthPassword != "" && c.AuthPasswordHash != "" {
+		return c, fmt.Errorf("set BOOKRR_AUTH_PASSWORD or BOOKRR_AUTH_PASSWORD_HASH, not both")
+	}
+	if (c.AuthUser == "") != (c.AuthPassword == "" && c.AuthPasswordHash == "") {
+		return c, fmt.Errorf("BOOKRR_AUTH_USER and BOOKRR_AUTH_PASSWORD (or BOOKRR_AUTH_PASSWORD_HASH) must be set together")
+	}
+	if c.AuthUser != "" {
+		if err := auth.CheckUsername(c.AuthUser); err != nil {
+			return c, fmt.Errorf("BOOKRR_AUTH_USER: %w", err)
+		}
+	}
+	if c.AuthPasswordHash != "" {
+		if err := auth.ValidHash(c.AuthPasswordHash); err != nil {
+			return c, fmt.Errorf("BOOKRR_AUTH_PASSWORD_HASH: %w", err)
+		}
 	}
 	if (c.Unit3DURL == "") != (c.Unit3DAPIKey == "") {
-		return c, fmt.Errorf("BOOKRR_UNIT3D_URL e BOOKRR_UNIT3D_API_KEY must be set together")
+		return c, fmt.Errorf("BOOKRR_UNIT3D_URL and BOOKRR_UNIT3D_API_KEY must be set together")
 	}
 	if c.Unit3DURL != "" {
 		if u, err := url.Parse(c.Unit3DURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
@@ -146,7 +165,7 @@ func Resolve(stored map[string]string) (Config, error) {
 		{"SONARR", c.SonarrURL, c.SonarrAPIKey, "http://sonarr:8989"},
 	} {
 		if (s.url == "") != (s.key == "") {
-			return c, fmt.Errorf("BOOKRR_%s_URL e BOOKRR_%s_API_KEY must be set together", s.name, s.name)
+			return c, fmt.Errorf("BOOKRR_%s_URL and BOOKRR_%s_API_KEY must be set together", s.name, s.name)
 		}
 		if s.url != "" {
 			if u, err := url.Parse(s.url); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {

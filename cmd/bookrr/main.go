@@ -23,6 +23,10 @@ import (
 var version = "dev"
 
 func main() {
+	// bookrr user …: the login saved in the database (issue #119).
+	if len(os.Args) > 1 && os.Args[1] == "user" {
+		os.Exit(runUser(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
+	}
 	healthcheck := flag.Bool("healthcheck", false, "checks that the server responds and exits")
 	flag.Parse()
 

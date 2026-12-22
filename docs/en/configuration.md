@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Italiano](../it/configuration.md)
 
-Most options are set from **Settings** in the interface, and apply right away without a restart; each tab has a **Test** button to check address and key before saving. An option set as an environment variable (see [`docker-compose.yml`](../../docker-compose.yml)) **takes precedence**: Settings shows it locked. Address, data folder, login and webhook token are environment variables only.
+Most options are set from **Settings** in the interface, and apply right away without a restart; each tab has a **Test** button to check address and key before saving. An option set as an environment variable (see [`docker-compose.yml`](../../docker-compose.yml)) **takes precedence**: Settings shows it locked. Address, data folder and webhook token are environment variables only; the login is set in **Settings → Access**, from the command line or with the environment (see [Login](#login)).
 
 | Variable | Default | Description |
 |---|---|---|
@@ -17,7 +17,8 @@ Most options are set from **Settings** in the interface, and apply right away wi
 | `BOOKRR_LOG_RETENTION` | `30d` | How many days to keep the log files (minimum `1d`, `0` = forever). |
 | `BOOKRR_LOG_MAX_SIZE` | `50MB` | Maximum size of a log file; past it the day goes on in a new file (minimum `1MB`, `0` = no limit). |
 | `BOOKRR_LOG_LEVEL` | `info` | Minimum level written: `debug`, `info`, `warn` or `error`. |
-| `BOOKRR_AUTH_USER` / `BOOKRR_AUTH_PASSWORD` | — | *Environment only.* When set, the interface and the API ask for a login (HTTP Basic). |
+| `BOOKRR_AUTH_USER` / `BOOKRR_AUTH_PASSWORD` | — | The login, set here instead of in the interface (see [Login](#login)): it takes precedence over the one saved. |
+| `BOOKRR_AUTH_PASSWORD_HASH` | — | In place of `BOOKRR_AUTH_PASSWORD`: the hash of the password, made with `bookrr user hash`, so the compose does not hold the password itself. In `docker-compose.yml` write each `$` of the hash as `$$`. |
 | `BOOKRR_WEBHOOK_TOKEN` | — | *Environment only.* When set, the webhook wants the token (`?token=…`, `X-Bookrr-Token` header or `Authorization: Bearer …`). |
 | `BOOKRR_LISTEN` | `:8080` | *Environment only.* Listening address. |
 | `BOOKRR_DATA_DIR` | `/data` | *Environment only.* Folder of the database and of the logs. |
@@ -26,7 +27,27 @@ Most options are set from **Settings** in the interface, and apply right away wi
 Since bookrr 1.0 these variables are **no longer used**, because the missing films and the release plan moved to [Wayfinderr](missing.md): `BOOKRR_TMDB_API_KEY`, `BOOKRR_MDBLIST_API_KEY`, `BOOKRR_MISSING_CHECK_AT`, `BOOKRR_PROWLARR_URL`, `BOOKRR_PROWLARR_API_KEY`, `BOOKRR_PROWLARR_RECHECK`. If one is still set, bookrr ignores it and writes a warning in the logs at start: remove it.
 
 > [!WARNING]
-> The passwords of the qBittorrent clients and the keys of the S3 buckets and of the services are stored in plain text in the database in `./data`: protect that folder. If bookrr is reachable from outside your network, set a login and a webhook token.
+> The passwords of the qBittorrent clients and the keys of the S3 buckets and of the services are stored in plain text in the database in `./data`: protect that folder. If bookrr is reachable from outside your network, set a [login](#login) and a webhook token.
+
+## Login
+
+Without a login, whoever reaches bookrr can use it. To turn one on, open **Settings → Access**, choose a username and a password (at least 8 characters) and press **Turn on the login**: this browser stays logged in, the others see the login page. From the same tab you change user or password (with the current one: the other sessions are closed) or turn the login off. **Log out** is also at the bottom of the side bar.
+
+| | |
+|---|---|
+| ![The login page](../img/screenshot/en/login-light.png) | ![Settings → Access](../img/screenshot/en/access-light.png) |
+
+From the command line, also while bookrr runs:
+
+```bash
+docker exec -it bookrr bookrr user set admin
+```
+
+asks for the password twice; `bookrr user set admin --password-stdin` reads it from the standard input, for scripts. `bookrr user` shows whether the login is active, and `bookrr user reset` removes it: that is the way back in **if you lose the password**.
+
+The password is saved as a hash (PBKDF2-SHA256), never in clear. A session lasts 30 days from the last time it is used. After 5 wrong passwords from the same address, that address waits before trying again, longer at each new mistake; the failures are in the [logs](logs.md).
+
+Set in the environment (`BOOKRR_AUTH_USER` with `BOOKRR_AUTH_PASSWORD`, or with `BOOKRR_AUTH_PASSWORD_HASH` made by `bookrr user hash`), the login takes precedence over the one saved and the Access tab shows it locked. Scripts and programs reach the [API](api.md) with the same user and password, in HTTP Basic.
 
 ## Protections
 

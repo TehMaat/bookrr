@@ -2,7 +2,7 @@
 
 [Documentazione](README.md) · [English](../en/api.md)
 
-Tutto ciò che fa l'interfaccia è disponibile come API REST in JSON sotto `/api`, protetta dallo stesso login dell'interfaccia (`BOOKRR_AUTH_USER` / `BOOKRR_AUTH_PASSWORD`, HTTP Basic). Gli errori rispondono `{"error": "…"}` con uno stato 4xx o 5xx. Le rotte sono in [`internal/api/server.go`](../../internal/api/server.go).
+Tutto ciò che fa l'interfaccia è disponibile come API REST in JSON sotto `/api`, protetta dallo stesso [login](configuration.md#login) dell'interfaccia: l'interfaccia usa il suo cookie di sessione, gli script mandano lo stesso utente e la stessa password in HTTP Basic (`curl -u admin:password …`). Senza login risponde `401` (`{"error": "login required"}`), senza chiedere la password con `WWW-Authenticate`: va mandata a ogni richiesta. `GET /api/health` e il webhook non chiedono il login. Gli errori rispondono `{"error": "…"}` con uno stato 4xx o 5xx. Le rotte sono in [`internal/api/server.go`](../../internal/api/server.go).
 
 | Area | Rotte |
 |---|---|
@@ -32,4 +32,4 @@ Qui Wayfinderr fino alla 0.70 leggeva i tuoi caricamenti sul tracker, per sapere
 | `syncedAt` | quando sono stati letti i caricamenti l'ultima volta, `null` mai |
 | `releases[]` | i tuoi caricamenti: `id`, `name`, `category`, `type`, `resolution`, `tmdbId`, `imdbId`, `tvdbId` (`0` nessuno), `personalRelease`, `createdAt`, `detailsLink`, `removedAt` (`null` finché è sul tracker) |
 
-Gli altri campi della risposta (`state`, `notOnTracker`, lo stato e `archivable` di ogni release) servono all'interfaccia e possono cambiare. Con `BOOKRR_AUTH_USER` impostato, Wayfinderr manda lo stesso utente e la stessa password (HTTP Basic).
+Gli altri campi della risposta (`state`, `notOnTracker`, lo stato e `archivable` di ogni release) servono all'interfaccia e possono cambiare. Con un login impostato, Wayfinderr manda lo stesso utente e la stessa password (HTTP Basic).

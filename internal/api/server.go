@@ -60,10 +60,12 @@ type Server struct {
 	torrentFiles sync.Map
 	// What the .torrent files hold (see torrentContent).
 	torrentContents sync.Map
+	// The passwords checked and the guesses of a password (see auth.go).
+	authState *authState
 }
 
 func New(cfg config.Config, s *store.Store, sy *syncer.Syncer, buckets *bucket.Scanner, hashes *unit3d.Resolver, history *unit3d.History, web fs.FS, version string) *Server {
-	return &Server{store: s, web: web, version: version,
+	return &Server{store: s, web: web, version: version, authState: newAuthState(),
 		svc: Services{Config: cfg, Syncer: sy, Buckets: buckets, Hashes: hashes, History: history}}
 }
 
@@ -87,6 +89,12 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /api/info", s.info)
+
+	mux.HandleFunc("GET /api/auth", s.getAuth)
+	mux.HandleFunc("POST /api/auth/login", s.postLogin)
+	mux.HandleFunc("POST /api/auth/logout", s.postLogout)
+	mux.HandleFunc("PUT /api/auth/user", s.putUser)
+	mux.HandleFunc("DELETE /api/auth/user", s.deleteUser)
 
 	mux.HandleFunc("GET /api/torrents", s.listTorrents)
 	mux.HandleFunc("POST /api/torrents", s.createTorrent)
@@ -181,29 +189,6 @@ func securityHeaders(next http.Handler) http.Handler {
 		h.Set("Content-Security-Policy", "frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
-		next.ServeHTTP(w, r)
-	})
-}
-
-// auth applies optional HTTP basic auth to everything except the health
-// check and the webhook, which has its own token.
-func (s *Server) auth(next http.Handler) http.Handler {
-	svc := s.current()
-	if svc.Config.AuthUser == "" {
-		return next
-	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/api/health" || strings.HasPrefix(r.URL.Path, "/api/webhook/") {
-			next.ServeHTTP(w, r)
-			return
-		}
-		u, p, ok := r.BasicAuth()
-		if !ok || subtle.ConstantTimeCompare([]byte(u), []byte(svc.Config.AuthUser)) != 1 ||
-			subtle.ConstantTimeCompare([]byte(p), []byte(svc.Config.AuthPassword)) != 1 {
-			w.Header().Set("WWW-Authenticate", `Basic realm="bookrr"`)
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return
-		}
 		next.ServeHTTP(w, r)
 	})
 }

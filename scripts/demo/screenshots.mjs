@@ -108,4 +108,28 @@ for (lang of langs) {
   })
 }
 
+// The login (#119), last: from here on the API wants it.
+const login = { username: "admin", password: "demo-password" }
+const json = { "Content-Type": "application/json" }
+await fetch(`${base}/api/auth/user`, { method: "PUT", headers: json, body: JSON.stringify(login) })
+for (lang of langs) {
+  out = join(docs, lang)
+  console.log(`— ${lang}`)
+  await shoot("login", "torrents", { width: 1024, height: 640 })
+  await shoot("access", "torrents", {
+    act: async (p) => {
+      await p.locator("#login-user").fill(login.username)
+      await p.locator("#login-password").fill(login.password)
+      await p.getByRole("button", { name: tx("Log in") }).click()
+      await p.getByRole("button", { name: tx("Settings") }).click()
+      await p.getByRole("tab", { name: tx("Access") }).click()
+    },
+  })
+}
+await fetch(`${base}/api/auth/user`, {
+  method: "DELETE",
+  headers: { ...json, Authorization: "Basic " + btoa(`${login.username}:${login.password}`) },
+  body: JSON.stringify({ currentPassword: login.password }),
+})
+
 await browser.close()
