@@ -24,7 +24,7 @@ L'interfaccia è in inglese: nelle guide i nomi di pagine, pulsanti e filtri son
 
 ## L'interfaccia
 
-Il menu a sinistra ha una pagina per ogni parte di bookrr; i contatori in cima a una pagina filtrano il suo elenco. In **Torrent**, oltre a *Totale*, sono i torrent con qualcosa da fare (*Doppioni*, *Da localizzare*, *Morti*, *Archiviabili*) e compaiono solo quando ce ne sono; dove sta un torrent, o il suo stato, lo filtri dalla colonna **Posizione** (anche *Qualsiasi client*, *Qualsiasi disco*, *Qualsiasi adottante*) e dalla colonna **Stato**. ⚙️ in basso a sinistra apre **Impostazioni**, 🎨 sceglie il colore del logo e dei pulsanti (il colore di una spada laser, ricordato dal browser), ☀️ il tema chiaro, scuro o di sistema.
+Il menu a sinistra ha una pagina per ogni parte di bookrr; i contatori in cima a una pagina filtrano il suo elenco. In **Torrent**, oltre a *Totale*, sono i torrent con qualcosa da fare (*Doppioni*, *Da localizzare*, *Morti*, *Archiviabili*) e compaiono solo quando ce ne sono; dove sta un torrent, o il suo stato, lo filtri dalla colonna **Posizione** (anche *Qualsiasi client*, *Qualsiasi disco*, *Qualsiasi adottante*) e dalla colonna **Stato**. ⚙️ in basso a sinistra apre **Impostazioni**, 🎨 sceglie il colore del logo e dei pulsanti (il colore di una spada laser, ricordato dal browser), ☀️ il tema chiaro, scuro o di sistema; con un [login](configuration.md#login), l'ultima icona fa uscire.
 
 <p align="center">
   <img src="../img/logo/bookrr-viola.svg" alt="Viola" width="48">

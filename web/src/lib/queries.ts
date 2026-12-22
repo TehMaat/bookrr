@@ -12,6 +12,7 @@ export const keys = {
   adopters: ["adopters"] as const,
   clients: ["clients"] as const,
   info: ["info"] as const,
+  auth: ["auth"] as const,
   sync: ["sync"] as const,
   settings: ["settings"] as const,
   config: ["config"] as const,
@@ -27,6 +28,7 @@ export const useBucketEntries = (id: number, enabled: boolean) =>
   useQuery({ queryKey: keys.bucketEntries(id), queryFn: () => api.bucketEntries(id), enabled })
 export const useAdopters = () => useQuery({ queryKey: keys.adopters, queryFn: api.adopters })
 export const useClients = () => useQuery({ queryKey: keys.clients, queryFn: api.clients, refetchInterval: 30_000 })
+export const useAuth = () => useQuery({ queryKey: keys.auth, queryFn: api.auth, staleTime: Infinity, retry: 2 })
 export const useInfo = () => useQuery({ queryKey: keys.info, queryFn: api.info, staleTime: Infinity })
 export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: api.settings })
 export const useConfig = (enabled = true) => useQuery({ queryKey: keys.config, queryFn: api.config, enabled })

@@ -35,8 +35,9 @@ The screenshot script needs [Playwright](https://playwright.dev) with Chromium (
 
 | Folder | What it does |
 |---|---|
-| `cmd/bookrr` | entry point: configuration, database, services, web server |
-| `internal/api` | REST API, webhook, static files |
+| `cmd/bookrr` | entry point: configuration, database, services, web server; `bookrr user` |
+| `internal/api` | REST API, webhook, static files, login and sessions |
+| `internal/auth` | password hashes (PBKDF2) and the limit on wrong passwords |
 | `internal/app` | starts and restarts the background services when the configuration changes |
 | `internal/config` | environment variables and options of the Settings |
 | `internal/store` | SQLite database (modernc.org/sqlite, pure Go, no CGO) and its migrations |

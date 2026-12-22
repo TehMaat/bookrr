@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Archive } from "lucide-react"
 
+import { AccessForm } from "@/components/access-form"
 import { ConfigForm } from "@/components/config-form"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -78,6 +79,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 {g.label}
               </TabsTrigger>
             ))}
+            <TabsTrigger value="access">{t("Access")}</TabsTrigger>
           </TabsList>
           <TabsContent value="archive" className="pt-2">
             <form
@@ -130,6 +132,9 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               <ConfigForm group={g.group} open={open} />
             </TabsContent>
           ))}
+          <TabsContent value="access" className="pt-2">
+            <AccessForm open={open} />
+          </TabsContent>
         </Tabs>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

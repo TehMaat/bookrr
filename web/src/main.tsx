@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 import App from "@/App"
+import { AuthGate } from "@/components/auth-gate"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ThemeProvider } from "@/lib/theme"
@@ -18,7 +19,9 @@ createRoot(document.getElementById("root")!).render(
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <App />
+          <AuthGate>
+            <App />
+          </AuthGate>
           <Toaster richColors position="bottom-right" />
         </TooltipProvider>
       </QueryClientProvider>

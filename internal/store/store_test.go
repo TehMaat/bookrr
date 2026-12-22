@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -363,7 +364,8 @@ func TestMigrateDropsMissingAndPlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	last := len(migrations) - 1
+	// The database as it was just before the migration of issue #111.
+	last := slices.IndexFunc(migrations, func(m string) bool { return strings.Contains(m, "DROP TABLE IF EXISTS plan_merges") })
 	for _, m := range migrations[:last] {
 		if _, err := db.Exec(m); err != nil {
 			t.Fatal(err)

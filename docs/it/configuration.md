@@ -2,7 +2,7 @@
 
 [Documentazione](README.md) · [English](../en/configuration.md)
 
-Quasi tutte le opzioni si impostano da **Impostazioni** nell'interfaccia e si applicano subito, senza riavviare; ogni scheda ha un pulsante **Test** per verificare indirizzo e chiave prima di salvare. Un'opzione impostata come variabile d'ambiente (vedi [`docker-compose.yml`](../../docker-compose.yml)) **ha la precedenza**: in Settings compare bloccata. Indirizzo, cartella dati, login e token del webhook sono solo variabili d'ambiente.
+Quasi tutte le opzioni si impostano da **Impostazioni** nell'interfaccia e si applicano subito, senza riavviare; ogni scheda ha un pulsante **Test** per verificare indirizzo e chiave prima di salvare. Un'opzione impostata come variabile d'ambiente (vedi [`docker-compose.yml`](../../docker-compose.yml)) **ha la precedenza**: in Settings compare bloccata. Indirizzo, cartella dati e token del webhook sono solo variabili d'ambiente; il login si imposta in **Impostazioni → Accesso**, da riga di comando o con l'ambiente (vedi [Login](#login)).
 
 | Variabile | Default | Descrizione |
 |---|---|---|
@@ -17,7 +17,8 @@ Quasi tutte le opzioni si impostano da **Impostazioni** nell'interfaccia e si ap
 | `BOOKRR_LOG_RETENTION` | `30d` | Per quanti giorni tenere i file di log (minimo `1d`, `0` = per sempre). |
 | `BOOKRR_LOG_MAX_SIZE` | `50MB` | Dimensione massima di un file di log; oltre, il giorno prosegue in un file nuovo (minimo `1MB`, `0` = senza limite). |
 | `BOOKRR_LOG_LEVEL` | `info` | Livello minimo scritto: `debug`, `info`, `warn` o `error`. |
-| `BOOKRR_AUTH_USER` / `BOOKRR_AUTH_PASSWORD` | — | *Solo ambiente.* Se impostati, interfaccia e API chiedono il login (HTTP Basic). |
+| `BOOKRR_AUTH_USER` / `BOOKRR_AUTH_PASSWORD` | — | Il login, impostato qui invece che nell'interfaccia (vedi [Login](#login)): ha la precedenza su quello salvato. |
+| `BOOKRR_AUTH_PASSWORD_HASH` | — | Al posto di `BOOKRR_AUTH_PASSWORD`: l'hash della password, fatto con `bookrr user hash`, così il compose non contiene la password. In `docker-compose.yml` scrivi ogni `$` dell'hash come `$$`. |
 | `BOOKRR_WEBHOOK_TOKEN` | — | *Solo ambiente.* Se impostato, il webhook richiede il token (`?token=…`, header `X-Bookrr-Token` o `Authorization: Bearer …`). |
 | `BOOKRR_LISTEN` | `:8080` | *Solo ambiente.* Indirizzo di ascolto. |
 | `BOOKRR_DATA_DIR` | `/data` | *Solo ambiente.* Cartella del database e dei log. |
@@ -26,7 +27,27 @@ Quasi tutte le opzioni si impostano da **Impostazioni** nell'interfaccia e si ap
 Da bookrr 1.0 queste variabili **non servono più**, perché i film mancanti e il piano release sono passati a [Wayfinderr](missing.md): `BOOKRR_TMDB_API_KEY`, `BOOKRR_MDBLIST_API_KEY`, `BOOKRR_MISSING_CHECK_AT`, `BOOKRR_PROWLARR_URL`, `BOOKRR_PROWLARR_API_KEY`, `BOOKRR_PROWLARR_RECHECK`. Se una è ancora impostata, bookrr la ignora e all'avvio scrive un avviso nei log: toglila.
 
 > [!WARNING]
-> Le password dei client qBittorrent e le chiavi dei bucket S3 e dei servizi sono salvate in chiaro nel database in `./data`: proteggi quella cartella. Se bookrr è raggiungibile da fuori della tua rete, imposta un login e un token per il webhook.
+> Le password dei client qBittorrent e le chiavi dei bucket S3 e dei servizi sono salvate in chiaro nel database in `./data`: proteggi quella cartella. Se bookrr è raggiungibile da fuori della tua rete, imposta un [login](#login) e un token per il webhook.
+
+## Login
+
+Senza login, chi raggiunge bookrr può usarlo. Per attivarlo apri **Impostazioni → Accesso**, scegli un nome utente e una password (almeno 8 caratteri) e premi **Attiva il login**: questo browser resta dentro, gli altri vedono la pagina di login. Dalla stessa scheda cambi utente o password (con quella attuale: le altre sessioni si chiudono) o disattivi il login. **Esci** c'è anche in fondo alla barra laterale.
+
+| | |
+|---|---|
+| ![La pagina di login](../img/screenshot/it/login-light.png) | ![Impostazioni → Accesso](../img/screenshot/it/access-light.png) |
+
+Da riga di comando, anche mentre bookrr è acceso:
+
+```bash
+docker exec -it bookrr bookrr user set admin
+```
+
+chiede la password due volte; `bookrr user set admin --password-stdin` la legge dallo standard input, per gli script. `bookrr user` dice se il login è attivo, e `bookrr user reset` lo toglie: è la strada per rientrare **se perdi la password**.
+
+La password è salvata come hash (PBKDF2-SHA256), mai in chiaro. Una sessione dura 30 giorni dall'ultima volta che si usa. Dopo 5 password sbagliate dallo stesso indirizzo, quell'indirizzo aspetta prima di riprovare, sempre di più a ogni nuovo errore; i tentativi falliti sono nei [log](logs.md).
+
+Impostato nell'ambiente (`BOOKRR_AUTH_USER` con `BOOKRR_AUTH_PASSWORD`, o con `BOOKRR_AUTH_PASSWORD_HASH` fatto da `bookrr user hash`), il login ha la precedenza su quello salvato e la scheda Accesso lo mostra bloccato. Script e programmi raggiungono l'[API](api.md) con lo stesso utente e la stessa password, in HTTP Basic.
 
 ## Protezioni
 

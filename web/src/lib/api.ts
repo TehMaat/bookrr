@@ -282,6 +282,20 @@ export type Releases = {
   notOnTracker: { hash: string; name: string; tracker: string }[]
 }
 
+/** The login (#119): whether one is set and whether this browser is in. */
+export type AuthInfo = {
+  enabled: boolean
+  /** "env" (environment variables), "app" (saved) or "" (none); only for who is logged in. */
+  source: "" | "env" | "app"
+  loggedIn: boolean
+  username?: string
+  /** Logged in with a session of this browser, that "Log out" closes. */
+  session: boolean
+}
+
+/** Fired when the server answers 401: the session ended, the login page is shown again. */
+export const LOGGED_OUT = "bookrr:logged-out"
+
 export type Info = {
   version: string
   releaseTag: string
@@ -554,6 +568,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     headers: body !== undefined && !form ? { "Content-Type": text ? "text/plain" : "application/json" } : undefined,
     body: body !== undefined ? (text || form ? (body as string | FormData) : JSON.stringify(body)) : undefined,
   })
+  if (res.status === 401 && !path.startsWith("/api/auth")) window.dispatchEvent(new Event(LOGGED_OUT))
   if (!res.ok) {
     let msg = `HTTP ${res.status}`
     let data: unknown
@@ -573,6 +588,13 @@ const enc = encodeURIComponent
 
 export const api = {
   info: () => request<Info>("GET", "/api/info"),
+
+  auth: () => request<AuthInfo>("GET", "/api/auth"),
+  login: (username: string, password: string) => request<AuthInfo>("POST", "/api/auth/login", { username, password }),
+  logout: () => request<void>("POST", "/api/auth/logout"),
+  /** Sets the login, or changes user and password (currentPassword then needed). */
+  setUser: (u: { username: string; password: string; currentPassword?: string }) => request<AuthInfo>("PUT", "/api/auth/user", u),
+  removeUser: (currentPassword: string) => request<void>("DELETE", "/api/auth/user", { currentPassword }),
 
   torrents: () => request<Torrent[]>("GET", "/api/torrents"),
   createTorrent: (t: TorrentInput) => request<Torrent>("POST", "/api/torrents", t),
