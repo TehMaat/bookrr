@@ -138,3 +138,9 @@ export function resolutionShort(resolution: string) {
       return resolution
   }
 }
+
+/** Whether two addresses are the same, as the server compares them: a saved password or key goes only to its own address. */
+export function sameAddress(a: string, b: string): boolean {
+  const norm = (s: string) => s.trim().replace(/\/+$/, "").toLowerCase()
+  return norm(a) === norm(b)
+}

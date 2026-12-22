@@ -93,7 +93,7 @@ func TestTestConfig(t *testing.T) {
 	}))
 	defer radarr.Close()
 	st, h := newServer(t)
-	if err := st.SaveConfigValues(t.Context(), map[string]string{"BOOKRR_RADARR_API_KEY": "good"}); err != nil {
+	if err := st.SaveConfigValues(t.Context(), map[string]string{"BOOKRR_RADARR_URL": radarr.URL, "BOOKRR_RADARR_API_KEY": "good"}); err != nil {
 		t.Fatal(err)
 	}
 	var res struct {
@@ -101,8 +101,8 @@ func TestTestConfig(t *testing.T) {
 		Message string `json:"message"`
 		Error   string `json:"error"`
 	}
-	// The saved key, with the address being typed.
-	body := map[string]any{"service": "radarr", "values": map[string]any{"BOOKRR_RADARR_URL": radarr.URL, "BOOKRR_RADARR_API_KEY": nil}}
+	// The saved key, with its address (typed again, with a slash at the end).
+	body := map[string]any{"service": "radarr", "values": map[string]any{"BOOKRR_RADARR_URL": radarr.URL + "/", "BOOKRR_RADARR_API_KEY": nil}}
 	if code := call(t, h, "POST", "/api/config/test", body, &res); code != 200 || !res.OK || res.Message != "Connected to Radarr 5.14.0" {
 		t.Fatalf("%d %+v", code, res)
 	}

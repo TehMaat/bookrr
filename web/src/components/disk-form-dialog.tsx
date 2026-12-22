@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { api, type Disk, type DiskInput, type S3Input } from "@/lib/api"
-import { formatBytes, parseBytes } from "@/lib/format"
+import { formatBytes, parseBytes, sameAddress } from "@/lib/format"
 import { useAction, useScanDisk } from "@/lib/queries"
 import { t } from "@/lib/i18n"
 
@@ -80,8 +80,12 @@ export function DiskFormDialog({
   const setB = (k: keyof BucketForm) => (e: React.ChangeEvent<HTMLInputElement>) => setBucket((b) => ({ ...b, [k]: e.target.value }))
 
   const withBucket = form.kind === "Cloud" && linked
+  const endpoint = bucket.provider === "scaleway" ? scalewayEndpoint(bucket.region) : bucket.endpoint
+  // The saved secret key goes only to the saved endpoint: a new one needs it typed again.
+  const withScheme = (e: string) => (e.trim() && !e.includes("://") ? `https://${e.trim()}` : e)
+  const keepsSecret = !!disk?.s3?.hasSecret && sameAddress(withScheme(endpoint), disk.s3.endpoint)
   const s3Payload = (): S3Input => ({
-    endpoint: bucket.provider === "scaleway" ? scalewayEndpoint(bucket.region) : bucket.endpoint,
+    endpoint,
     region: bucket.region,
     bucket: bucket.bucket,
     prefix: bucket.prefix,
@@ -160,7 +164,7 @@ export function DiskFormDialog({
                     <Cloud className="size-4" /> {t("Link an S3 bucket (read-only)")}
                   </Label>
                 </div>
-                {linked && <BucketFields bucket={bucket} setBucket={setBucket} setB={setB} secret={secret} setSecret={setSecret} hasSecret={!!disk?.s3?.hasSecret} />}
+                {linked && <BucketFields bucket={bucket} setBucket={setBucket} setB={setB} secret={secret} setSecret={setSecret} hasSecret={keepsSecret} />}
                 {linked && (
                   <Button type="button" variant="outline" size="sm" className="w-fit" onClick={test} disabled={testing || !bucket.bucket}>
                     {testing ? "Testing…" : t("Test connection")}
