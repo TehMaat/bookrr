@@ -31,7 +31,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOARM=${TARGETVARIANT#v} \
  && mkdir -p /out/data
 
 # No RUN steps here: the runtime image needs no emulation to build for any arch.
-FROM mirror.gcr.io/library/alpine:3.24
+FROM mirror.gcr.io/library/alpine:3.25
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /out/bookrr /usr/local/bin/bookrr
 COPY --from=build /out/data /data
