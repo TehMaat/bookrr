@@ -32,6 +32,7 @@ func (f *scrobFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		Name   string `json:"name"`
 		TmdbID int64  `json:"tmdb_id"`
 		Type   string `json:"media_type"`
+		Season *int   `json:"season_number"`
 	}
 	json.NewDecoder(r.Body).Decode(&in)
 	// "", "7", "7/items", "7/items/12"
@@ -58,7 +59,7 @@ func (f *scrobFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		answer(200, map[string]any{"id": list, "name": f.names[list], "items": items})
 	case len(parts) == 2:
 		f.next++
-		item := map[string]any{"id": f.next, "media": map[string]any{"tmdb_id": in.TmdbID, "type": in.Type, "title": "TMDB " + strconv.FormatInt(in.TmdbID, 10)}}
+		item := map[string]any{"id": f.next, "media": map[string]any{"tmdb_id": in.TmdbID, "type": in.Type, "season_number": in.Season, "title": "TMDB " + strconv.FormatInt(in.TmdbID, 10)}}
 		f.items[list] = append(f.items[list], item)
 		answer(201, item)
 	default:

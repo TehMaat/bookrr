@@ -85,7 +85,7 @@ for (lang of langs) {
     height: 1740,
     act: async (p) => {
       await p.getByRole("button", { name: tx("Settings") }).click()
-      await p.getByRole("tab", { name: tx("Film lists") }).click()
+      await p.getByRole("tab", { name: tx("Archived lists") }).click()
       const yamtrack = p.getByRole("region", { name: "Yamtrack" })
       await yamtrack.getByRole("button", { name: tx("Preview") }).click()
       await yamtrack.getByRole("button", { name: tx("Create the list and start") }).waitFor()

@@ -8,7 +8,7 @@ import (
 	"github.com/tehmaat/bookrr/internal/filmlist"
 )
 
-// The lists of the archived films in other programs (issue #122).
+// The lists of the archived films and seasons in other programs (issues #122 and #124).
 
 func (s *Server) filmLists(w http.ResponseWriter, r *http.Request) {
 	out := []filmlist.Status{}
@@ -50,15 +50,23 @@ func (s *Server) previewFilmList(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, p)
 }
 
-// syncFilmList confirms the list, the first time, and starts a round.
+// syncFilmList confirms the list, the first time, and starts a round. A list
+// confirmed when it was of films alone gets the seasons too with
+// {"seasons": true}.
 func (s *Server) syncFilmList(w http.ResponseWriter, r *http.Request) {
 	k := s.filmList(w, r)
 	if k == nil {
 		return
 	}
+	var in struct {
+		Seasons bool `json:"seasons"`
+	}
+	if r.ContentLength != 0 && !decode(w, r, &in) {
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), time.Minute)
 	defer cancel()
-	if err := k.Confirm(ctx); err != nil {
+	if err := k.Confirm(ctx, in.Seasons); err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())
 		return
 	}

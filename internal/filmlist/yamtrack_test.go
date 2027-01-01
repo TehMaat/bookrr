@@ -16,9 +16,14 @@ import (
 
 type fakeMedia struct {
 	source, kind, id string
+	season           int // -1 for what is not a season
 }
 
-func film(id int64) fakeMedia { return fakeMedia{"tmdb", "movie", strconv.FormatInt(id, 10)} }
+func film(id int64) fakeMedia { return fakeMedia{"tmdb", "movie", strconv.FormatInt(id, 10), -1} }
+
+func season(id int64, n int) fakeMedia {
+	return fakeMedia{"tmdb", "season", strconv.FormatInt(id, 10), n}
+}
 
 type fakeYamList struct {
 	name, owner string
@@ -74,7 +79,11 @@ func (f *fakeYamtrack) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		answer(200, map[string]any{"pagination": map[string]any{"total": len(all), "limit": limit, "offset": offset}, "results": part})
 	}
 	media := func(m fakeMedia) any {
-		return map[string]any{"item": map[string]any{"media_id": m.id, "source": m.source, "media_type": m.kind, "title": "Title " + m.id}}
+		item := map[string]any{"media_id": m.id, "source": m.source, "media_type": m.kind, "title": "Title " + m.id, "season_number": nil}
+		if m.season >= 0 {
+			item["season_number"] = m.season
+		}
+		return map[string]any{"item": item}
 	}
 	list := func(id string) *fakeYamList {
 		if n, _ := strconv.Atoi(id); n > 0 && n <= len(f.lists) && f.lists[n-1] != nil {
@@ -91,6 +100,7 @@ func (f *fakeYamtrack) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		Source  string `json:"source"`
 		MediaID string `json:"media_id"`
 		Status  *int   `json:"status"`
+		Season  *int   `json:"season_number"`
 	}
 	json.NewDecoder(r.Body).Decode(&body)
 	parts := strings.Split(strings.Trim(path, "/"), "/")
@@ -116,14 +126,19 @@ func (f *fakeYamtrack) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			page(all)
 		}
-	case path == "media/movie/" && r.Method == http.MethodGet:
+	case (path == "media/movie/" || path == "media/season/") && r.Method == http.MethodGet:
 		all := []any{}
 		for m := range f.tracked {
-			all = append(all, media(m))
+			if m.kind == parts[1] {
+				all = append(all, media(m))
+			}
 		}
 		page(all)
-	case path == "media/movie/" && r.Method == http.MethodPost:
-		m := fakeMedia{body.Source, "movie", body.MediaID}
+	case (path == "media/movie/" || path == "media/season/") && r.Method == http.MethodPost:
+		m := fakeMedia{body.Source, parts[1], body.MediaID, -1}
+		if body.Season != nil {
+			m.season = *body.Season
+		}
 		id, _ := strconv.ParseInt(body.MediaID, 10, 64)
 		if _, ok := f.tracked[m]; ok {
 			no(409, "Conflict. Title is already tracked.")
@@ -133,9 +148,14 @@ func (f *fakeYamtrack) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			f.known[m], f.tracked[m] = true, *body.Status
 			answer(201, media(m))
 		}
-	case len(parts) == 6 && parts[0] == "media" && parts[4] == "lists":
-		m := fakeMedia{parts[2], parts[1], parts[3]}
-		l := list(parts[5])
+	case parts[0] == "media" && len(parts) >= 6 && parts[len(parts)-2] == "lists":
+		// media/movie/tmdb/1/lists/2, or media/tv/tmdb/1/3/lists/2 for a season
+		m := fakeMedia{parts[2], parts[1], parts[3], -1}
+		if len(parts) == 7 && parts[1] == "tv" {
+			m.kind = "season"
+			m.season, _ = strconv.Atoi(parts[4])
+		}
+		l := list(parts[len(parts)-1])
 		switch {
 		case l == nil:
 		case r.Method == http.MethodPut && !f.known[m]:
@@ -163,7 +183,9 @@ func (f *fakeYamtrack) has(t *testing.T, what string, list int, want ...fakeMedi
 	defer f.mu.Unlock()
 	f.writes = nil
 	got := slices.Clone(f.lists[list-1].items)
-	by := func(a, b fakeMedia) int { return strings.Compare(a.id+a.kind, b.id+b.kind) }
+	by := func(a, b fakeMedia) int {
+		return strings.Compare(fmt.Sprint(a.id, a.kind, a.season), fmt.Sprint(b.id, b.kind, b.season))
+	}
 	slices.SortFunc(got, by)
 	slices.SortFunc(want, by)
 	if !slices.Equal(got, want) {
@@ -200,15 +222,15 @@ func TestYamtrack(t *testing.T) {
 	}
 
 	// The film it does not know is skipped, and nothing is tracked.
-	if err := k.Confirm(ctx); err != nil {
+	if err := k.Confirm(ctx, false); err != nil {
 		t.Fatal(err)
 	}
 	round(t, k)
 	f.has(t, "first round", 2, film(900001), film(900002))
 	f.has(t, "the list of someone else", 1)
 	st, err := k.Status(ctx)
-	if err != nil || st.Films != 2 || len(st.State.Refused) != 0 || len(st.State.Unknown) != 1 || st.State.Unknown[0].TmdbID != 900003 ||
-		st.State.LastResult != "2 films in the list, 2 added, 1 skipped" {
+	if err != nil || st.Titles != 2 || len(st.State.Refused) != 0 || len(st.State.Unknown) != 1 || st.State.Unknown[0].TmdbID != 900003 ||
+		st.State.LastResult != "in the list: 2, 2 added, 1 skipped" {
 		t.Fatalf("status %+v %v", st, err)
 	}
 	if len(f.tracked) != 1 {
@@ -216,7 +238,7 @@ func TestYamtrack(t *testing.T) {
 	}
 
 	// Put there by hand: a film and a series with the same number.
-	series := fakeMedia{"tmdb", "tv", "900001"}
+	series := fakeMedia{"tmdb", "tv", "900001", -1}
 	f.mu.Lock()
 	f.lists[1].items = append(f.lists[1].items, film(900010), series)
 	f.mu.Unlock()
@@ -253,14 +275,42 @@ func TestYamtrack(t *testing.T) {
 
 	// The list deleted while a film is added: not a film refused either.
 	y := NewYamtrack(f.URL, key, true)
-	for _, err := range []error{y.Add(ctx, "9", 900001), y.Remove(ctx, "9", Item{TmdbID: 900001})} {
+	for _, err := range []error{y.Add(ctx, "9", store.Film(900001)), y.Remove(ctx, "9", Item{Title: store.Film(900001)})} {
 		if code, _ := status(err); code != 404 {
 			t.Fatalf("no list: %v", err)
 		}
 	}
-	if err := y.Remove(ctx, "2", Item{TmdbID: 900099}); err != nil {
+	if err := y.Remove(ctx, "2", Item{Title: store.Film(900099)}); err != nil {
 		t.Fatalf("already gone: %v", err)
 	}
+}
+
+func TestYamtrackSeasons(t *testing.T) {
+	ctx := t.Context()
+	s, f := newStore(t), newYamtrack(t)
+	f.known[season(900001, 1)], f.tracked[season(900001, 1)] = true, completed
+	archive(t, s, "film", 900001) // the number of the series too
+	archiveNamed(t, s, "pack", "Harbor.Lights.S01-S02", 900001)
+	k := yamKeeper(s, f, false)
+	p, err := k.Preview(ctx)
+	if err != nil || len(p.Add) != 1 || p.Add[0].Season != 1 || len(p.Untracked) != 2 {
+		t.Fatalf("preview %+v %v", p, err)
+	}
+	if err := k.Confirm(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	round(t, k)
+	f.has(t, "only the one it knows", 1, season(900001, 1))
+
+	k = yamKeeper(s, f, true)
+	round(t, k)
+	f.has(t, "planning", 1, film(900001), season(900001, 1), season(900001, 2))
+	if f.tracked[season(900001, 1)] != completed || len(f.tracked) != 3 || f.tracked[season(900001, 2)] != 0 {
+		t.Fatalf("tracked %v", f.tracked)
+	}
+	unarchive(t, s, "pack")
+	round(t, k)
+	f.has(t, "no longer archived", 1, film(900001))
 }
 
 // Yamtrack gives its lists and their films in pages.

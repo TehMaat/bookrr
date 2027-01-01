@@ -290,6 +290,13 @@ func parsePack(s string, mark func([]int)) pack {
 	return p
 }
 
+// Seasons reads from the name of a torrent the whole seasons it has ("S02",
+// "S01-S03"), and whether it is of one or a few episodes instead.
+func Seasons(name string) (seasons []int, episode bool) {
+	p := parsePack(strings.ToLower(strings.TrimSpace(name)), func([]int) {})
+	return p.seasons, p.episode
+}
+
 // sameRelease reports whether a file name and a tracker title describe the
 // same release: same title, season, year, resolution, source, HDR and
 // video codec, the file's audio and languages all in the title, and the

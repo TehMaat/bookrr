@@ -96,8 +96,8 @@ func status(err error) (int, string) {
 	return 0, ""
 }
 
-// refused reports whether a status is about the film sent, e.g. a TMDB id
-// that does not exist: the other films can go on.
+// refused reports whether a status is about the title sent, e.g. a TMDB id
+// that does not exist: the other titles can go on.
 func refused(code int) bool {
 	return code >= 400 && code <= http.StatusInternalServerError && code != http.StatusTooManyRequests && code != http.StatusRequestTimeout
 }

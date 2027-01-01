@@ -350,7 +350,7 @@ export type ConfigValues = Record<string, string | null>
 /** Services whose connection can be tried from the settings. */
 export type ConfigService = "unit3d" | "radarr" | "sonarr" | "scrob" | "yamtrack"
 
-/** The list of the archived films in a program (#122). */
+/** The list of the archived films and seasons in a program (#122, #124). */
 export type FilmList = {
   service: string
   /** The name of the program. */
@@ -359,8 +359,10 @@ export type FilmList = {
   list: string
   /** Confirmed: the list follows the archives. Before, nothing is sent. */
   active: boolean
-  /** Films bookrr put in the list. */
-  films: number
+  /** Films and seasons bookrr put in the list. */
+  titles: number
+  /** Archived seasons waiting for a new confirmation: the list was started with the films alone. */
+  newSeasons: number
   state: {
     running: boolean
     /** Changes of the round going on: made, and in all. */
@@ -369,32 +371,33 @@ export type FilmList = {
     lastRunAt: string | null
     lastResult: string
     lastError: string
-    /** Films the program did not take. */
-    refused: { tmdbId: number; name: string; error: string }[]
-    /** Films the program does not know, left out of the list. */
-    unknown: ArchivedFilm[]
+    /** Titles the program did not take. */
+    refused: { tmdbId: number; season: number; name: string; error: string }[]
+    /** Titles the program does not know, left out of the list. */
+    unknown: ArchivedTitle[]
   }
 }
 
-export type ArchivedFilm = { tmdbId: number; names: string[] }
+/** A film, with season -1, or a season of a series. */
+export type ArchivedTitle = { tmdbId: number; season: number; names: string[] }
 
 /** What a round would do now: reading it changes nothing. */
 export type FilmListPreview = {
   list: string
   /** False when confirming creates the list. */
   exists: boolean
-  add: ArchivedFilm[]
+  add: ArchivedTitle[]
   /**
-   * Films the user does not track in a program that lists only those it
+   * Titles the user does not track in a program that lists only those it
    * knows: with tracks they are added to it, otherwise skipped.
    */
-  untracked: ArchivedFilm[]
+  untracked: ArchivedTitle[]
   tracks: boolean
-  present: ArchivedFilm[]
-  remove: ArchivedFilm[]
-  /** Archived torrents left out; notFilm: known to be something else, nothing to put right. */
-  excluded: { hash: string; name: string; category: string; notFilm: boolean; reason: string }[]
-  /** Films of the list put there by someone else: never touched. */
+  present: ArchivedTitle[]
+  remove: ArchivedTitle[]
+  /** Archived torrents left out; fixable: typing the TMDB id puts it right. */
+  excluded: { hash: string; name: string; category: string; fixable: boolean; reason: string }[]
+  /** Films and seasons of the list put there by someone else: never touched. */
   others: number
 }
 
@@ -762,7 +765,9 @@ export const api = {
   filmLists: () => request<{ lists: FilmList[] }>("GET", "/api/film-lists"),
   previewFilmList: (service: string) => request<FilmListPreview>("GET", `/api/film-lists/${service}/preview`),
   /** Confirms the list, the first time, and brings it up to date now. */
-  syncFilmList: (service: string) => request<{ lists: FilmList[] }>("POST", `/api/film-lists/${service}/sync`),
+  /** Starts a list, or updates it; seasons adds them to one started with the films alone. */
+  syncFilmList: (service: string, seasons: boolean) =>
+    request<{ lists: FilmList[] }>("POST", `/api/film-lists/${service}/sync`, { seasons }),
   stopFilmList: (service: string) => request<{ lists: FilmList[] }>("DELETE", `/api/film-lists/${service}`),
 
   settings: () => request<Settings>("GET", "/api/settings"),

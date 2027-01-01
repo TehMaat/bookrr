@@ -14,7 +14,7 @@ The guides:
 | [Installation](installation.md) | Docker Compose, docker run, image tags and updates, build, without Docker |
 | [Configuration](configuration.md) | Settings and environment variables |
 | [Clients, duplicates and alerts](clients-and-alerts.md) | sync, duplicates, removed releases, moves and adoptions, adopters, removal webhook |
-| [Archives](archives.md) | disks and QR codes, SMART data, cloud archives on S3, reading a disk listing (with Radarr and Sonarr), archived films in Scrob and Yamtrack, CSV import |
+| [Archives](archives.md) | disks and QR codes, SMART data, cloud archives on S3, reading a disk listing (with Radarr and Sonarr), archived films and seasons in Scrob and Yamtrack, CSV import |
 | [Tracker](tracker.md) | hash lookup on UNIT3D, release history, archivable releases |
 | [Moved to Wayfinderr](missing.md) | missing seasons and films, Max resolution, release plan: since bookrr 1.0 in Wayfinderr |
 | [Logs](logs.md) | log files and the Logs page |

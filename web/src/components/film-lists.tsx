@@ -4,12 +4,12 @@ import { CircleCheck, CirclePause, Eye, ListVideo, LoaderCircle, RefreshCw, Squa
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { api, type ArchivedFilm, type FilmList, type FilmListPreview } from "@/lib/api"
+import { api, type ArchivedTitle, type FilmList, type FilmListPreview } from "@/lib/api"
 import { formatDate } from "@/lib/format"
 import { t, tn } from "@/lib/i18n"
 import { useAction, useFilmListPreview, useFilmLists } from "@/lib/queries"
 
-/** The lists of the archived films in the programs configured (#122): state, preview, start and stop. */
+/** The lists of the archived films and seasons in the programs configured (#122, #124): state, preview, start and stop. */
 export function FilmLists({ open }: { open: boolean }) {
   const lists = useFilmLists(open)
   if (lists.isLoading) return <Skeleton className="h-24 w-full" />
@@ -27,9 +27,10 @@ function ListCard({ list, open }: { list: FilmList; open: boolean }) {
     if (!open) setPreviewing(false)
   }, [open])
   const preview = useFilmListPreview(service, open && previewing)
-  const sync = useAction(() => api.syncFilmList(service))
+  const sync = useAction((seasons: boolean) => api.syncFilmList(service, seasons))
   const stop = useAction(() => api.stopFilmList(service), t("Stopped: what was sent stays in the list"))
-  const start = () => sync.mutate(undefined, { onSuccess: () => setPreviewing(false) })
+  const start = (seasons: boolean) => sync.mutate(seasons, { onSuccess: () => setPreviewing(false) })
+  const waiting = list.active && list.newSeasons > 0
   const StateIcon = state.running ? LoaderCircle : list.active ? CircleCheck : CirclePause
 
   return (
@@ -63,21 +64,32 @@ function ListCard({ list, open }: { list: FilmList; open: boolean }) {
           </AlertDescription>
         </Alert>
       )}
+      {waiting && (
+        <Alert>
+          <AlertDescription>
+            {tn(
+              list.newSeasons,
+              "{n} archived season is waiting: this list was started with the films alone. Open the preview to add it.",
+              "{n} archived seasons are waiting: this list was started with the films alone. Open the preview to add them."
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
       {state.refused.length > 0 && (
-        <Names title={tn(state.refused.length, "{n} film refused by {program}", "{n} films refused by {program}", { program: label })} open>
+        <Names title={tn(state.refused.length, "{n} title refused by {program}", "{n} titles refused by {program}", { program: label })} open>
           {state.refused.map((r) => (
-            <li key={r.tmdbId}>
-              {r.name} <Tmdb id={r.tmdbId} /> <span className="text-muted-foreground">· {r.error}</span>
+            <li key={`${r.tmdbId}/${r.season}`}>
+              {r.name} <Tmdb title={r} /> <span className="text-muted-foreground">· {r.error}</span>
             </li>
           ))}
         </Names>
       )}
       {state.unknown.length > 0 && (
-        <Films
-          title={tn(state.unknown.length, "{n} film skipped: {program} does not know it", "{n} films skipped: {program} does not know them", {
+        <Titles
+          title={tn(state.unknown.length, "{n} title skipped: {program} does not know it", "{n} titles skipped: {program} does not know them", {
             program: label,
           })}
-          films={state.unknown}
+          titles={state.unknown}
         />
       )}
 
@@ -106,8 +118,13 @@ function ListCard({ list, open }: { list: FilmList; open: boolean }) {
         >
           <Eye /> {preview.isFetching ? t("Comparing…") : t("Preview")}
         </Button>
+        {waiting && previewing && preview.data && !preview.isFetching && (
+          <Button type="button" size="sm" disabled={state.running || sync.isPending} onClick={() => start(true)}>
+            <ListVideo /> {t("Add the seasons too")}
+          </Button>
+        )}
         {list.active ? (
-          <Button type="button" size="sm" disabled={state.running || sync.isPending} onClick={start}>
+          <Button type="button" variant={waiting && previewing ? "outline" : "default"} size="sm" disabled={state.running || sync.isPending} onClick={() => start(false)}>
             <RefreshCw /> {t("Update now")}
           </Button>
         ) : (
@@ -115,7 +132,7 @@ function ListCard({ list, open }: { list: FilmList; open: boolean }) {
           previewing &&
           preview.data &&
           !preview.isFetching && (
-            <Button type="button" size="sm" disabled={sync.isPending} onClick={start}>
+            <Button type="button" size="sm" disabled={sync.isPending} onClick={() => start(true)}>
               <ListVideo /> {preview.data.exists ? t("Start") : t("Create the list and start")}
             </Button>
           )
@@ -147,8 +164,8 @@ function PreviewPanel({
     )
   }
   if (!data) return null
-  const toCheck = data.excluded.filter((e) => !e.notFilm)
-  const notFilms = data.excluded.filter((e) => e.notFilm)
+  const toCheck = data.excluded.filter((e) => e.fixable)
+  const others = data.excluded.filter((e) => !e.fixable)
   return (
     <div className="bg-muted/40 grid gap-2 rounded-md p-3">
       <p className="text-muted-foreground text-xs">
@@ -157,40 +174,40 @@ function PreviewPanel({
           ? t("The list “{list}” is already there.", { list: data.list })
           : t("The list “{list}” is not there yet: starting creates it.", { list: data.list })}
       </p>
-      <Films title={tn(data.add.length, "{n} film to add", "{n} films to add")} films={data.add} open />
+      <Titles title={tn(data.add.length, "{n} title to add", "{n} titles to add")} titles={data.add} open />
       {data.tracks ? (
-        <Films
+        <Titles
           title={tn(
             data.untracked.length,
-            "{n} film to add, putting it first among your films in {program} as “Planning”",
-            "{n} films to add, putting them first among your films in {program} as “Planning”",
+            "{n} title to add, putting it first among yours in {program} as “Planning”",
+            "{n} titles to add, putting them first among yours in {program} as “Planning”",
             { program }
           )}
-          films={data.untracked}
+          titles={data.untracked}
           open
         />
       ) : (
-        <Films
+        <Titles
           title={tn(
             data.untracked.length,
-            "{n} film not among yours in {program}: skipped",
-            "{n} films not among yours in {program}: skipped",
+            "{n} title not among yours in {program}: skipped",
+            "{n} titles not among yours in {program}: skipped",
             { program }
           )}
-          films={data.untracked}
+          titles={data.untracked}
           note={t(
-            "They enter when you add them to {program}, or with “{option}” turned on. A film it already knows enters anyway.",
-            { program, option: t("Add the missing films to Yamtrack") }
+            "They enter when you add them to {program}, or with “{option}” turned on. What it already knows enters anyway.",
+            { program, option: t("Add what is missing to Yamtrack") }
           )}
           open
         />
       )}
-      <Films title={tn(data.present.length, "{n} film already in the list", "{n} films already in the list")} films={data.present} />
-      <Films title={tn(data.remove.length, "{n} film to remove, no longer archived", "{n} films to remove, no longer archived")} films={data.remove} open />
+      <Titles title={tn(data.present.length, "{n} title already in the list", "{n} titles already in the list")} titles={data.present} />
+      <Titles title={tn(data.remove.length, "{n} title to remove, no longer archived", "{n} titles to remove, no longer archived")} titles={data.remove} open />
       {toCheck.length > 0 && (
         <Names title={tn(toCheck.length, "{n} archived torrent left out", "{n} archived torrents left out")} open>
           <li className="text-muted-foreground list-none">
-            {t("For a film, open the torrent and type its TMDB id: it enters the list.")}
+            {t("For a film or a season, open the torrent and type the TMDB id of the film or of the series: it enters the list.")}
           </li>
           {toCheck.map((e) => (
             <li key={e.hash}>
@@ -199,11 +216,11 @@ function PreviewPanel({
           ))}
         </Names>
       )}
-      {notFilms.length > 0 && (
-        <Names title={tn(notFilms.length, "{n} archived torrent that is not a film", "{n} archived torrents that are not films")}>
-          {notFilms.map((e) => (
+      {others.length > 0 && (
+        <Names title={tn(others.length, "{n} archived torrent that does not enter the list", "{n} archived torrents that do not enter the list")}>
+          {others.map((e) => (
             <li key={e.hash}>
-              {e.name} {e.category && <span className="text-muted-foreground">· {e.category}</span>}
+              {e.name} <span className="text-muted-foreground">· {[e.category, e.reason].filter(Boolean).join(" · ")}</span>
             </li>
           ))}
         </Names>
@@ -212,8 +229,8 @@ function PreviewPanel({
         <p className="text-muted-foreground text-xs">
           {tn(
             data.others,
-            "{n} film of the list was not put there by bookrr: it stays.",
-            "{n} films of the list were not put there by bookrr: they stay."
+            "{n} title of the list was not put there by bookrr: it stays.",
+            "{n} titles of the list were not put there by bookrr: they stay."
           )}
         </p>
       )}
@@ -222,14 +239,15 @@ function PreviewPanel({
   )
 }
 
-function Films({ title, films, note, open }: { title: string; films: ArchivedFilm[]; note?: string; open?: boolean }) {
-  if (films.length === 0) return null
+function Titles({ title, titles, note, open }: { title: string; titles: ArchivedTitle[]; note?: string; open?: boolean }) {
+  if (titles.length === 0) return null
   return (
     <Names title={title} open={open}>
       {note && <li className="text-muted-foreground list-none">{note}</li>}
-      {films.map((f) => (
-        <li key={f.tmdbId}>
-          {f.names[0]} <Tmdb id={f.tmdbId} />
+      {titles.map((f) => (
+        <li key={`${f.tmdbId}/${f.season}`}>
+          {f.names[0]} {f.season >= 0 && <span className="text-muted-foreground">· {t("season {n}", { n: f.season })} </span>}
+          <Tmdb title={f} />
           {f.names.length > 1 && <span className="text-muted-foreground"> · {t("{n} copies", { n: f.names.length })}</span>}
         </li>
       ))}
@@ -247,15 +265,15 @@ function Names({ title, open, children }: { title: string; open?: boolean; child
   )
 }
 
-function Tmdb({ id }: { id: number }) {
+function Tmdb({ title: { tmdbId, season } }: { title: { tmdbId: number; season: number } }) {
   return (
     <a
-      href={`https://www.themoviedb.org/movie/${id}`}
+      href={`https://www.themoviedb.org/${season >= 0 ? `tv/${tmdbId}/season/${season}` : `movie/${tmdbId}`}`}
       target="_blank"
       rel="noreferrer"
       className="text-primary underline-offset-2 hover:underline"
     >
-      TMDB {id}
+      TMDB {tmdbId}
     </a>
   )
 }

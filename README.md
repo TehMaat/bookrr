@@ -29,7 +29,7 @@ The inventory of your torrents: **where they are** (on which qBittorrent client,
 - 🔔 **Removed releases**: when a torrent tagged `Personal Release` disappears from every client, bookrr asks **where you moved it** (disk, adopter, deleted, other). Also through a webhook.
 - 💽 **Offline archives**: disks with serial number, model, capacity and location, **SMART data** pasted from `smartctl` or CrystalDiskInfo, and a **QR code** to stick on each disk that opens its list of torrents. Paste the **listing of a disk** (`ls`, `find`, `dir`, `Get-ChildItem`): bookrr finds the torrents on it, checks the sizes, and removes them from the right client and from **Radarr** and **Sonarr**.
 - ☁️ **Cloud archives on S3** (Scaleway and compatible services), **read-only**: bookrr recognizes by itself what you moved to the bucket.
-- 🎬 **Archived films in [Scrob](https://github.com/ellite/scrob) and [Yamtrack](https://github.com/FuzzyGrim/Yamtrack)**: a list with the films you have on your disks, kept up to date by itself. First you see the preview, and nothing is sent until you confirm.
+- 🎬 **Archived films and seasons in [Scrob](https://github.com/ellite/scrob) and [Yamtrack](https://github.com/FuzzyGrim/Yamtrack)**: a list with the films and the single seasons you have on your disks, kept up to date by itself. First you see the preview, and nothing is sent until you confirm.
 - 🤝 **Adopters**: the people who adopted your releases and keep seeding them.
 - 📥 **CSV/Excel import** of the torrents already archived.
 - 🚀 **Release history** from the UNIT3D tracker (anonymous uploads included) with seeders and completions, linked to the torrents in bookrr; the **hash** of the torrents added without one is found on the tracker.
@@ -79,7 +79,7 @@ Everything is saved in `./data`. Other ways to install, image tags and updates: 
 | [Installation](docs/en/installation.md) | Docker Compose, docker run, image tags and updates, build, without Docker |
 | [Configuration](docs/en/configuration.md) | Settings and environment variables |
 | [Clients, duplicates and alerts](docs/en/clients-and-alerts.md) | sync, removed releases, moves and adoptions, removal webhook |
-| [Archives](docs/en/archives.md) | disks and QR codes, SMART data, S3 buckets, disk listing with Radarr and Sonarr, archived films in Scrob and Yamtrack, CSV import |
+| [Archives](docs/en/archives.md) | disks and QR codes, SMART data, S3 buckets, disk listing with Radarr and Sonarr, archived films and seasons in Scrob and Yamtrack, CSV import |
 | [Tracker](docs/en/tracker.md) | hash lookup, release history, archivable releases |
 | [Moved to Wayfinderr](docs/en/missing.md) | missing seasons and films, Max resolution, release plan |
 | [Logs](docs/en/logs.md) | log files and the Logs page |

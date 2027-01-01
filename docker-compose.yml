@@ -51,8 +51,8 @@ services:
       # BOOKRR_SONARR_LINK_URL: http://192.168.1.10:8989
       # BOOKRR_SONARR_URL: http://sonarr:8989
       # BOOKRR_SONARR_API_KEY: your-sonarr-api-key
-      # Scrob and Yamtrack: your archived films in a list, once confirmed in
-      # Settings, Film lists
+      # Scrob and Yamtrack: your archived films and seasons in a list, once
+      # confirmed in Settings, Archived lists
       # BOOKRR_SCROB_URL: http://scrob:7330
       # BOOKRR_SCROB_API_KEY: your-scrob-api-key
       # Yamtrack needs API_ENABLED=True; PLANNING adds the films it lacks

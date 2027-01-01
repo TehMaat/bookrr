@@ -105,7 +105,7 @@ func main() {
 		"sonarr":  httptest.NewServer(http.HandlerFunc(serveSonarr)),
 		"scrob":   httptest.NewServer(newScrob()),
 		// Not every archived film: the others are skipped.
-		"yamtrack": httptest.NewServer(newYamtrack("9031")),
+		"yamtrack": httptest.NewServer(newYamtrack("9031", "8001/2")),
 	}
 
 	for k, v := range map[string]string{
@@ -245,7 +245,7 @@ ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_
 			"tags": []string{"Personal Release"}, "archive": map[string]any{"diskId": t.disk, "path": t.path}})
 	}
 
-	// Never uploaded: its film is typed by hand, for the film lists.
+	// Never uploaded: its film is typed by hand, for the archived lists.
 	call("PATCH", "/api/torrents/"+hashOf("Moonlit.Ferry.2017.1080p.BluRay.x264.DTS.ITA.ENG-NOVA"), map[string]any{"tmdbId": 9061})
 
 	call("POST", "/api/sync", nil)

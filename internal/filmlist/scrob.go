@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+
+	"github.com/tehmaat/bookrr/internal/store"
 )
 
 // Scrob talks to Scrob (https://github.com/ellite/scrob). Its API is under
@@ -59,6 +61,7 @@ func (c *Scrob) Items(ctx context.Context, list string) ([]Item, error) {
 				TmdbID *int64 `json:"tmdb_id"`
 				Type   string `json:"type"`
 				Title  string `json:"title"`
+				Season *int   `json:"season_number"` // of a series: none for all of it
 			} `json:"media"`
 		} `json:"items"`
 	}
@@ -67,16 +70,28 @@ func (c *Scrob) Items(ctx context.Context, list string) ([]Item, error) {
 	}
 	out := []Item{}
 	for _, i := range res.Items {
-		// Films and series have ids of their own: the same number is another title.
-		if i.Media.Type == "movie" && i.Media.TmdbID != nil {
-			out = append(out, Item{ID: strconv.FormatInt(i.ID, 10), TmdbID: *i.Media.TmdbID, Title: i.Media.Title})
+		if i.Media.TmdbID == nil {
+			continue
 		}
+		t := store.Film(*i.Media.TmdbID)
+		switch {
+		case i.Media.Type == "movie":
+		case i.Media.Type == "series" && i.Media.Season != nil:
+			t.Season = *i.Media.Season
+		default:
+			continue
+		}
+		out = append(out, Item{ID: strconv.FormatInt(i.ID, 10), Title: t, Name: i.Media.Title})
 	}
 	return out, nil
 }
 
-func (c *Scrob) Add(ctx context.Context, list string, tmdbID int64) error {
-	err := c.do(ctx, http.MethodPost, "/lists/"+list+"/items", map[string]any{"tmdb_id": tmdbID, "media_type": "movie"}, nil)
+func (c *Scrob) Add(ctx context.Context, list string, t store.Title) error {
+	body := map[string]any{"tmdb_id": t.TmdbID, "media_type": "movie"}
+	if !t.IsFilm() {
+		body["media_type"], body["season_number"] = "series", t.Season
+	}
+	err := c.do(ctx, http.MethodPost, "/lists/"+list+"/items", body, nil)
 	switch code, _ := status(err); {
 	case code == http.StatusConflict:
 		return ErrPresent
