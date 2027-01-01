@@ -204,6 +204,15 @@ func (s *Server) testConfig(w http.ResponseWriter, r *http.Request) {
 		if _, err = filmlist.NewScrob(url, key).Lists(ctx); err == nil {
 			msg = "Connected to Scrob"
 		}
+	case "yamtrack":
+		url, key := get("BOOKRR_YAMTRACK_URL"), get("BOOKRR_YAMTRACK_API_KEY")
+		if url == "" || key == "" {
+			err = errors.New("address and API key are needed")
+			break
+		}
+		if _, err = filmlist.NewYamtrack(url, key, false).Lists(ctx); err == nil {
+			msg = "Connected to Yamtrack"
+		}
 	default:
 		writeError(w, http.StatusBadRequest, "unknown service")
 		return

@@ -38,11 +38,12 @@ type Runner struct {
 	// respect its rate limit.
 	tracker *unit3d.Client
 	stops   map[string]func()
+	lists   map[string]*filmlist.Keeper // by service
 }
 
 // New makes a runner whose parts stop with ctx.
 func New(ctx context.Context, s *store.Store) *Runner {
-	return &Runner{ctx: ctx, store: s, stops: map[string]func(){}}
+	return &Runner{ctx: ctx, store: s, stops: map[string]func(){}, lists: map[string]*filmlist.Keeper{}}
 }
 
 // Apply starts the parts with cfg: at the first call all of them, then only
@@ -86,19 +87,43 @@ func (r *Runner) Apply(cfg config.Config) api.Services {
 			r.start("history", svc.History.Run)
 		}
 	}
+	// Each list on its own: changing a program does not interrupt the other.
 	if changed(func(c config.Config) any { return [3]string{c.ScrobURL, c.ScrobAPIKey, c.ArchivedList} }) {
-		r.stop("scrob")
-		svc.FilmLists = nil
+		var p filmlist.Program
 		if cfg.ScrobURL != "" {
-			k := filmlist.New(r.store, filmlist.NewScrob(cfg.ScrobURL, cfg.ScrobAPIKey), filmlist.Options{
-				Service: "scrob", Label: "Scrob", Address: cfg.ScrobURL, Name: cfg.ArchivedList,
-			})
+			p = filmlist.NewScrob(cfg.ScrobURL, cfg.ScrobAPIKey)
+		}
+		r.filmList(p, filmlist.Options{Service: "scrob", Label: "Scrob", Address: cfg.ScrobURL, Name: cfg.ArchivedList})
+	}
+	if changed(func(c config.Config) any {
+		return [4]any{c.YamtrackURL, c.YamtrackAPIKey, c.YamtrackPlanning, c.ArchivedList}
+	}) {
+		var p filmlist.Program
+		if cfg.YamtrackURL != "" {
+			p = filmlist.NewYamtrack(cfg.YamtrackURL, cfg.YamtrackAPIKey, cfg.YamtrackPlanning)
+		}
+		r.filmList(p, filmlist.Options{Service: "yamtrack", Label: "Yamtrack", Address: cfg.YamtrackURL, Name: cfg.ArchivedList})
+	}
+	svc.FilmLists = nil
+	for _, service := range []string{"scrob", "yamtrack"} {
+		if k := r.lists[service]; k != nil {
 			svc.FilmLists = append(svc.FilmLists, k)
-			r.start("scrob", k.Run)
 		}
 	}
 	r.svc = svc
 	return svc
+}
+
+// filmList starts again the list of the archived films in a program; nil, the
+// program is not configured.
+func (r *Runner) filmList(p filmlist.Program, o filmlist.Options) {
+	r.stop(o.Service)
+	delete(r.lists, o.Service)
+	if p != nil {
+		k := filmlist.New(r.store, p, o)
+		r.lists[o.Service] = k
+		r.start(o.Service, k.Run)
+	}
 }
 
 // start runs a part until it is stopped (or ctx is done), stopping the one

@@ -49,8 +49,11 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
 } else {
 const missing = [...used(), ...serverMessages()].filter(([k]) => !it.has(k)).map(([k, f]) => `${f}: ${k}`)
 const wrong = [...it].filter(([k, v]) => ph(k) !== ph(v)).map(([k]) => k)
+// tr() makes a named group of each placeholder: twice the same name breaks every message of the server.
+const twice = [...it.keys()].filter((k) => /\{(\w+)\}.*\{\1\}/s.test(k))
 for (const m of missing) console.error(`missing Italian translation · ${m}`)
 for (const w of wrong) console.error(`placeholders differ · ${w}`)
-if (missing.length || wrong.length) process.exit(1)
+for (const k of twice) console.error(`placeholder repeated · ${k}`)
+if (missing.length || wrong.length || twice.length) process.exit(1)
 console.log(`i18n: ${it.size} Italian translations, none missing.`)
 }

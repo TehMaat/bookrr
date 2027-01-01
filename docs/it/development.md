@@ -21,7 +21,7 @@ cd web && npm run lint
 
 ## Demo e screenshot
 
-`scripts/demo` avvia bookrr con dati inventati: due client qBittorrent, un tracker UNIT3D, Radarr, Sonarr, Scrob e un bucket S3 sono simulati nello stesso processo, e i dati vengono inseriti attraverso l'API di bookrr. Ogni titolo, release group e utente è inventato. È così che sono fatti gli screenshot di questa documentazione:
+`scripts/demo` avvia bookrr con dati inventati: due client qBittorrent, un tracker UNIT3D, Radarr, Sonarr, Scrob, Yamtrack e un bucket S3 sono simulati nello stesso processo, e i dati vengono inseriti attraverso l'API di bookrr. Ogni titolo, release group e utente è inventato. È così che sono fatti gli screenshot di questa documentazione:
 
 ```bash
 cd web && npm run build && cd ..
@@ -46,7 +46,7 @@ Lo script degli screenshot richiede [Playwright](https://playwright.dev) con Chr
 | `internal/bucket`, `internal/s3` | client S3 in sola lettura (ListObjectsV2, SigV4) e letture degli archivi cloud |
 | `internal/smart` | rapporti SMART (smartctl, CrystalDiskInfo) |
 | `internal/unit3d` | tracker UNIT3D: ricerca degli hash, storico release, nomi delle release |
-| `internal/filmlist` | la lista dei film archiviati: client di Scrob, anteprima e aggiornamento periodico |
+| `internal/filmlist` | le liste dei film archiviati: client di Scrob e Yamtrack, anteprima e aggiornamento periodico |
 | `internal/logs` | file di log, uno al giorno |
 | `web/` | frontend React + Vite + Tailwind + shadcn/ui |
 | `scripts/demo` | il demo e gli screenshot |

@@ -14,6 +14,8 @@ type Option struct {
 	Help    string `json:"help"`
 	// Never sent to the browser: the UI only knows whether it is set.
 	Secret bool `json:"secret"`
+	// On or off: the UI shows a switch.
+	Bool bool `json:"bool"`
 }
 
 // Groups of the options, as shown in the UI.
@@ -64,6 +66,12 @@ var Options = []Option{
 		Help: "E.g. http://scrob:7330: the same address you open in the browser."},
 	{Key: "BOOKRR_SCROB_API_KEY", Group: GroupLists, Label: "Scrob API key", Secret: true,
 		Help: "In Scrob: Connections → API Key."},
+	{Key: "BOOKRR_YAMTRACK_URL", Group: GroupLists, Label: "Yamtrack address",
+		Help: "E.g. http://yamtrack:8000: the same address you open in the browser. Yamtrack needs API_ENABLED=True."},
+	{Key: "BOOKRR_YAMTRACK_API_KEY", Group: GroupLists, Label: "Yamtrack token", Secret: true,
+		Help: "In Yamtrack: Settings → Integrations."},
+	{Key: "BOOKRR_YAMTRACK_PLANNING", Group: GroupLists, Label: "Add the missing films to Yamtrack", Default: "false", Bool: true,
+		Help: "Yamtrack puts in a list only the films it knows. On, bookrr first adds the others to your films as “Planning”; off, it skips them."},
 }
 
 // IsOption reports whether an environment variable can be set from the UI.

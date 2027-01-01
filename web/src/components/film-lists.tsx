@@ -72,6 +72,14 @@ function ListCard({ list, open }: { list: FilmList; open: boolean }) {
           ))}
         </Names>
       )}
+      {state.unknown.length > 0 && (
+        <Films
+          title={tn(state.unknown.length, "{n} film skipped: {program} does not know it", "{n} films skipped: {program} does not know them", {
+            program: label,
+          })}
+          films={state.unknown}
+        />
+      )}
 
       {previewing && (
         <PreviewPanel
@@ -150,6 +158,33 @@ function PreviewPanel({
           : t("The list “{list}” is not there yet: starting creates it.", { list: data.list })}
       </p>
       <Films title={tn(data.add.length, "{n} film to add", "{n} films to add")} films={data.add} open />
+      {data.tracks ? (
+        <Films
+          title={tn(
+            data.untracked.length,
+            "{n} film to add, putting it first among your films in {program} as “Planning”",
+            "{n} films to add, putting them first among your films in {program} as “Planning”",
+            { program }
+          )}
+          films={data.untracked}
+          open
+        />
+      ) : (
+        <Films
+          title={tn(
+            data.untracked.length,
+            "{n} film not among yours in {program}: skipped",
+            "{n} films not among yours in {program}: skipped",
+            { program }
+          )}
+          films={data.untracked}
+          note={t(
+            "They enter when you add them to {program}, or with “{option}” turned on. A film it already knows enters anyway.",
+            { program, option: t("Add the missing films to Yamtrack") }
+          )}
+          open
+        />
+      )}
       <Films title={tn(data.present.length, "{n} film already in the list", "{n} films already in the list")} films={data.present} />
       <Films title={tn(data.remove.length, "{n} film to remove, no longer archived", "{n} films to remove, no longer archived")} films={data.remove} open />
       {toCheck.length > 0 && (
@@ -187,10 +222,11 @@ function PreviewPanel({
   )
 }
 
-function Films({ title, films, open }: { title: string; films: ArchivedFilm[]; open?: boolean }) {
+function Films({ title, films, note, open }: { title: string; films: ArchivedFilm[]; note?: string; open?: boolean }) {
   if (films.length === 0) return null
   return (
     <Names title={title} open={open}>
+      {note && <li className="text-muted-foreground list-none">{note}</li>}
       {films.map((f) => (
         <li key={f.tmdbId}>
           {f.names[0]} <Tmdb id={f.tmdbId} />

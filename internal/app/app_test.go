@@ -71,6 +71,21 @@ func TestApply(t *testing.T) {
 	if g := r.Apply(cfg); len(g.FilmLists) != 1 || g.FilmLists[0] == f.FilmLists[0] {
 		t.Fatalf("list name %+v", g)
 	}
+	// Yamtrack next to it: Scrob's list goes on, whatever changes in Yamtrack.
+	g := r.Apply(cfg)
+	cfg.YamtrackURL, cfg.YamtrackAPIKey = tracker.URL, "k"
+	h := r.Apply(cfg)
+	if len(h.FilmLists) != 2 || h.FilmLists[0] != g.FilmLists[0] || h.FilmLists[1].Service() != "yamtrack" {
+		t.Fatalf("yamtrack %+v", h)
+	}
+	cfg.YamtrackPlanning = true
+	if i := r.Apply(cfg); len(i.FilmLists) != 2 || i.FilmLists[0] != h.FilmLists[0] || i.FilmLists[1] == h.FilmLists[1] {
+		t.Fatalf("planning %+v", i)
+	}
+	cfg.YamtrackURL, cfg.YamtrackAPIKey = "", ""
+	if i := r.Apply(cfg); len(i.FilmLists) != 1 || i.FilmLists[0] != h.FilmLists[0] {
+		t.Fatalf("no yamtrack %+v", i)
+	}
 	cfg.ScrobURL, cfg.ScrobAPIKey = "", ""
 	if g := r.Apply(cfg); len(g.FilmLists) != 0 || len(r.stops) != 2 {
 		t.Fatalf("no scrob %+v, running %v", g, r.stops)

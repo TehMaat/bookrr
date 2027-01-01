@@ -115,22 +115,31 @@ If the removal from a client fails, Radarr and Sonarr are not touched for that t
 
 The film or the episodes are found through the **history of Radarr and Sonarr**, where the download of a qBittorrent torrent has its hash; Radarr also looks at the name of the film's file (`sceneName`, original path) and then at its **size**: a film imported by hand, from a file named otherwise (your own remux, say), is found when its file has the exact size of a big file of the torrent on the disk. When bookrr finds nothing, or the wrong film, *Link to a film of Radarr…* (or *change*) on the torrent searches Radarr's library by title: the film you choose is the one deleted. The film and the series open in Radarr and Sonarr with a click; when bookrr reaches them at an address the browser can't open (e.g. `http://radarr:7878` in Docker), set their *address in the browser* (`BOOKRR_RADARR_LINK_URL`, `BOOKRR_SONARR_LINK_URL`). Radarr and Sonarr are set in **Settings → Radarr / Sonarr** (address and API key, from *Settings → General* of each), or with `BOOKRR_RADARR_URL`, `BOOKRR_RADARR_API_KEY`, `BOOKRR_SONARR_URL` and `BOOKRR_SONARR_API_KEY`.
 
-## Archived films in Scrob
+## Archived films in Scrob and Yamtrack
 
-bookrr can keep in a list of [Scrob](https://github.com/ellite/scrob) the films with at least one archived copy, so there you see what you have on your disks. Set address (the one you open in the browser) and API key (in Scrob: *Connections → API Key*) in **Settings → Film lists**, or with `BOOKRR_SCROB_URL` and `BOOKRR_SCROB_API_KEY`, and press **Test Scrob**.
+bookrr can keep in a list of [Scrob](https://github.com/ellite/scrob), of [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) or of both the films with at least one archived copy, so there you see what you have on your disks. Set address (the one you open in the browser) and key in **Settings → Film lists** and press **Test**:
 
-1. **Preview** shows the films it would add, those already in the list, those it would remove and the archived torrents left out, each with its reason. It changes nothing, in bookrr or in Scrob.
-2. **Create the list and start** (or **Start**, if the list is already there) confirms it: only from here on bookrr writes to Scrob. The films already archived enter too, one at a time, because Scrob looks each one up on TMDB.
-3. From then on the list follows the archives: a film enters within a minute or so of being archived and leaves when its last archived copy does. Every hour the list is checked again, and if Scrob does not answer bookrr tries again after 5 minutes. **Stop** sends nothing more and leaves the list as it is.
+| Program | Key | Variables |
+|---|---|---|
+| Scrob | the API key, in *Connections → API Key* | `BOOKRR_SCROB_URL`, `BOOKRR_SCROB_API_KEY` |
+| Yamtrack | the token, in *Settings → Integrations*; its API is off until you start Yamtrack with `API_ENABLED=True` | `BOOKRR_YAMTRACK_URL`, `BOOKRR_YAMTRACK_API_KEY` |
+
+Each program has its own list, which you start and stop on its own; if one does not answer the other goes on.
+
+1. **Preview** shows the films it would add, those already in the list, those it would remove and the archived torrents left out, each with its reason. It changes nothing, in bookrr or in the program.
+2. **Create the list and start** (or **Start**, if the list is already there) confirms it: only from here on bookrr writes to the program. The films already archived enter too, one at a time.
+3. From then on the list follows the archives: a film enters within a minute or so of being archived and leaves when its last archived copy does. Every hour the list is checked again, and if the program does not answer bookrr tries again after 5 minutes. **Stop** sends nothing more and leaves the list as it is.
 
 ![Settings → Film lists](../img/screenshot/en/film-lists-light.png)
 
 What to know:
 
 - **Which films**: the film is the one of your upload on the [tracker](tracker.md) with the same hash (its TMDB id, in a category of films: *Movie*, *Film*…), also when the upload is no longer there. For the others, type the **TMDB id of the film** in the torrent details: it also corrects a wrong one. Two copies of the same film are one entry. TV series are not sent.
-- **The list** is called *Archiviati* (change it with *Name of the list* or `BOOKRR_ARCHIVED_LIST`) and is created private. If Scrob already has a list with that name, bookrr uses it. With a new name, or a new address, nothing is sent until you confirm again; the old list stays.
-- **bookrr removes only the films it added.** Those you put in the list by hand stay, even once no longer archived. An archived film you delete from the list in Scrob comes back: to keep it out, stop the list. For the same reason leave off, on this list, Scrob's automatic removal of what you have watched.
-- **What you have watched is never changed**, and neither is Scrob's watchlist.
+- **Films Yamtrack does not know**: its lists take only the films it already has, those you or another of its users added. The others are **skipped**, and enter by themselves once you add them to Yamtrack. With *Add the missing films to Yamtrack* (`BOOKRR_YAMTRACK_PLANNING=true`) bookrr adds them itself to your films as *Planning*; they stay among your films even after they leave the list. Scrob looks for the missing films on TMDB by itself.
+- **The list** is called *Archiviati* (change it with *Name of the list* or `BOOKRR_ARCHIVED_LIST`: it is the same for both) and only you see it. If you already have a list with that name, bookrr uses it. With a new name, or a new address, nothing is sent until you confirm again; the old list stays.
+- **bookrr removes only the films it added.** Those you put in the list by hand stay, even once no longer archived. An archived film you delete from the list comes back: to keep it out, stop the list. For the same reason leave off, on this list, Scrob's automatic removal of what you have watched.
+- **What you have watched is never changed**: a film you already have in Yamtrack keeps its state, and Scrob's watchlist is not touched.
+- **Yamtrack's API is still in development** and may change with a new version: bookrr was tried with Yamtrack 0.27. If it stops answering as expected, the error is shown next to the list and nothing is removed.
 
 ## CSV import
 
