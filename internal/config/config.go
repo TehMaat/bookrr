@@ -46,6 +46,11 @@ type Config struct {
 	ScrobURL     string
 	ScrobAPIKey  string
 	ArchivedList string
+	// Yamtrack, the same; with YamtrackPlanning the films it does not know
+	// are first added to the user's, as planned.
+	YamtrackURL      string
+	YamtrackAPIKey   string
+	YamtrackPlanning bool
 	// The log files in the data folder: how many days to keep them (0 =
 	// forever), the size past which a day goes on in a new file (0 = no
 	// limit) and the minimum level written.
@@ -99,6 +104,8 @@ func Resolve(stored map[string]string) (Config, error) {
 		SonarrLinkURL:    strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_LINK_URL")), "/"),
 		ScrobURL:         strings.TrimRight(strings.TrimSpace(get("BOOKRR_SCROB_URL")), "/"),
 		ScrobAPIKey:      strings.TrimSpace(get("BOOKRR_SCROB_API_KEY")),
+		YamtrackURL:      strings.TrimRight(strings.TrimSpace(get("BOOKRR_YAMTRACK_URL")), "/"),
+		YamtrackAPIKey:   strings.TrimSpace(get("BOOKRR_YAMTRACK_API_KEY")),
 		ArchivedList:     strings.TrimSpace(env("BOOKRR_ARCHIVED_LIST", "Archiviati")),
 	}
 	interval := env("BOOKRR_SYNC_INTERVAL", "5m")
@@ -172,6 +179,7 @@ func Resolve(stored map[string]string) (Config, error) {
 		{"RADARR", c.RadarrURL, c.RadarrAPIKey, "http://radarr:7878"},
 		{"SONARR", c.SonarrURL, c.SonarrAPIKey, "http://sonarr:8989"},
 		{"SCROB", c.ScrobURL, c.ScrobAPIKey, "http://scrob:7330"},
+		{"YAMTRACK", c.YamtrackURL, c.YamtrackAPIKey, "http://yamtrack:8000"},
 	} {
 		if (s.url == "") != (s.key == "") {
 			return c, fmt.Errorf("BOOKRR_%s_URL and BOOKRR_%s_API_KEY must be set together", s.name, s.name)
@@ -181,6 +189,10 @@ func Resolve(stored map[string]string) (Config, error) {
 				return c, fmt.Errorf("BOOKRR_%s_URL %q invalid (e.g. %s)", s.name, s.url, s.example)
 			}
 		}
+	}
+	planning := strings.TrimSpace(env("BOOKRR_YAMTRACK_PLANNING", "false"))
+	if c.YamtrackPlanning, err = strconv.ParseBool(strings.ToLower(planning)); err != nil {
+		return c, fmt.Errorf("BOOKRR_YAMTRACK_PLANNING %q invalid (true or false)", planning)
 	}
 	if n := len([]rune(c.ArchivedList)); n == 0 || n > 100 {
 		return c, fmt.Errorf("BOOKRR_ARCHIVED_LIST must have 1 to 100 characters")

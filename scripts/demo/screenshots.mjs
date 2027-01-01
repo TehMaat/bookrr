@@ -80,14 +80,15 @@ for (lang of langs) {
   await shoot("disk-archives", "disks/1")
   await shoot("clients", "clients")
   await shoot("settings", "torrents", { act: (p) => p.getByRole("button", { name: tx("Settings") }).click() })
-  // Only the preview: nothing is sent to the demo's Scrob.
+  // Only the preview: nothing is sent to the demo's Yamtrack.
   await shoot("film-lists", "torrents", {
-    height: 1200,
+    height: 1740,
     act: async (p) => {
       await p.getByRole("button", { name: tx("Settings") }).click()
       await p.getByRole("tab", { name: tx("Film lists") }).click()
-      await p.getByRole("button", { name: tx("Preview") }).click()
-      await p.getByRole("button", { name: tx("Create the list and start") }).waitFor()
+      const yamtrack = p.getByRole("region", { name: "Yamtrack" })
+      await yamtrack.getByRole("button", { name: tx("Preview") }).click()
+      await yamtrack.getByRole("button", { name: tx("Create the list and start") }).waitFor()
     },
   })
   await shoot("logs", "logs")

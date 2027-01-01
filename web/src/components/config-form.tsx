@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import { api, type ConfigGroup, type ConfigOption, type ConfigService, type ConfigValues } from "@/lib/api"
 import { useAction, useConfig } from "@/lib/queries"
 import { t } from "@/lib/i18n"
@@ -18,8 +19,14 @@ const tests: Record<ConfigGroup, { service: ConfigService; label: string }[]> = 
     { service: "radarr", label: t("Test Radarr") },
     { service: "sonarr", label: t("Test Sonarr") },
   ],
-  lists: [{ service: "scrob", label: t("Test Scrob") }],
+  lists: [
+    { service: "scrob", label: t("Test Scrob") },
+    { service: "yamtrack", label: t("Test Yamtrack") },
+  ],
 }
+
+/** An option on or off, as bookrr reads it from the environment too. */
+const isOn = (v: string) => ["1", "t", "true"].includes(v.trim().toLowerCase())
 
 /** What the form holds for an option: the value typed and, for a secret, whether it is to be removed. */
 type Field = { value: string; clear: boolean }
@@ -92,41 +99,51 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
               <Label htmlFor={o.key}>{t(o.label)}</Label>
               <code className="text-muted-foreground text-[11px]">{o.key}</code>
             </div>
-            <div className="flex items-center gap-2">
-              <Input
+            {o.bool ? (
+              <Switch
                 id={o.key}
-                type={o.secret ? "password" : "text"}
-                autoComplete="off"
-                disabled={o.locked || f.clear}
-                value={o.locked && !o.secret ? o.value : f.value}
-                placeholder={
-                  o.secret
-                    ? o.locked
-                      ? t("set by the environment")
-                      : f.clear
-                        ? t("will be removed")
-                        : o.set && movedAddress(o.key)
-                          ? t("new address: type it again")
-                          : o.set
-                            ? t("set: leave empty to keep it")
-                            : ""
-                    : o.default
-                }
-                onChange={(e) => set(o.key, { value: e.target.value })}
+                disabled={o.locked}
+                checked={isOn(o.locked ? o.value : f.value)}
+                // Off is the default: nothing to keep.
+                onCheckedChange={(on) => set(o.key, { value: on ? "true" : "" })}
               />
-              {o.secret && o.set && !o.locked && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={f.clear ? t("Keep") : t("Remove")}
-                  title={f.clear ? t("Keep") : t("Remove")}
-                  onClick={() => set(o.key, { clear: !f.clear, value: "" })}
-                >
-                  <X />
-                </Button>
-              )}
-            </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Input
+                  id={o.key}
+                  type={o.secret ? "password" : "text"}
+                  autoComplete="off"
+                  disabled={o.locked || f.clear}
+                  value={o.locked && !o.secret ? o.value : f.value}
+                  placeholder={
+                    o.secret
+                      ? o.locked
+                        ? t("set by the environment")
+                        : f.clear
+                          ? t("will be removed")
+                          : o.set && movedAddress(o.key)
+                            ? t("new address: type it again")
+                            : o.set
+                              ? t("set: leave empty to keep it")
+                              : ""
+                      : o.default
+                  }
+                  onChange={(e) => set(o.key, { value: e.target.value })}
+                />
+                {o.secret && o.set && !o.locked && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={f.clear ? t("Keep") : t("Remove")}
+                    title={f.clear ? t("Keep") : t("Remove")}
+                    onClick={() => set(o.key, { clear: !f.clear, value: "" })}
+                  >
+                    <X />
+                  </Button>
+                )}
+              </div>
+            )}
             <p className="text-muted-foreground text-xs">
               {o.locked && (
                 <span className="text-foreground mr-1 inline-flex items-center gap-1">

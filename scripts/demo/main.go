@@ -104,6 +104,8 @@ func main() {
 		"radarr":  httptest.NewServer(http.HandlerFunc(serveRadarr)),
 		"sonarr":  httptest.NewServer(http.HandlerFunc(serveSonarr)),
 		"scrob":   httptest.NewServer(newScrob()),
+		// Not every archived film: the others are skipped.
+		"yamtrack": httptest.NewServer(newYamtrack("9031")),
 	}
 
 	for k, v := range map[string]string{
@@ -112,6 +114,7 @@ func main() {
 		"BOOKRR_RADARR_URL": fakes["radarr"].URL, "BOOKRR_RADARR_API_KEY": "demo",
 		"BOOKRR_SONARR_URL": fakes["sonarr"].URL, "BOOKRR_SONARR_API_KEY": "demo",
 		"BOOKRR_SCROB_URL": fakes["scrob"].URL, "BOOKRR_SCROB_API_KEY": "demo",
+		"BOOKRR_YAMTRACK_URL": fakes["yamtrack"].URL, "BOOKRR_YAMTRACK_API_KEY": "demo",
 	} {
 		os.Setenv(k, v)
 	}

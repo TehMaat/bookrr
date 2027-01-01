@@ -335,6 +335,8 @@ export type ConfigOption = {
   help: string
   /** Never sent back: only set says whether it has a value. */
   secret: boolean
+  /** On or off: shown as a switch. */
+  bool: boolean
   /** As typed in the UI, or the environment's when locked; always "" for secrets. */
   value: string
   set: boolean
@@ -346,7 +348,7 @@ export type ConfigOption = {
 export type ConfigValues = Record<string, string | null>
 
 /** Services whose connection can be tried from the settings. */
-export type ConfigService = "unit3d" | "radarr" | "sonarr" | "scrob"
+export type ConfigService = "unit3d" | "radarr" | "sonarr" | "scrob" | "yamtrack"
 
 /** The list of the archived films in a program (#122). */
 export type FilmList = {
@@ -369,6 +371,8 @@ export type FilmList = {
     lastError: string
     /** Films the program did not take. */
     refused: { tmdbId: number; name: string; error: string }[]
+    /** Films the program does not know, left out of the list. */
+    unknown: ArchivedFilm[]
   }
 }
 
@@ -380,6 +384,12 @@ export type FilmListPreview = {
   /** False when confirming creates the list. */
   exists: boolean
   add: ArchivedFilm[]
+  /**
+   * Films the user does not track in a program that lists only those it
+   * knows: with tracks they are added to it, otherwise skipped.
+   */
+  untracked: ArchivedFilm[]
+  tracks: boolean
   present: ArchivedFilm[]
   remove: ArchivedFilm[]
   /** Archived torrents left out; notFilm: known to be something else, nothing to put right. */

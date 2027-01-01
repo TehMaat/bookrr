@@ -4,6 +4,11 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.5.0] - 2027-01-01
+
+### New
+- **Archived films in Yamtrack** (#122): next to Scrob, in **Settings → Film lists** connect [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) (started with `API_ENABLED=True`) and bookrr keeps there the same list, with its own preview, start and stop. Yamtrack's lists take only the films it already has: the others are skipped and shown, or, with *Add the missing films to Yamtrack* turned on, first added to your films as *Planning*. The state of the films you already have there never changes.
+
 ## [1.4.0] - 2027-01-01
 
 ### New

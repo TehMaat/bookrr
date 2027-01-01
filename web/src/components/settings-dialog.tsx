@@ -35,7 +35,7 @@ const groups: { group: ConfigGroup; label: string; intro: string }[] = [
   {
     group: "lists",
     label: t("Film lists"),
-    intro: t("The films with an archived copy, kept in a list of Scrob. Nothing is sent before you see the preview and confirm."),
+    intro: t("The films with an archived copy, kept in a list of Scrob and of Yamtrack. Nothing is sent before you see the preview and confirm."),
   },
 ]
 

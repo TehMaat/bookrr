@@ -14,8 +14,10 @@ Quasi tutte le opzioni si impostano da **Impostazioni** nell'interfaccia e si ap
 | `BOOKRR_RADARR_URL` / `BOOKRR_RADARR_API_KEY` | — | Indirizzo di [Radarr](https://radarr.video) (es. `http://radarr:7878`) e la sua API key: i film archiviati dal listing di un disco vengono eliminati lì. |
 | `BOOKRR_RADARR_LINK_URL` / `BOOKRR_SONARR_LINK_URL` | — | Il loro indirizzo nel browser, per i link a film e serie, quando quello sopra funziona solo per bookrr (es. `http://192.168.1.10:7878`). |
 | `BOOKRR_SONARR_URL` / `BOOKRR_SONARR_API_KEY` | — | Indirizzo di [Sonarr](https://sonarr.tv) (es. `http://sonarr:8989`) e la sua API key: gli episodi archiviati dal listing di un disco vengono eliminati lì. |
-| `BOOKRR_SCROB_URL` / `BOOKRR_SCROB_API_KEY` | — | Indirizzo di [Scrob](https://github.com/ellite/scrob) (es. `http://scrob:7330`) e la sua API key: i [film archiviati](archives.md#i-film-archiviati-in-scrob) vengono tenuti in una lista lì, dopo la tua conferma nelle Impostazioni. |
-| `BOOKRR_ARCHIVED_LIST` | `Archiviati` | Nome di quella lista. |
+| `BOOKRR_SCROB_URL` / `BOOKRR_SCROB_API_KEY` | — | Indirizzo di [Scrob](https://github.com/ellite/scrob) (es. `http://scrob:7330`) e la sua API key: i [film archiviati](archives.md#i-film-archiviati-in-scrob-e-yamtrack) vengono tenuti in una lista lì, dopo la tua conferma nelle Impostazioni. |
+| `BOOKRR_YAMTRACK_URL` / `BOOKRR_YAMTRACK_API_KEY` | — | Indirizzo di [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) (es. `http://yamtrack:8000`) e il tuo token: la stessa lista lì. In Yamtrack serve `API_ENABLED=True`. |
+| `BOOKRR_YAMTRACK_PLANNING` | `false` | Con `true`, i film archiviati che Yamtrack non conosce vengono prima aggiunti ai tuoi film come *Planning*; altrimenti vengono saltati. |
+| `BOOKRR_ARCHIVED_LIST` | `Archiviati` | Nome della lista, in Scrob e in Yamtrack. |
 | `BOOKRR_LOG_RETENTION` | `30d` | Per quanti giorni tenere i file di log (minimo `1d`, `0` = per sempre). |
 | `BOOKRR_LOG_MAX_SIZE` | `50MB` | Dimensione massima di un file di log; oltre, il giorno prosegue in un file nuovo (minimo `1MB`, `0` = senza limite). |
 | `BOOKRR_LOG_LEVEL` | `info` | Livello minimo scritto: `debug`, `info`, `warn` o `error`. |
@@ -53,6 +55,6 @@ Impostato nell'ambiente (`BOOKRR_AUTH_USER` con `BOOKRR_AUTH_PASSWORD`, o con `B
 
 ## Protezioni
 
-- **Una password o una chiave salvata va solo al suo indirizzo.** Quando cambi l'indirizzo di un client, di un archivio cloud o di un servizio (tracker, Radarr, Sonarr, Scrob), riscrivi la sua password o chiave: il modulo lo dice, e sia **Prova** sia **Salva** rifiutano un indirizzo nuovo senza. Una chiave impostata come variabile d'ambiente va solo all'indirizzo dell'ambiente: imposta lì tutti e due.
+- **Una password o una chiave salvata va solo al suo indirizzo.** Quando cambi l'indirizzo di un client, di un archivio cloud o di un servizio (tracker, Radarr, Sonarr, Scrob, Yamtrack), riscrivi la sua password o chiave: il modulo lo dice, e sia **Prova** sia **Salva** rifiutano un indirizzo nuovo senza. Una chiave impostata come variabile d'ambiente va solo all'indirizzo dell'ambiente: imposta lì tutti e due.
 - **Le richieste da altri siti vengono rifiutate.** Una pagina aperta nel tuo browser non può aggiungere, cambiare o cancellare niente in bookrr al posto tuo: il browser dice a bookrr da quale sito arriva una richiesta, e bookrr accetta modifiche solo dalle sue pagine. Script, `curl` e webhook non cambiano.
 - **bookrr non si mostra dentro un riquadro di un altro sito**, così un'altra pagina non può coprirlo e farti cliccare sopra. Le dashboard che lo incorporano in un `<iframe>` (Organizr, Homarr…) non riescono più a mostrarlo: aprilo in una scheda sua.

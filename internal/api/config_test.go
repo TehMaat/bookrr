@@ -157,3 +157,41 @@ func TestTestScrob(t *testing.T) {
 		}
 	}
 }
+
+func TestTestYamtrack(t *testing.T) {
+	yamtrack := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Header.Get("X-Api-Key") != "changeme":
+			w.WriteHeader(http.StatusUnauthorized)
+		case r.URL.Path == "/api/v1/me/":
+			w.Write([]byte(`{"username": "demo"}`))
+		case r.URL.Path == "/api/v1/lists/":
+			w.Write([]byte(`{"pagination": {"total": 0}, "results": []}`))
+		}
+	}))
+	defer yamtrack.Close()
+	st, h := newServer(t)
+	if err := st.SaveConfigValues(t.Context(), map[string]string{"BOOKRR_YAMTRACK_URL": yamtrack.URL, "BOOKRR_YAMTRACK_API_KEY": "changeme"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name   string
+		values map[string]any
+		ok     bool
+	}{
+		{"saved", nil, true},
+		{"wrong key", map[string]any{"BOOKRR_YAMTRACK_API_KEY": "wrong"}, false},
+		{"another address", map[string]any{"BOOKRR_YAMTRACK_URL": "http://192.0.2.10:8000"}, false},
+	} {
+		var res struct {
+			OK    bool   `json:"ok"`
+			Error string `json:"error"`
+		}
+		if code := call(t, h, "POST", "/api/config/test", map[string]any{"service": "yamtrack", "values": c.values}, &res); code != 200 || res.OK != c.ok {
+			t.Errorf("%s: %d %+v", c.name, code, res)
+		}
+		if c.name == "another address" && res.Error != errRetypeKey.Error() {
+			t.Errorf("%s: %q", c.name, res.Error)
+		}
+	}
+}

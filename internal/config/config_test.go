@@ -56,6 +56,26 @@ func TestResolveScrob(t *testing.T) {
 	}
 }
 
+func TestResolveYamtrack(t *testing.T) {
+	values := map[string]string{"BOOKRR_YAMTRACK_URL": "http://yamtrack.example.org:8000/", "BOOKRR_YAMTRACK_API_KEY": "changeme"}
+	c, err := Resolve(values)
+	if err != nil || c.YamtrackURL != "http://yamtrack.example.org:8000" || c.YamtrackAPIKey != "changeme" || c.YamtrackPlanning {
+		t.Fatalf("got %+v %v", c, err)
+	}
+	values["BOOKRR_YAMTRACK_PLANNING"] = "True"
+	if c, err = Resolve(values); err != nil || !c.YamtrackPlanning {
+		t.Fatalf("got %+v %v", c, err)
+	}
+	for _, v := range []map[string]string{
+		{"BOOKRR_YAMTRACK_API_KEY": "changeme"},
+		{"BOOKRR_YAMTRACK_PLANNING": "maybe"},
+	} {
+		if _, err := Resolve(v); err == nil {
+			t.Errorf("%v accepted", v)
+		}
+	}
+}
+
 func TestRemovedInEnv(t *testing.T) {
 	t.Setenv("BOOKRR_PROWLARR_URL", "http://192.0.2.10:9696")
 	t.Setenv("BOOKRR_MISSING_CHECK_AT", "25:00")
