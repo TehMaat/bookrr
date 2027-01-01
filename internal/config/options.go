@@ -61,7 +61,7 @@ var Options = []Option{
 		Help: "Optional: for the links to the series, when the address above works only for bookrr. E.g. http://192.168.1.10:8989."},
 
 	{Key: "BOOKRR_ARCHIVED_LIST", Group: GroupLists, Label: "Name of the list", Default: "Archiviati",
-		Help: "The list with your archived films. With a new name bookrr uses another list, after you confirm it: the old one stays as it is."},
+		Help: "The list with your archived films and seasons. With a new name bookrr uses another list, after you confirm it: the old one stays as it is."},
 	{Key: "BOOKRR_SCROB_URL", Group: GroupLists, Label: "Scrob address",
 		Help: "E.g. http://scrob:7330: the same address you open in the browser."},
 	{Key: "BOOKRR_SCROB_API_KEY", Group: GroupLists, Label: "Scrob API key", Secret: true,
@@ -70,8 +70,8 @@ var Options = []Option{
 		Help: "E.g. http://yamtrack:8000: the same address you open in the browser. Yamtrack needs API_ENABLED=True."},
 	{Key: "BOOKRR_YAMTRACK_API_KEY", Group: GroupLists, Label: "Yamtrack token", Secret: true,
 		Help: "In Yamtrack: Settings → Integrations."},
-	{Key: "BOOKRR_YAMTRACK_PLANNING", Group: GroupLists, Label: "Add the missing films to Yamtrack", Default: "false", Bool: true,
-		Help: "Yamtrack puts in a list only the films it knows. On, bookrr first adds the others to your films as “Planning”; off, it skips them."},
+	{Key: "BOOKRR_YAMTRACK_PLANNING", Group: GroupLists, Label: "Add what is missing to Yamtrack", Default: "false", Bool: true,
+		Help: "Yamtrack puts in a list only the films and seasons it knows. On, bookrr first adds the others to yours as “Planning”; off, it skips them."},
 }
 
 // IsOption reports whether an environment variable can be set from the UI.

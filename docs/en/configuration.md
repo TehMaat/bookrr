@@ -14,9 +14,9 @@ Most options are set from **Settings** in the interface, and apply right away wi
 | `BOOKRR_RADARR_URL` / `BOOKRR_RADARR_API_KEY` | — | Address of [Radarr](https://radarr.video) (e.g. `http://radarr:7878`) and its API key: the films archived from a disk listing are deleted there. |
 | `BOOKRR_RADARR_LINK_URL` / `BOOKRR_SONARR_LINK_URL` | — | Their address in the browser, for the links to films and series, when the one above works only for bookrr (e.g. `http://192.168.1.10:7878`). |
 | `BOOKRR_SONARR_URL` / `BOOKRR_SONARR_API_KEY` | — | Address of [Sonarr](https://sonarr.tv) (e.g. `http://sonarr:8989`) and its API key: the episodes archived from a disk listing are deleted there. |
-| `BOOKRR_SCROB_URL` / `BOOKRR_SCROB_API_KEY` | — | Address of [Scrob](https://github.com/ellite/scrob) (e.g. `http://scrob:7330`) and its API key: the [archived films](archives.md#archived-films-in-scrob-and-yamtrack) are kept in a list there, once you confirm it in Settings. |
+| `BOOKRR_SCROB_URL` / `BOOKRR_SCROB_API_KEY` | — | Address of [Scrob](https://github.com/ellite/scrob) (e.g. `http://scrob:7330`) and its API key: the [archived films and seasons](archives.md#archived-films-and-seasons-in-scrob-and-yamtrack) are kept in a list there, once you confirm it in Settings. |
 | `BOOKRR_YAMTRACK_URL` / `BOOKRR_YAMTRACK_API_KEY` | — | Address of [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) (e.g. `http://yamtrack:8000`) and your token: the same list there. Yamtrack needs `API_ENABLED=True`. |
-| `BOOKRR_YAMTRACK_PLANNING` | `false` | With `true`, the archived films Yamtrack does not know are first added to your films as *Planning*; otherwise they are skipped. |
+| `BOOKRR_YAMTRACK_PLANNING` | `false` | With `true`, the archived films and seasons Yamtrack does not know are first added to yours as *Planning*; otherwise they are skipped. |
 | `BOOKRR_ARCHIVED_LIST` | `Archiviati` | Name of the list, in Scrob and in Yamtrack. |
 | `BOOKRR_LOG_RETENTION` | `30d` | How many days to keep the log files (minimum `1d`, `0` = forever). |
 | `BOOKRR_LOG_MAX_SIZE` | `50MB` | Maximum size of a log file; past it the day goes on in a new file (minimum `1MB`, `0` = no limit). |

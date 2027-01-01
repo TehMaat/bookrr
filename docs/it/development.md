@@ -46,7 +46,7 @@ Lo script degli screenshot richiede [Playwright](https://playwright.dev) con Chr
 | `internal/bucket`, `internal/s3` | client S3 in sola lettura (ListObjectsV2, SigV4) e letture degli archivi cloud |
 | `internal/smart` | rapporti SMART (smartctl, CrystalDiskInfo) |
 | `internal/unit3d` | tracker UNIT3D: ricerca degli hash, storico release, nomi delle release |
-| `internal/filmlist` | le liste dei film archiviati: client di Scrob e Yamtrack, anteprima e aggiornamento periodico |
+| `internal/filmlist` | le liste dei film e delle stagioni archiviati: client di Scrob e Yamtrack, anteprima e aggiornamento periodico |
 | `internal/logs` | file di log, uno al giorno |
 | `web/` | frontend React + Vite + Tailwind + shadcn/ui |
 | `scripts/demo` | il demo e gli screenshot |

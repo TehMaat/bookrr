@@ -542,7 +542,7 @@ export function TorrentSheet({
               )}
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="ts-tmdb">{t("TMDB id of the film")}</Label>
+              <Label htmlFor="ts-tmdb">{t("TMDB id")}</Label>
               <Input
                 id="ts-tmdb"
                 inputMode="numeric"
@@ -552,7 +552,7 @@ export function TorrentSheet({
                 onChange={(e) => setTmdbId(e.target.value)}
               />
               <span className="text-muted-foreground text-xs">
-                {t("Only for a film whose upload has no id, or a wrong one: it is the number in its address on themoviedb.org. Used for the film lists (Settings); empty, the id of the upload is used.")}
+                {t("Only for a film or a series whose upload has no id, or a wrong one: it is the number in its address on themoviedb.org (for a season, the one of the series). Used for the archived lists (Settings); empty, the id of the upload is used.")}
               </span>
             </div>
             <div className="grid gap-2">

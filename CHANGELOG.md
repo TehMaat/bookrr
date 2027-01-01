@@ -4,6 +4,15 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.6.0] - 2027-01-01
+
+### New
+- **Archived seasons in Scrob and Yamtrack** (#124): next to the films, the lists now take the single seasons of TV series that have at least one archived copy. The number of the season is read from the name of the torrent (`S02`, or `S01-S03` for a pack, which counts for each season); single episodes stay out, and the preview says why. The TMDB id typed in the torrent details now works for a series too. The settings tab is now called **Archived lists**.
+
+### Upgrade notes
+- A list you already started goes on with the films alone: to send the seasons too, open its preview in **Settings → Archived lists** and press **Add the seasons too** (#124).
+- With *Add what is missing to Yamtrack* turned on, a season Yamtrack does not know is added to yours as *Planning*, together with its series if you don't have it (#124).
+
 ## [1.5.0] - 2027-01-01
 
 ### New

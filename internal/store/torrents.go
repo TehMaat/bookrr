@@ -75,8 +75,8 @@ type Torrent struct {
 	// The counters of the upload with this hash on the tracker, wherever the
 	// torrent is; nil when it is not an upload still on the tracker.
 	Peers *Peers `json:"peers"`
-	// TMDB id of the film typed by the user, 0 to use the one of the upload
-	// (see ArchivedFilms).
+	// TMDB id of the film, or series, typed by the user, 0 to use the one of the upload
+	// (see ArchivedTitles).
 	TmdbID int64 `json:"tmdbId"`
 	// The user keeps it on the clients (see SetNeverArchive).
 	neverArchive bool

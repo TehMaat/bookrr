@@ -1,11 +1,12 @@
 // Package filmlist keeps in a list of other programs (Scrob, Yamtrack) the
-// films that have an archived copy in bookrr (issue #122). Nothing is sent before the
-// user has seen the preview and confirmed; from then on the list follows the
-// archives. bookrr removes only the films it added, and never marks a film
-// as watched.
+// films (issue #122) and the single seasons of the series (issue #124) that
+// have an archived copy in bookrr. Nothing is sent before the user has seen
+// the preview and confirmed; from then on the list follows the archives.
+// bookrr removes only the titles it added, and never marks one as watched.
 package filmlist
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -16,19 +17,21 @@ import (
 	"time"
 
 	"github.com/tehmaat/bookrr/internal/store"
+	"github.com/tehmaat/bookrr/internal/unit3d"
 )
 
-// List is a list of films of a program.
+// List is a list of a program.
 type List struct {
 	ID   string
 	Name string
 }
 
-// Item is a film in a list.
+// Item is a film or a season in a list. What else the list has (whole
+// series, episodes…) is not read.
 type Item struct {
-	ID     string
-	TmdbID int64
-	Title  string
+	store.Title
+	ID   string // in the list
+	Name string
 }
 
 // Program is where the list is.
@@ -36,30 +39,30 @@ type Program interface {
 	Lists(ctx context.Context) ([]List, error)
 	Create(ctx context.Context, name string) (List, error)
 	Items(ctx context.Context, list string) ([]Item, error)
-	// Add returns ErrPresent when the film is already in the list,
-	// ErrUnknown when the program does not know the film and a RefusedError
-	// when it does not take it: the other films can go on.
-	Add(ctx context.Context, list string, tmdbID int64) error
+	// Add returns ErrPresent when the title is already in the list,
+	// ErrUnknown when the program does not know it and a RefusedError when
+	// it does not take it: the other titles can go on.
+	Add(ctx context.Context, list string, t store.Title) error
 	Remove(ctx context.Context, list string, i Item) error
 }
 
-// Tracker is a program that puts in a list only the films it knows, such as
+// Tracker is a program that puts in a list only the titles it knows, such as
 // those the user tracks.
 type Tracker interface {
-	// Tracked returns the films the user tracks.
-	Tracked(ctx context.Context) (map[int64]bool, error)
-	// Tracks reports whether the films not tracked are added, as planned.
+	// Tracked returns the films and the seasons the user tracks.
+	Tracked(ctx context.Context) (map[store.Title]bool, error)
+	// Tracks reports whether the titles not tracked are added, as planned.
 	Tracks() bool
 }
 
 var (
-	// ErrPresent is a film added to a list that already has it.
+	// ErrPresent is a title added to a list that already has it.
 	ErrPresent = errors.New("already in the list")
-	// ErrUnknown is a film the program does not know.
-	ErrUnknown = errors.New("film not known to the program")
+	// ErrUnknown is a title the program does not know.
+	ErrUnknown = errors.New("title not known to the program")
 )
 
-// RefusedError is a film the program does not take.
+// RefusedError is a title the program does not take.
 type RefusedError struct{ err error }
 
 func (e *RefusedError) Error() string { return e.err.Error() }
@@ -69,12 +72,12 @@ var errListGone = errors.New("the list is no longer there: open the preview and 
 
 const (
 	// The archives are looked at this often: the program is contacted only
-	// if the films changed, or to check its list again.
+	// if the titles changed, or to check its list again.
 	lookEvery  = time.Minute
 	checkEvery = time.Hour
 	retryAfter = 5 * time.Minute
-	// Films refused in a row before giving up: the program has a problem
-	// of its own (e.g. no TMDB key).
+	// Titles refused in a row before giving up: the program has a problem
+	// of its own (e.g. no TMDB key). The seasons of a series count as one.
 	maxRefused = 10
 )
 
@@ -110,19 +113,19 @@ type State struct {
 	LastResult string    `json:"lastResult"`
 	LastError  string    `json:"lastError"`
 	Refused    []Refused `json:"refused"`
-	// Films the program does not know, left out of the list.
-	Unknown []Film `json:"unknown"`
+	// Titles the program does not know, left out of the list.
+	Unknown []store.ArchivedTitle `json:"unknown"`
 }
 
-// Refused is a film the program did not take in the last round.
+// Refused is a title the program did not take in the last round.
 type Refused struct {
-	TmdbID int64  `json:"tmdbId"`
-	Name   string `json:"name"`
-	Error  string `json:"error"`
+	store.Title
+	Name  string `json:"name"`
+	Error string `json:"error"`
 }
 
 func New(s *store.Store, p Program, o Options) *Keeper {
-	return &Keeper{store: s, program: p, opts: o, wake: make(chan struct{}, 1), state: State{Refused: []Refused{}, Unknown: []Film{}}}
+	return &Keeper{store: s, program: p, opts: o, wake: make(chan struct{}, 1), state: State{Refused: []Refused{}, Unknown: []store.ArchivedTitle{}}}
 }
 
 // Service is the name of the program in the API.
@@ -134,9 +137,12 @@ type Status struct {
 	Label   string `json:"label"`
 	List    string `json:"list"`
 	// Confirmed by the user: the list follows the archives.
-	Active bool  `json:"active"`
-	Films  int   `json:"films"` // put in the list by bookrr
-	State  State `json:"state"`
+	Active bool `json:"active"`
+	Titles int  `json:"titles"` // put in the list by bookrr
+	// Archived seasons waiting for the user to confirm again: the list was
+	// confirmed when it was of films alone.
+	NewSeasons int   `json:"newSeasons"`
+	State      State `json:"state"`
 }
 
 func (k *Keeper) Status(ctx context.Context) (Status, error) {
@@ -150,7 +156,14 @@ func (k *Keeper) Status(ctx context.Context) (Status, error) {
 		if err != nil {
 			return out, err
 		}
-		out.Films = len(own)
+		out.Titles = len(own)
+		if !l.Seasons {
+			titles, err := k.archived(ctx)
+			if err != nil {
+				return out, err
+			}
+			out.NewSeasons = len(titles) - len(films(titles))
+		}
 	}
 	k.stateMu.RLock()
 	defer k.stateMu.RUnlock()
@@ -204,68 +217,79 @@ func (k *Keeper) find(ctx context.Context) (*List, error) {
 	return nil, nil
 }
 
-// Film is a film of the preview.
-type Film struct {
-	TmdbID int64    `json:"tmdbId"`
-	Names  []string `json:"names"`
+// archived returns the archived titles.
+func (k *Keeper) archived(ctx context.Context) ([]store.ArchivedTitle, error) {
+	titles, _, err := k.store.ArchivedTitles(ctx, unit3d.Seasons)
+	return titles, err
 }
 
-// Preview is what a round would do now.
+// films returns the films alone.
+func films(titles []store.ArchivedTitle) []store.ArchivedTitle {
+	out := []store.ArchivedTitle{}
+	for _, t := range titles {
+		if t.IsFilm() {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// Preview is what a round would do now, once confirmed.
 type Preview struct {
 	List string `json:"list"`
 	// The list is already in the program; otherwise confirming creates it.
-	Exists bool   `json:"exists"`
-	Add    []Film `json:"add"`
-	// Films the user does not track in a program that lists only those it
+	Exists bool                  `json:"exists"`
+	Add    []store.ArchivedTitle `json:"add"`
+	// Titles the user does not track in a program that lists only those it
 	// knows: with tracks they are added to it, as planned, otherwise left
 	// out unless the program knows them anyway.
-	Untracked []Film `json:"untracked"`
-	Tracks    bool   `json:"tracks"`
-	// Archived films already in the list.
-	Present []Film `json:"present"`
-	// Films bookrr put in the list, no longer archived.
-	Remove []Film `json:"remove"`
+	Untracked []store.ArchivedTitle `json:"untracked"`
+	Tracks    bool                  `json:"tracks"`
+	// Archived titles already in the list.
+	Present []store.ArchivedTitle `json:"present"`
+	// Titles bookrr put in the list, no longer archived.
+	Remove []store.ArchivedTitle `json:"remove"`
 	// Archived torrents left out, and why.
 	Excluded []store.ExcludedTorrent `json:"excluded"`
-	// Films of the list bookrr doesn't know and leaves there.
+	// Films and seasons of the list bookrr doesn't know and leaves there.
 	Others int `json:"others"`
 }
 
 // plan is the difference between the archives and the list.
 type plan struct {
-	add, present []store.ArchivedFilm
+	add, present []store.ArchivedTitle
 	remove       []Item
-	gone         []int64 // put in the list by bookrr, no longer in either
+	gone         []store.Title // put in the list by bookrr, no longer in either
 	others       int
 }
 
-func compare(films []store.ArchivedFilm, items []Item, own map[int64]bool) plan {
+func compare(titles []store.ArchivedTitle, items []Item, own map[store.Title]bool) plan {
 	var p plan
-	in := map[int64]bool{}
+	in := map[store.Title]bool{}
 	for _, i := range items {
-		in[i.TmdbID] = true
+		in[i.Title] = true
 	}
-	archived := map[int64]bool{}
-	for _, f := range films {
-		archived[f.TmdbID] = true
-		if in[f.TmdbID] {
-			p.present = append(p.present, f)
+	archived := map[store.Title]bool{}
+	for _, t := range titles {
+		archived[t.Title] = true
+		if in[t.Title] {
+			p.present = append(p.present, t)
 		} else {
-			p.add = append(p.add, f)
+			p.add = append(p.add, t)
 		}
 	}
 	for _, i := range items {
 		switch {
-		case archived[i.TmdbID]:
-		case own[i.TmdbID]:
+		case archived[i.Title]:
+		case own[i.Title]:
 			p.remove = append(p.remove, i)
 		default:
 			p.others++
 		}
 	}
-	for id := range own {
-		if !archived[id] && !in[id] {
-			p.gone = append(p.gone, id)
+	for t := range own {
+		if !archived[t] && !in[t] {
+			p.gone = append(p.gone, t)
 		}
 	}
 	return p
@@ -273,8 +297,9 @@ func compare(films []store.ArchivedFilm, items []Item, own map[int64]bool) plan 
 
 // Preview compares the archives with the list, changing nothing in either.
 func (k *Keeper) Preview(ctx context.Context) (Preview, error) {
-	out := Preview{List: k.opts.Name, Add: []Film{}, Untracked: []Film{}, Present: []Film{}, Remove: []Film{}}
-	films, excluded, err := k.store.ArchivedFilms(ctx)
+	none := []store.ArchivedTitle{}
+	out := Preview{List: k.opts.Name, Add: none, Untracked: none, Present: none, Remove: none}
+	titles, excluded, err := k.store.ArchivedTitles(ctx, unit3d.Seasons)
 	if err != nil {
 		return out, err
 	}
@@ -284,7 +309,7 @@ func (k *Keeper) Preview(ctx context.Context) (Preview, error) {
 		return out, err
 	}
 	var items []Item
-	own := map[int64]bool{}
+	own := map[store.Title]bool{}
 	if l != nil {
 		out.List, out.Exists = l.Name, true
 		if items, err = k.program.Items(ctx, l.ID); err != nil {
@@ -301,37 +326,36 @@ func (k *Keeper) Preview(ctx context.Context) (Preview, error) {
 			}
 		}
 	}
-	p := compare(films, items, own)
-	var tracked map[int64]bool
+	p := compare(titles, items, own)
+	var tracked map[store.Title]bool
 	if t, ok := k.program.(Tracker); ok {
 		out.Tracks = t.Tracks()
 		if tracked, err = t.Tracked(ctx); err != nil {
 			return out, err
 		}
 	}
-	for _, f := range p.add {
-		if tracked != nil && !tracked[f.TmdbID] {
-			out.Untracked = append(out.Untracked, Film(f))
+	for _, t := range p.add {
+		if tracked != nil && !tracked[t.Title] {
+			out.Untracked = append(out.Untracked, t)
 			continue
 		}
-		out.Add = append(out.Add, Film(f))
+		out.Add = append(out.Add, t)
 	}
-	for _, f := range p.present {
-		out.Present = append(out.Present, Film(f))
-	}
+	out.Present = append(out.Present, p.present...)
 	for _, i := range p.remove {
-		out.Remove = append(out.Remove, Film{TmdbID: i.TmdbID, Names: []string{i.Title}})
+		out.Remove = append(out.Remove, store.ArchivedTitle{Title: i.Title, Names: []string{i.Name}})
 	}
 	out.Others = p.others
 	return out, nil
 }
 
 // Confirm finds or creates the list and starts keeping it. Already confirmed,
-// it starts a round now.
-func (k *Keeper) Confirm(ctx context.Context) error {
+// it starts a round now; a list confirmed with the films alone gets the
+// seasons only when asked to, from the preview that shows them.
+func (k *Keeper) Confirm(ctx context.Context, seasons bool) error {
 	if l, err := k.confirmed(ctx); err != nil {
 		return err
-	} else if l == nil {
+	} else if l == nil || (seasons && !l.Seasons) {
 		if err := k.confirm(ctx); err != nil {
 			return err
 		}
@@ -359,7 +383,7 @@ func (k *Keeper) confirm(ctx context.Context) error {
 		}
 		l = &created
 	}
-	return k.store.ConfirmFilmList(ctx, store.FilmList{Service: k.opts.Service, Address: k.opts.Address, Name: k.opts.Name, ListID: l.ID})
+	return k.store.ConfirmFilmList(ctx, store.FilmList{Service: k.opts.Service, Address: k.opts.Address, Name: k.opts.Name, ListID: l.ID, Seasons: true})
 }
 
 // Stop ends the round going on and sends nothing more until Confirm.
@@ -382,22 +406,22 @@ func (k *Keeper) update(f func(*State)) {
 }
 
 // Run keeps the list until ctx is done: at start, when confirmed, soon after
-// the archived films change, and every hour.
+// the archived titles change, and every hour.
 func (k *Keeper) Run(ctx context.Context) {
 	t := time.NewTicker(lookEvery)
 	defer t.Stop()
-	var last []int64
+	var last []store.Title
 	var next time.Time
 	woken := false
 	for {
-		ids, err := k.archivedIDs(ctx)
+		now, err := k.archivedNow(ctx)
 		switch {
 		case err != nil:
 			if ctx.Err() == nil {
-				slog.Error("archived films", "err", err)
+				slog.Error("archived titles", "err", err)
 			}
-		case woken || !time.Now().Before(next) || !slices.Equal(ids, last):
-			last = ids
+		case woken || !time.Now().Before(next) || !slices.Equal(now, last):
+			last = now
 			if err := k.Sync(ctx); err != nil {
 				next = time.Now().Add(retryAfter)
 			} else {
@@ -415,14 +439,17 @@ func (k *Keeper) Run(ctx context.Context) {
 	}
 }
 
-func (k *Keeper) archivedIDs(ctx context.Context) ([]int64, error) {
-	films, _, err := k.store.ArchivedFilms(ctx)
-	ids := make([]int64, len(films))
-	for i, f := range films {
-		ids[i] = f.TmdbID
+// archivedNow returns the archived titles in a fixed order, to see if they changed.
+func (k *Keeper) archivedNow(ctx context.Context) ([]store.Title, error) {
+	titles, err := k.archived(ctx)
+	out := make([]store.Title, len(titles))
+	for i, t := range titles {
+		out[i] = t.Title
 	}
-	slices.Sort(ids)
-	return ids, err
+	slices.SortFunc(out, func(a, b store.Title) int {
+		return cmp.Or(cmp.Compare(a.TmdbID, b.TmdbID), cmp.Compare(a.Season, b.Season))
+	})
+	return out, err
 }
 
 // Sync runs one round, if the list is confirmed.
@@ -441,7 +468,7 @@ func (k *Keeper) Sync(ctx context.Context) error {
 		return err
 	}
 	k.update(func(s *State) { s.Running, s.Done, s.Total = true, 0, 0 })
-	res, err := k.sync(ctx, l.ListID)
+	res, err := k.sync(ctx, *l)
 	stopped := ctx.Err() != nil
 	ts := time.Now().UTC().Format(time.RFC3339)
 	k.update(func(s *State) {
@@ -459,9 +486,9 @@ func (k *Keeper) Sync(ctx context.Context) error {
 	case stopped:
 		return nil
 	case err != nil:
-		slog.Warn("list of the archived films", "service", k.opts.Label, "result", res.summary(), "err", err)
+		slog.Warn("list of the archived titles", "service", k.opts.Label, "result", res.summary(), "err", err)
 	default:
-		slog.Info("list of the archived films", "service", k.opts.Label, "result", res.summary())
+		slog.Info("list of the archived titles", "service", k.opts.Label, "result", res.summary())
 	}
 	return err
 }
@@ -470,11 +497,11 @@ func (k *Keeper) Sync(ctx context.Context) error {
 type result struct {
 	present, added, removed int
 	refused                 []Refused
-	unknown                 []Film
+	unknown                 []store.ArchivedTitle
 }
 
 func (r result) summary() string {
-	parts := []string{fmt.Sprintf("%d films in the list", r.present+r.added)}
+	parts := []string{fmt.Sprintf("in the list: %d", r.present+r.added)}
 	if r.added > 0 {
 		parts = append(parts, fmt.Sprintf("%d added", r.added))
 	}
@@ -490,9 +517,10 @@ func (r result) summary() string {
 	return strings.Join(parts, ", ")
 }
 
-func (k *Keeper) sync(ctx context.Context, list string) (result, error) {
-	res := result{refused: []Refused{}, unknown: []Film{}}
-	films, _, err := k.store.ArchivedFilms(ctx)
+func (k *Keeper) sync(ctx context.Context, l store.FilmList) (result, error) {
+	res := result{refused: []Refused{}, unknown: []store.ArchivedTitle{}}
+	list := l.ListID
+	titles, err := k.archived(ctx)
 	if err != nil {
 		return res, err
 	}
@@ -511,17 +539,22 @@ func (k *Keeper) sync(ctx context.Context, list string) (result, error) {
 	if err != nil {
 		return res, err
 	}
+	if !l.Seasons {
+		// Not confirmed yet: as if they were not there.
+		titles = films(titles)
+		items = slices.DeleteFunc(items, func(i Item) bool { return !i.IsFilm() })
+	}
 	own, err := k.store.FilmListItems(ctx, k.opts.Service)
 	if err != nil {
 		return res, err
 	}
-	p := compare(films, items, own)
+	p := compare(titles, items, own)
 	res.present = len(p.present)
 	k.update(func(s *State) { s.Total = len(p.add) + len(p.remove) })
 	done := func() { k.update(func(s *State) { s.Done++ }) }
 
-	for _, id := range p.gone {
-		if err := k.store.DeleteFilmListItem(ctx, k.opts.Service, id); err != nil {
+	for _, t := range p.gone {
+		if err := k.store.DeleteFilmListItem(ctx, k.opts.Service, t); err != nil {
 			return res, err
 		}
 	}
@@ -529,20 +562,20 @@ func (k *Keeper) sync(ctx context.Context, list string) (result, error) {
 		if err := k.program.Remove(ctx, list, i); err != nil {
 			return res, err
 		}
-		if err := k.store.DeleteFilmListItem(ctx, k.opts.Service, i.TmdbID); err != nil {
+		if err := k.store.DeleteFilmListItem(ctx, k.opts.Service, i.Title); err != nil {
 			return res, err
 		}
 		res.removed++
 		done()
 	}
-	inARow := 0
-	for _, f := range p.add {
-		// Written down first: if the answer is lost the film may be in the
+	inARow, lastRefused := 0, int64(0)
+	for _, t := range p.add {
+		// Written down first: if the answer is lost the title may be in the
 		// list all the same, and it is bookrr's.
-		if err := k.store.AddFilmListItem(ctx, k.opts.Service, f.TmdbID); err != nil {
+		if err := k.store.AddFilmListItem(ctx, k.opts.Service, t.Title); err != nil {
 			return res, err
 		}
-		err := k.program.Add(ctx, list, f.TmdbID)
+		err := k.program.Add(ctx, list, t.Title)
 		var no *RefusedError
 		present, unknown, refused := errors.Is(err, ErrPresent), errors.Is(err, ErrUnknown), errors.As(err, &no)
 		if err != nil && !present && !unknown && !refused {
@@ -550,17 +583,20 @@ func (k *Keeper) sync(ctx context.Context, list string) (result, error) {
 		}
 		if err == nil {
 			res.added++
-		} else if err := k.store.DeleteFilmListItem(ctx, k.opts.Service, f.TmdbID); err != nil {
+		} else if err := k.store.DeleteFilmListItem(ctx, k.opts.Service, t.Title); err != nil {
 			// Not added by bookrr (present: someone else put it there since
 			// the list was read).
 			return res, err
 		}
 		if unknown {
-			res.unknown = append(res.unknown, Film(f))
+			res.unknown = append(res.unknown, t)
 		}
 		if refused {
-			res.refused = append(res.refused, Refused{TmdbID: f.TmdbID, Name: f.Names[0], Error: no.Error()})
-			if inARow++; inARow >= maxRefused {
+			res.refused = append(res.refused, Refused{Title: t.Title, Name: t.Names[0], Error: no.Error()})
+			if t.IsFilm() || t.TmdbID != lastRefused {
+				inARow++
+			}
+			if lastRefused = t.TmdbID; inARow >= maxRefused {
 				return res, no
 			}
 		} else {

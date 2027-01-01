@@ -12,7 +12,7 @@ flowchart LR
   S3 -- list of files, every hour --> B
   U3 -- your uploads, every 6 h --> B
   B -- films and episodes archived --> AR
-  B -- list of the archived films --> SC
+  B -- list of archived films and seasons --> SC
   B[bookrr] --> DB[(SQLite in ./data)]
   B --> UI[Web interface and REST API]
   WH[Scripts, qbit_manage, n8n…] -- removal webhook --> B

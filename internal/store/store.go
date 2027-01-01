@@ -485,6 +485,23 @@ CREATE TABLE film_list_items (
 -- The TMDB id of the film typed by the user, 0 for the one of the upload.
 ALTER TABLE torrents ADD COLUMN tmdb_id INTEGER NOT NULL DEFAULT 0;
 `,
+	`
+-- Also the single seasons of the series (issue #124): season is the number
+-- of the season, -1 for a film. tmdb_id alone is not enough: films and
+-- series are numbered apart. seasons is 1 when the user confirmed the list
+-- with them: a list confirmed before goes on with the films alone.
+CREATE TABLE film_list_items_new (
+	service TEXT NOT NULL REFERENCES film_lists(service) ON DELETE CASCADE,
+	tmdb_id INTEGER NOT NULL,
+	season INTEGER NOT NULL DEFAULT -1,
+	added_at TEXT NOT NULL,
+	PRIMARY KEY (service, tmdb_id, season)
+);
+INSERT INTO film_list_items_new (service, tmdb_id, added_at) SELECT service, tmdb_id, added_at FROM film_list_items;
+DROP TABLE film_list_items;
+ALTER TABLE film_list_items_new RENAME TO film_list_items;
+ALTER TABLE film_lists ADD COLUMN seasons INTEGER NOT NULL DEFAULT 0;
+`,
 }
 
 // compact gives back to the disk the space a migration freed (the files

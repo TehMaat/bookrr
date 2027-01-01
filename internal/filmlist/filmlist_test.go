@@ -22,9 +22,10 @@ import (
 const key = "changeme"
 
 type fakeItem struct {
-	id   int64
-	tmdb int64
-	kind string
+	id     int64
+	tmdb   int64
+	kind   string
+	season *int
 }
 
 // fakeScrob answers as the code of Scrob 2.43 does.
@@ -80,6 +81,7 @@ func (f *fakeScrob) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		Name      string `json:"name"`
 		TmdbID    int64  `json:"tmdb_id"`
 		MediaType string `json:"media_type"`
+		Season    *int   `json:"season_number"`
 	}
 	json.NewDecoder(r.Body).Decode(&body)
 	if parts[0] != "" && f.lists[id] == "" {
@@ -100,7 +102,7 @@ func (f *fakeScrob) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case len(parts) == 1 && r.Method == http.MethodGet:
 		out := []map[string]any{}
 		for _, i := range f.items[id] {
-			out = append(out, map[string]any{"id": i.id, "media": map[string]any{"tmdb_id": i.tmdb, "type": i.kind, "title": fmt.Sprint("Film ", i.tmdb)}})
+			out = append(out, map[string]any{"id": i.id, "media": map[string]any{"tmdb_id": i.tmdb, "type": i.kind, "title": fmt.Sprint("Film ", i.tmdb), "season_number": i.season}})
 		}
 		answer(200, map[string]any{"id": id, "name": f.lists[id], "items": out})
 	case len(parts) == 2 && r.Method == http.MethodPost:
@@ -111,11 +113,14 @@ func (f *fakeScrob) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			no(404, "Media not found: 404")
 			return
 		}
-		if slices.ContainsFunc(f.items[id], func(i fakeItem) bool { return i.tmdb == body.TmdbID && i.kind == body.MediaType }) {
+		if slices.ContainsFunc(f.items[id], func(i fakeItem) bool {
+			return i.tmdb == body.TmdbID && i.kind == body.MediaType && (i.season == nil) == (body.Season == nil) && (i.season == nil || *i.season == *body.Season)
+		}) {
 			no(409, "Item already in list")
 			return
 		}
 		f.put(id, body.TmdbID, body.MediaType)
+		f.items[id][len(f.items[id])-1].season = body.Season
 		answer(201, map[string]any{"id": f.next})
 	case len(parts) == 3 && r.Method == http.MethodDelete:
 		item, _ := strconv.ParseInt(parts[2], 10, 64)
@@ -133,7 +138,7 @@ func (f *fakeScrob) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (f *fakeScrob) put(list, tmdb int64, kind string) {
 	f.next++
-	f.items[list] = append(f.items[list], fakeItem{f.next, tmdb, kind})
+	f.items[list] = append(f.items[list], fakeItem{id: f.next, tmdb: tmdb, kind: kind})
 }
 
 // films returns the films in a list, sorted, and forgets the writes.
@@ -149,6 +154,20 @@ func (f *fakeScrob) films(list int64) []int64 {
 	}
 	slices.Sort(out)
 	return out
+}
+
+// seasons returns the seasons in a list as "id/season", sorted.
+func (f *fakeScrob) seasons(list int64) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := []string{}
+	for _, i := range f.items[list] {
+		if i.season != nil {
+			out = append(out, fmt.Sprint(i.tmdb, "/", *i.season))
+		}
+	}
+	slices.Sort(out)
+	return strings.Join(out, " ")
 }
 
 func (f *fakeScrob) set(fn func()) {
@@ -170,8 +189,13 @@ func newStore(t *testing.T) *store.Store {
 // archive adds an archived torrent with the film typed.
 func archive(t *testing.T, s *store.Store, hash string, tmdb int64) {
 	t.Helper()
+	archiveNamed(t, s, hash, "Film."+hash, tmdb)
+}
+
+func archiveNamed(t *testing.T, s *store.Store, hash, name string, tmdb int64) {
+	t.Helper()
 	if _, err := s.CreateManualTorrent(t.Context(), store.ManualInput{
-		TorrentInput: store.TorrentInput{Hash: hash, Name: "Film." + hash}, Archive: &store.ArchiveInput{Path: "/shelf"}}); err != nil {
+		TorrentInput: store.TorrentInput{Hash: hash, Name: name}, Archive: &store.ArchiveInput{Path: "/shelf"}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.UpdateTorrent(t.Context(), hash, store.TorrentPatch{TmdbID: &tmdb}); err != nil {
@@ -226,13 +250,13 @@ func TestKeeper(t *testing.T) {
 	}
 
 	// Confirmed: the films already archived enter, each once.
-	if err := k.Confirm(ctx); err != nil {
+	if err := k.Confirm(ctx, false); err != nil {
 		t.Fatal(err)
 	}
 	round(t, k)
 	const list = 2
 	same(t, "first round", f.films(list), 900001, 900002)
-	if st, err := k.Status(ctx); err != nil || !st.Active || st.Films != 2 || st.State.Running || st.State.LastResult != "2 films in the list, 2 added" {
+	if st, err := k.Status(ctx); err != nil || !st.Active || st.Titles != 2 || st.State.Running || st.State.LastResult != "in the list: 2, 2 added" {
 		t.Fatalf("status %+v %v", st, err)
 	}
 	round(t, k)
@@ -279,7 +303,7 @@ func TestKeeper(t *testing.T) {
 	round(t, k)
 	same(t, "stopped", f.films(list), 900003, 900010, 900011)
 	// Confirmed again: bookrr still knows what it added.
-	if err := k.Confirm(ctx); err != nil {
+	if err := k.Confirm(ctx, false); err != nil {
 		t.Fatal(err)
 	}
 	round(t, k)
@@ -297,6 +321,82 @@ func TestKeeper(t *testing.T) {
 	same(t, "old list", f.films(list), 900004, 900010, 900011)
 }
 
+// The seasons enter one by one, next to the films; a list confirmed when it
+// was of films alone gets them only once confirmed again.
+func TestKeeperSeasons(t *testing.T) {
+	ctx := t.Context()
+	s, f := newStore(t), newScrob(t)
+	archive(t, s, "film", 900001)
+	archiveNamed(t, s, "pack", "Harbor.Lights.S01-S02.1080p", 900001) // the number of the film too
+	archiveNamed(t, s, "one", "Harbor.Lights.S02.2160p", 900001)
+	archiveNamed(t, s, "episode", "Harbor.Lights.S03E01", 900001)
+	k := keeper(s, f, "Archiviati")
+	// As 1.5 left it: confirmed, without the seasons.
+	f.next = 2
+	f.lists[2] = "Archiviati"
+	if err := s.ConfirmFilmList(ctx, store.FilmList{Service: "scrob", Address: f.URL, Name: "Archiviati", ListID: "2"}); err != nil {
+		t.Fatal(err)
+	}
+	season := 1
+	f.set(func() {
+		f.put(2, 900009, "series") // a whole series, by hand
+		f.put(2, 900008, "series") // a season, by hand
+		f.items[2][1].season = &season
+	})
+	check := func(what, seasons string, waiting int) {
+		t.Helper()
+		if got := f.seasons(2); got != seasons {
+			t.Fatalf("%s: %q, want %q", what, got, seasons)
+		}
+		if st, err := k.Status(ctx); err != nil || !st.Active || st.NewSeasons != waiting {
+			t.Fatalf("%s: %+v %v", what, st, err)
+		}
+	}
+	round(t, k)
+	same(t, "the film", f.films(2), 900001)
+	check("not confirmed", "900008/1", 2)
+	p, err := k.Preview(ctx)
+	if err != nil || len(p.Add) != 2 || len(p.Present) != 1 || p.Others != 1 || len(p.Remove) != 0 || len(p.Excluded) != 1 {
+		t.Fatalf("preview %+v %v", p, err)
+	}
+	// "Update now" is not the confirmation.
+	if err := k.Confirm(ctx, false); err != nil {
+		t.Fatal(err)
+	}
+	round(t, k)
+	check("updated", "900008/1", 2)
+
+	if err := k.Confirm(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	round(t, k)
+	check("confirmed", "900001/1 900001/2 900008/1", 0)
+	same(t, "still the film", f.films(2), 900001)
+
+	// The pack goes: the second season has another copy.
+	unarchive(t, s, "pack")
+	unarchive(t, s, "film")
+	round(t, k)
+	check("one copy left", "900001/2 900008/1", 0)
+	same(t, "the film left", f.films(2))
+	unarchive(t, s, "one")
+	round(t, k)
+	check("none left", "900008/1", 0)
+	if n := len(f.items[2]); n != 2 {
+		t.Fatalf("those by hand: %+v", f.items[2])
+	}
+
+	// A series with many seasons refused is one problem, not many.
+	archiveNamed(t, s, "wrong", "Wrong.Series.S01-S20", 900050)
+	archiveNamed(t, s, "z", "Zebra.Road.S01", 900051)
+	f.set(func() { f.unknown[900050] = true })
+	round(t, k)
+	check("after the refused", "900008/1 900051/1", 0)
+	if st, _ := k.Status(ctx); len(st.State.Refused) != 20 {
+		t.Fatalf("status %+v", st)
+	}
+}
+
 // A list with the same name made by the user is used, and its films stay.
 func TestKeeperAdoptsList(t *testing.T) {
 	s, f := newStore(t), newScrob(t)
@@ -306,7 +406,7 @@ func TestKeeperAdoptsList(t *testing.T) {
 	archive(t, s, "a", 900001)
 	archive(t, s, "b", 900002)
 	k := keeper(s, f, "Archiviati")
-	if err := k.Confirm(t.Context()); err != nil {
+	if err := k.Confirm(t.Context(), false); err != nil {
 		t.Fatal(err)
 	}
 	round(t, k)
@@ -336,14 +436,14 @@ func TestKeeperErrors(t *testing.T) {
 	archive(t, s, "b", 900002)
 	archive(t, s, "c", 900003)
 	k := keeper(s, f, "Archiviati")
-	if err := k.Confirm(t.Context()); err != nil {
+	if err := k.Confirm(t.Context(), false); err != nil {
 		t.Fatal(err)
 	}
 	// A film Scrob does not take: the others go on.
 	f.set(func() { f.unknown[900002] = true })
 	round(t, k)
 	same(t, "the others", f.films(2), 900001, 900003)
-	if st, _ := k.Status(t.Context()); len(st.State.Refused) != 1 || st.State.Refused[0].TmdbID != 900002 || st.Films != 2 || st.State.LastError != "" {
+	if st, _ := k.Status(t.Context()); len(st.State.Refused) != 1 || st.State.Refused[0].TmdbID != 900002 || st.Titles != 2 || st.State.LastError != "" {
 		t.Fatalf("status %+v", st)
 	}
 	// Down: an error, and the next round makes up for it.
@@ -387,7 +487,7 @@ func TestRunAndStop(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan struct{})
 	go func() { k.Run(ctx); close(done) }()
-	if err := k.Confirm(t.Context()); err != nil {
+	if err := k.Confirm(t.Context(), false); err != nil {
 		t.Fatal(err)
 	}
 	<-halfway

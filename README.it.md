@@ -31,7 +31,7 @@ L'inventario dei tuoi torrent: **dove sono** (su quale client qBittorrent, su qu
 - 🔔 **Release rimosse**: quando un torrent con il tag `Personal Release` sparisce da tutti i client, bookrr ti chiede **dove l'hai spostato** (disco, adottatore, eliminato, altro). Anche via webhook.
 - 💽 **Archivi offline**: dischi con numero di serie, modello, capacità e posizione, **dati SMART** incollati da `smartctl` o CrystalDiskInfo e un **Codice QR** da attaccare a ogni disco che apre l'elenco dei suoi torrent. Incolla il **listing di un disco** (`ls`, `find`, `dir`, `Get-ChildItem`): bookrr trova i torrent che ci sono, controlla le dimensioni e li toglie dal client giusto e da **Radarr** e **Sonarr**.
 - ☁️ **Archivi su cloud S3** (Scaleway e servizi compatibili), in **sola lettura**: bookrr riconosce da solo cosa hai spostato nel bucket.
-- 🎬 **Film archiviati in [Scrob](https://github.com/ellite/scrob) e [Yamtrack](https://github.com/FuzzyGrim/Yamtrack)**: una lista con i film che hai sui dischi, che si tiene aggiornata da sola. Prima vedi l'anteprima, e non parte nulla finché non confermi.
+- 🎬 **Film e stagioni archiviati in [Scrob](https://github.com/ellite/scrob) e [Yamtrack](https://github.com/FuzzyGrim/Yamtrack)**: una lista con i film e le singole stagioni che hai sui dischi, che si tiene aggiornata da sola. Prima vedi l'anteprima, e non parte nulla finché non confermi.
 - 🤝 **Adottatori**: le persone che hanno adottato le tue release e continuano a condividerle.
 - 📥 **Import da CSV/Excel** dei torrent già archiviati.
 - 🚀 **Storico release** dal tracker UNIT3D (anche gli upload anonimi) con seeder e completati, collegato ai torrent di bookrr; l'**hash** dei torrent aggiunti senza viene cercato sul tracker.
@@ -81,7 +81,7 @@ Tutto viene salvato in `./data`. Gli altri modi di installarlo, i tag dell'immag
 | [Installazione](docs/it/installation.md) | Docker Compose, docker run, tag dell'immagine e aggiornamenti, compilazione, senza Docker |
 | [Configurazione](docs/it/configuration.md) | Settings e variabili d'ambiente |
 | [Client, duplicati e segnalazioni](docs/it/clients-and-alerts.md) | sincronizzazione, release rimosse, spostamenti e adozioni, webhook di rimozione |
-| [Archivi](docs/it/archives.md) | dischi e QR code, dati SMART, bucket S3, listing di un disco con Radarr e Sonarr, film archiviati in Scrob e Yamtrack, import CSV |
+| [Archivi](docs/it/archives.md) | dischi e QR code, dati SMART, bucket S3, listing di un disco con Radarr e Sonarr, film e stagioni archiviati in Scrob e Yamtrack, import CSV |
 | [Tracker](docs/it/tracker.md) | ricerca degli hash, storico release, release archiviabili |
 | [Spostati in Wayfinderr](docs/it/missing.md) | stagioni e film mancanti, risoluzione massima, piano release |
 | [Log](docs/it/logs.md) | file di log e pagina Logs |

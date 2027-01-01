@@ -9,10 +9,11 @@ import (
 	"sync"
 )
 
-// yamtrackFake keeps the films and the lists of a Yamtrack in memory (issue #122).
+// yamtrackFake keeps the films, the seasons and the lists of a Yamtrack in
+// memory (issues #122 and #124).
 type yamtrackFake struct {
 	mu      sync.Mutex
-	tracked []string // TMDB ids
+	tracked []string // TMDB ids: "9031" a film, "8001/2" a season
 	names   []string // of the lists: the id is the place, from 1
 	items   [][]string
 }
@@ -30,20 +31,30 @@ func (f *yamtrackFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	page := func(all []any) {
 		answer(200, map[string]any{"pagination": map[string]any{"total": len(all)}, "results": all})
 	}
-	films := func(ids []string) {
+	titles := func(ids []string, kinds ...string) {
 		all := []any{}
-		for _, id := range ids {
-			all = append(all, map[string]any{"item": map[string]any{"media_id": id, "source": "tmdb", "media_type": "movie", "title": "TMDB " + id}})
+		for _, t := range ids {
+			id, season, ok := strings.Cut(t, "/")
+			item := map[string]any{"media_id": id, "source": "tmdb", "media_type": "movie", "title": "TMDB " + id}
+			if ok {
+				item["media_type"] = "season"
+				item["season_number"], _ = strconv.Atoi(season)
+			}
+			if slices.Contains(kinds, item["media_type"].(string)) {
+				all = append(all, map[string]any{"item": item})
+			}
 		}
 		page(all)
 	}
 	var in struct {
 		Name    string `json:"name"`
 		MediaID string `json:"media_id"`
+		Season  *int   `json:"season_number"`
 	}
 	json.NewDecoder(r.Body).Decode(&in)
 	parts := strings.Split(strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/v1"), "/"), "/")
-	// The list of "lists/1/items" and of "media/movie/tmdb/9061/lists/1".
+	// The list of "lists/1/items", "media/movie/tmdb/9061/lists/1" and
+	// "media/tv/tmdb/8001/2/lists/1".
 	list := func(i int) int {
 		n, _ := strconv.Atoi(parts[i])
 		if n < 1 || n > len(f.names) {
@@ -66,24 +77,28 @@ func (f *yamtrackFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		answer(201, map[string]any{"id": len(f.names), "name": in.Name})
 	case parts[0] == "lists" && len(parts) == 3:
 		if l := list(1); l >= 0 {
-			films(f.items[l])
+			titles(f.items[l], "movie", "season")
 		}
 	case len(parts) == 2 && r.Method == http.MethodGet:
-		films(f.tracked)
+		titles(f.tracked, parts[1])
 	case len(parts) == 2:
+		if in.Season != nil {
+			in.MediaID += "/" + strconv.Itoa(*in.Season)
+		}
 		f.tracked = append(f.tracked, in.MediaID)
 		answer(201, map[string]any{})
-	case len(parts) == 6:
-		l := list(5)
+	case len(parts) == 6, len(parts) == 7:
+		l := list(len(parts) - 1)
+		title := strings.Join(parts[3:len(parts)-2], "/")
 		switch {
 		case l < 0:
 		case r.Method == http.MethodDelete:
-			f.items[l] = slices.DeleteFunc(f.items[l], func(id string) bool { return id == parts[3] })
+			f.items[l] = slices.DeleteFunc(f.items[l], func(id string) bool { return id == title })
 			w.WriteHeader(204)
-		case !slices.Contains(f.tracked, parts[3]):
+		case !slices.Contains(f.tracked, title):
 			answer(404, map[string]any{"detail": "Media not found."})
 		default:
-			f.items[l] = append(f.items[l], parts[3])
+			f.items[l] = append(f.items[l], title)
 			answer(200, []any{})
 		}
 	default:
