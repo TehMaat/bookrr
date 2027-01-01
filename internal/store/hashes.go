@@ -86,9 +86,10 @@ func (s *Store) ReplaceHash(ctx context.Context, oldHash string, found TrackerTo
 		tags     string
 		personal bool
 		notes    string
+		tmdb     int64
 	}
-	err = tx.QueryRowContext(ctx, `SELECT size, tags, personal_release, notes FROM torrents WHERE hash = ?`, oldHash).
-		Scan(&old.size, &old.tags, &old.personal, &old.notes)
+	err = tx.QueryRowContext(ctx, `SELECT size, tags, personal_release, notes, tmdb_id FROM torrents WHERE hash = ?`, oldHash).
+		Scan(&old.size, &old.tags, &old.personal, &old.notes, &old.tmdb)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, ErrNotFound
 	}
@@ -107,13 +108,14 @@ UPDATE torrents SET
 	size = CASE WHEN size = 0 THEN ? ELSE size END,
 	tags = CASE WHEN tags = '' THEN ? ELSE tags END,
 	personal_release = MAX(personal_release, ?),
+	tmdb_id = CASE WHEN tmdb_id = 0 THEN ? ELSE tmdb_id END,
 	notes = CASE WHEN notes = '' THEN ? WHEN ? = '' OR notes = ? THEN notes ELSE notes || char(10) || ? END,
 	hash_lookup_at = ?, hash_lookup_error = '', tracker_url = CASE WHEN ? = '' THEN tracker_url ELSE ? END, updated_at = ?
-WHERE hash = ?`, old.size, old.tags, boolInt(old.personal), old.notes, old.notes, old.notes, old.notes, ts, found.URL, found.URL, ts, newHash)
+WHERE hash = ?`, old.size, old.tags, boolInt(old.personal), old.tmdb, old.notes, old.notes, old.notes, old.notes, ts, found.URL, found.URL, ts, newHash)
 	} else {
 		_, err = tx.ExecContext(ctx, `
-INSERT INTO torrents (hash, name, size, tags, category, tracker, personal_release, manual, notes, first_seen_at, last_seen_at, updated_at, hash_lookup_at, hash_lookup_error, tracker_url)
-SELECT ?, name, size, tags, category, tracker, personal_release, manual, notes, first_seen_at, last_seen_at, ?, ?, '', ?
+INSERT INTO torrents (hash, name, size, tags, category, tracker, personal_release, manual, notes, first_seen_at, last_seen_at, updated_at, hash_lookup_at, hash_lookup_error, tracker_url, tmdb_id)
+SELECT ?, name, size, tags, category, tracker, personal_release, manual, notes, first_seen_at, last_seen_at, ?, ?, '', ?, tmdb_id
 FROM torrents WHERE hash = ?`, newHash, ts, ts, found.URL, oldHash)
 	}
 	if err != nil {

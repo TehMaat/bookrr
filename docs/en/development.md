@@ -21,7 +21,7 @@ cd web && npm run lint
 
 ## Demo and screenshots
 
-`scripts/demo` runs bookrr with made-up data: two qBittorrent clients, a UNIT3D tracker, Radarr, Sonarr and an S3 bucket are faked in the same process, and the data is entered through bookrr's own API. Every title, release group and user is invented. It is how the screenshots of this documentation are made:
+`scripts/demo` runs bookrr with made-up data: two qBittorrent clients, a UNIT3D tracker, Radarr, Sonarr, Scrob and an S3 bucket are faked in the same process, and the data is entered through bookrr's own API. Every title, release group and user is invented. It is how the screenshots of this documentation are made:
 
 ```bash
 cd web && npm run build && cd ..
@@ -46,6 +46,7 @@ The screenshot script needs [Playwright](https://playwright.dev) with Chromium (
 | `internal/bucket`, `internal/s3` | read-only S3 client (ListObjectsV2, SigV4) and the reads of the cloud archives |
 | `internal/smart` | SMART reports (smartctl, CrystalDiskInfo) |
 | `internal/unit3d` | UNIT3D tracker: hash lookup, release history, release names |
+| `internal/filmlist` | the list of the archived films: client of Scrob, preview and periodic update |
 | `internal/logs` | log files, one per day |
 | `web/` | React + Vite + Tailwind + shadcn/ui frontend |
 | `scripts/demo` | the demo and the screenshots |
@@ -54,10 +55,10 @@ The screenshot script needs [Playwright](https://playwright.dev) with Chromium (
 flowchart LR
   UI[web/ React] -- /api --> API[internal/api]
   API --> ST[(internal/store SQLite)]
-  APP[internal/app] --> SY[syncer] & BU[bucket] & U3[unit3d]
+  APP[internal/app] --> SY[syncer] & BU[bucket] & U3[unit3d] & FL[filmlist]
   SY --> QB[qbit] --> ST
   BU --> S3[s3]
-  SY & BU & U3 --> ST
+  SY & BU & U3 & FL --> ST
 ```
 
 The logo and its colors are defined in `web/src/lib/accent.ts`; after changing them, `cd web && npm run logos` writes `docs/img/logo/` and `web/public/favicon.svg` again.

@@ -60,4 +60,19 @@ func TestApply(t *testing.T) {
 	if len(r.stops) != 2 {
 		t.Fatalf("running %v", r.stops)
 	}
+
+	// Scrob: its list only, started again with a new name.
+	cfg.ScrobURL, cfg.ScrobAPIKey, cfg.ArchivedList = tracker.URL, "k", "Archiviati"
+	f := r.Apply(cfg)
+	if len(f.FilmLists) != 1 || f.Syncer != e.Syncer {
+		t.Fatalf("scrob %+v", f)
+	}
+	cfg.ArchivedList = "Shelf"
+	if g := r.Apply(cfg); len(g.FilmLists) != 1 || g.FilmLists[0] == f.FilmLists[0] {
+		t.Fatalf("list name %+v", g)
+	}
+	cfg.ScrobURL, cfg.ScrobAPIKey = "", ""
+	if g := r.Apply(cfg); len(g.FilmLists) != 0 || len(r.stops) != 2 {
+		t.Fatalf("no scrob %+v, running %v", g, r.stops)
+	}
 }

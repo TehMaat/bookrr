@@ -51,3 +51,8 @@ services:
       # BOOKRR_SONARR_LINK_URL: http://192.168.1.10:8989
       # BOOKRR_SONARR_URL: http://sonarr:8989
       # BOOKRR_SONARR_API_KEY: your-sonarr-api-key
+      # Scrob: your archived films in one of its lists, once confirmed in
+      # Settings, Film lists
+      # BOOKRR_SCROB_URL: http://scrob:7330
+      # BOOKRR_SCROB_API_KEY: your-scrob-api-key
+      # BOOKRR_ARCHIVED_LIST: Archiviati

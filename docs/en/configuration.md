@@ -14,6 +14,8 @@ Most options are set from **Settings** in the interface, and apply right away wi
 | `BOOKRR_RADARR_URL` / `BOOKRR_RADARR_API_KEY` | — | Address of [Radarr](https://radarr.video) (e.g. `http://radarr:7878`) and its API key: the films archived from a disk listing are deleted there. |
 | `BOOKRR_RADARR_LINK_URL` / `BOOKRR_SONARR_LINK_URL` | — | Their address in the browser, for the links to films and series, when the one above works only for bookrr (e.g. `http://192.168.1.10:7878`). |
 | `BOOKRR_SONARR_URL` / `BOOKRR_SONARR_API_KEY` | — | Address of [Sonarr](https://sonarr.tv) (e.g. `http://sonarr:8989`) and its API key: the episodes archived from a disk listing are deleted there. |
+| `BOOKRR_SCROB_URL` / `BOOKRR_SCROB_API_KEY` | — | Address of [Scrob](https://github.com/ellite/scrob) (e.g. `http://scrob:7330`) and its API key: the [archived films](archives.md#archived-films-in-scrob) are kept in a list there, once you confirm it in Settings. |
+| `BOOKRR_ARCHIVED_LIST` | `Archiviati` | Name of that list. |
 | `BOOKRR_LOG_RETENTION` | `30d` | How many days to keep the log files (minimum `1d`, `0` = forever). |
 | `BOOKRR_LOG_MAX_SIZE` | `50MB` | Maximum size of a log file; past it the day goes on in a new file (minimum `1MB`, `0` = no limit). |
 | `BOOKRR_LOG_LEVEL` | `info` | Minimum level written: `debug`, `info`, `warn` or `error`. |
@@ -51,6 +53,6 @@ Set in the environment (`BOOKRR_AUTH_USER` with `BOOKRR_AUTH_PASSWORD`, or with 
 
 ## Protections
 
-- **A saved password or key goes only to its address.** When you change the address of a client, of a cloud archive or of a service (tracker, Radarr, Sonarr), type its password or key again: the form says so, and both **Test** and **Save** refuse a new address without it. A key set as an environment variable goes only to the address in the environment: set both there.
+- **A saved password or key goes only to its address.** When you change the address of a client, of a cloud archive or of a service (tracker, Radarr, Sonarr, Scrob), type its password or key again: the form says so, and both **Test** and **Save** refuse a new address without it. A key set as an environment variable goes only to the address in the environment: set both there.
 - **Requests from other sites are refused.** A page opened in your browser cannot add, change or delete anything in bookrr in your place: the browser tells bookrr which site a request comes from, and bookrr accepts changes only from its own pages. Scripts, `curl` and the webhook are not affected.
 - **bookrr is not shown inside a frame of another site**, so another page cannot cover it and make you click on it. Dashboards that embed it in an `<iframe>` (Organizr, Homarr…) can no longer show it: open it in its own tab.

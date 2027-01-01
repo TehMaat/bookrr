@@ -75,6 +75,9 @@ type Torrent struct {
 	// The counters of the upload with this hash on the tracker, wherever the
 	// torrent is; nil when it is not an upload still on the tracker.
 	Peers *Peers `json:"peers"`
+	// TMDB id of the film typed by the user, 0 to use the one of the upload
+	// (see ArchivedFilms).
+	TmdbID int64 `json:"tmdbId"`
 	// The user keeps it on the clients (see SetNeverArchive).
 	neverArchive bool
 }
@@ -105,13 +108,13 @@ func (t *Torrent) finalize() {
 }
 
 const torrentCols = `hash, name, size, tags, category, tracker, personal_release, manual, notes, first_seen_at, last_seen_at, updated_at, hash_lookup_at, hash_lookup_error, tracker_url,
-	EXISTS (SELECT 1 FROM torrent_files f WHERE f.hash = torrents.hash), never_archive`
+	EXISTS (SELECT 1 FROM torrent_files f WHERE f.hash = torrents.hash), never_archive, tmdb_id`
 
 func scanTorrent(row interface{ Scan(...any) error }) (Torrent, error) {
 	var t Torrent
 	var tags string
 	var last, lookup sql.NullString
-	err := row.Scan(&t.Hash, &t.Name, &t.Size, &tags, &t.Category, &t.Tracker, &t.PersonalRelease, &t.Manual, &t.Notes, &t.FirstSeenAt, &last, &t.UpdatedAt, &lookup, &t.HashLookupError, &t.TrackerURL, &t.HasTorrentFile, &t.neverArchive)
+	err := row.Scan(&t.Hash, &t.Name, &t.Size, &tags, &t.Category, &t.Tracker, &t.PersonalRelease, &t.Manual, &t.Notes, &t.FirstSeenAt, &last, &t.UpdatedAt, &lookup, &t.HashLookupError, &t.TrackerURL, &t.HasTorrentFile, &t.neverArchive, &t.TmdbID)
 	t.Tags = SplitTags(tags)
 	t.LastSeenAt = nullStr(last)
 	t.HashLookupAt = nullStr(lookup)
@@ -390,9 +393,15 @@ type TorrentPatch struct {
 	Category        *string   `json:"category"`
 	PersonalRelease *bool     `json:"personalRelease"`
 	Notes           *string   `json:"notes"`
+	TmdbID          *int64    `json:"tmdbId"`
 }
 
+var ErrInvalidTmdbID = errors.New("invalid TMDB id: a number, 0 for none")
+
 func (s *Store) UpdateTorrent(ctx context.Context, hash string, p TorrentPatch) (Torrent, error) {
+	if p.TmdbID != nil && *p.TmdbID < 0 {
+		return Torrent{}, ErrInvalidTmdbID
+	}
 	sets, args := []string{}, []any{}
 	add := func(col string, v any) { sets = append(sets, col+" = ?"); args = append(args, v) }
 	if p.Name != nil {
@@ -412,6 +421,9 @@ func (s *Store) UpdateTorrent(ctx context.Context, hash string, p TorrentPatch) 
 	}
 	if p.Notes != nil {
 		add("notes", *p.Notes)
+	}
+	if p.TmdbID != nil {
+		add("tmdb_id", *p.TmdbID)
 	}
 	add("updated_at", now())
 	args = append(args, hash)

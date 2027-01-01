@@ -24,6 +24,7 @@ import (
 
 	"github.com/tehmaat/bookrr/internal/bucket"
 	"github.com/tehmaat/bookrr/internal/config"
+	"github.com/tehmaat/bookrr/internal/filmlist"
 	"github.com/tehmaat/bookrr/internal/logs"
 	"github.com/tehmaat/bookrr/internal/qbit"
 	"github.com/tehmaat/bookrr/internal/smart"
@@ -40,6 +41,8 @@ type Services struct {
 	Buckets *bucket.Scanner
 	Hashes  *unit3d.Resolver // nil when no UNIT3D tracker is configured
 	History *unit3d.History  // nil when no UNIT3D tracker is configured
+	// The lists of the archived films, one per program configured.
+	FilmLists []*filmlist.Keeper
 }
 
 type Server struct {
@@ -150,6 +153,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/config/test", s.testConfig)
 	mux.HandleFunc("GET /api/settings", s.getSettings)
 	mux.HandleFunc("PUT /api/settings", s.saveSettings)
+
+	mux.HandleFunc("GET /api/film-lists", s.filmLists)
+	mux.HandleFunc("GET /api/film-lists/{service}/preview", s.previewFilmList)
+	mux.HandleFunc("POST /api/film-lists/{service}/sync", s.syncFilmList)
+	mux.HandleFunc("DELETE /api/film-lists/{service}", s.stopFilmList)
 
 	mux.HandleFunc("GET /api/logs", s.readLogs)
 	mux.HandleFunc("GET /api/logs/files", s.logFiles)
@@ -652,6 +660,10 @@ func (s *Server) updateTorrent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	t, err := s.store.UpdateTorrent(r.Context(), r.PathValue("hash"), p)
+	if errors.Is(err, store.ErrInvalidTmdbID) {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if err != nil {
 		s.fail(w, err)
 		return

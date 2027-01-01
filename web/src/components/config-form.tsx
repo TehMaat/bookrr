@@ -18,6 +18,7 @@ const tests: Record<ConfigGroup, { service: ConfigService; label: string }[]> = 
     { service: "radarr", label: t("Test Radarr") },
     { service: "sonarr", label: t("Test Sonarr") },
   ],
+  lists: [{ service: "scrob", label: t("Test Scrob") }],
 }
 
 /** What the form holds for an option: the value typed and, for a secret, whether it is to be removed. */
@@ -88,7 +89,7 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
         return (
           <div key={o.key} className="grid gap-1.5">
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <Label htmlFor={o.key}>{o.label}</Label>
+              <Label htmlFor={o.key}>{t(o.label)}</Label>
               <code className="text-muted-foreground text-[11px]">{o.key}</code>
             </div>
             <div className="flex items-center gap-2">
@@ -132,7 +133,7 @@ export function ConfigForm({ group, open }: { group: ConfigGroup; open: boolean 
                   <Lock className="size-3" /> {t("Set by the environment variable: remove it from the docker-compose to change it.")}
                 </span>
               )}
-              {o.help}
+              {t(o.help)}
             </p>
           </div>
         )

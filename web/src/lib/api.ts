@@ -99,6 +99,8 @@ export type Torrent = {
   personalRelease: boolean
   manual: boolean
   notes: string
+  /** TMDB id of the film typed by the user, 0 to use the one of the upload. */
+  tmdbId: number
   firstSeenAt: string
   lastSeenAt: string | null
   updatedAt: string
@@ -321,7 +323,7 @@ export type Settings = {
 }
 
 /** Group of the options of the configuration, as shown in the settings. */
-export type ConfigGroup = "general" | "unit3d" | "arr"
+export type ConfigGroup = "general" | "unit3d" | "arr" | "lists"
 
 /** An option of the configuration that can be set from the web UI, unless its environment variable is set. */
 export type ConfigOption = {
@@ -344,7 +346,47 @@ export type ConfigOption = {
 export type ConfigValues = Record<string, string | null>
 
 /** Services whose connection can be tried from the settings. */
-export type ConfigService = "unit3d" | "radarr" | "sonarr"
+export type ConfigService = "unit3d" | "radarr" | "sonarr" | "scrob"
+
+/** The list of the archived films in a program (#122). */
+export type FilmList = {
+  service: string
+  /** The name of the program. */
+  label: string
+  /** The name of the list. */
+  list: string
+  /** Confirmed: the list follows the archives. Before, nothing is sent. */
+  active: boolean
+  /** Films bookrr put in the list. */
+  films: number
+  state: {
+    running: boolean
+    /** Changes of the round going on: made, and in all. */
+    done: number
+    total: number
+    lastRunAt: string | null
+    lastResult: string
+    lastError: string
+    /** Films the program did not take. */
+    refused: { tmdbId: number; name: string; error: string }[]
+  }
+}
+
+export type ArchivedFilm = { tmdbId: number; names: string[] }
+
+/** What a round would do now: reading it changes nothing. */
+export type FilmListPreview = {
+  list: string
+  /** False when confirming creates the list. */
+  exists: boolean
+  add: ArchivedFilm[]
+  present: ArchivedFilm[]
+  remove: ArchivedFilm[]
+  /** Archived torrents left out; notFilm: known to be something else, nothing to put right. */
+  excluded: { hash: string; name: string; category: string; notFilm: boolean; reason: string }[]
+  /** Films of the list put there by someone else: never touched. */
+  others: number
+}
 
 export type SyncState = {
   running: boolean
@@ -465,7 +507,7 @@ export type TorrentInput = {
 }
 
 export type TorrentPatch = Partial<
-  Pick<Torrent, "name" | "size" | "tags" | "category" | "personalRelease" | "notes">
+  Pick<Torrent, "name" | "size" | "tags" | "category" | "personalRelease" | "notes" | "tmdbId">
 >
 
 export type ClientInput = {
@@ -706,6 +748,12 @@ export const api = {
   saveConfig: (values: ConfigValues) => request<{ options: ConfigOption[] }>("PUT", "/api/config", { values }),
   testConfig: (service: ConfigService, values: ConfigValues) =>
     request<{ ok: boolean; message?: string; error?: string }>("POST", "/api/config/test", { service, values }),
+
+  filmLists: () => request<{ lists: FilmList[] }>("GET", "/api/film-lists"),
+  previewFilmList: (service: string) => request<FilmListPreview>("GET", `/api/film-lists/${service}/preview`),
+  /** Confirms the list, the first time, and brings it up to date now. */
+  syncFilmList: (service: string) => request<{ lists: FilmList[] }>("POST", `/api/film-lists/${service}/sync`),
+  stopFilmList: (service: string) => request<{ lists: FilmList[] }>("DELETE", `/api/film-lists/${service}`),
 
   settings: () => request<Settings>("GET", "/api/settings"),
   /** Options left out keep their value. */

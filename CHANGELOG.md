@@ -4,6 +4,12 @@ Every version of bookrr, newest first. Versions follow [semver](https://semver.o
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-01
+
+### New
+- **Archived films in Scrob** (#122): in **Settings → Film lists** connect [Scrob](https://github.com/ellite/scrob) and bookrr keeps there a list, *Archiviati* unless you rename it, with the films that have at least one archived copy, those already archived included. The preview shows what would be added, what is already there, what would be removed and what is left out and why; nothing is sent until you confirm. bookrr removes only the films it added, and never touches what you have watched. TV series are not sent.
+- **TMDB id of a film** in the torrent details (#122): for an archived film that is not linked to one of your uploads, or whose upload has no id or a wrong one.
+
 ## [1.3.0] - 2026-12-22
 
 ### New

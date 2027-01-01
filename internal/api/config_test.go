@@ -121,3 +121,39 @@ func TestTestConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestTestScrob(t *testing.T) {
+	scrob := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/proxy/lists" || r.Header.Get("X-Api-Key") != "changeme" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.Write([]byte(`{"lists": []}`))
+	}))
+	defer scrob.Close()
+	st, h := newServer(t)
+	if err := st.SaveConfigValues(t.Context(), map[string]string{"BOOKRR_SCROB_URL": scrob.URL, "BOOKRR_SCROB_API_KEY": "changeme"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name   string
+		values map[string]any
+		ok     bool
+	}{
+		{"saved", nil, true},
+		{"wrong key", map[string]any{"BOOKRR_SCROB_API_KEY": "wrong"}, false},
+		// The saved key is never sent to another address.
+		{"another address", map[string]any{"BOOKRR_SCROB_URL": "http://192.0.2.10:7330"}, false},
+	} {
+		var res struct {
+			OK    bool   `json:"ok"`
+			Error string `json:"error"`
+		}
+		if code := call(t, h, "POST", "/api/config/test", map[string]any{"service": "scrob", "values": c.values}, &res); code != 200 || res.OK != c.ok {
+			t.Errorf("%s: %d %+v", c.name, code, res)
+		}
+		if c.name == "another address" && res.Error != errRetypeKey.Error() {
+			t.Errorf("%s: %q", c.name, res.Error)
+		}
+	}
+}

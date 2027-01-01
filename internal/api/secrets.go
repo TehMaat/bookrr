@@ -33,6 +33,7 @@ var secretOptions = []struct{ url, key string }{
 	{"BOOKRR_UNIT3D_URL", "BOOKRR_UNIT3D_API_KEY"},
 	{"BOOKRR_RADARR_URL", "BOOKRR_RADARR_API_KEY"},
 	{"BOOKRR_SONARR_URL", "BOOKRR_SONARR_API_KEY"},
+	{"BOOKRR_SCROB_URL", "BOOKRR_SCROB_API_KEY"},
 }
 
 // retype reports whether err asks the form for a secret again.
