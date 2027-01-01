@@ -115,6 +115,23 @@ Se la rimozione da un client fallisce, per quel torrent Radarr e Sonarr non veng
 
 Il film o gli episodi si trovano con la **cronologia di Radarr e Sonarr**, dove il download di un torrent di qBittorrent ha il suo hash; Radarr guarda anche il nome del file del film (`sceneName`, percorso originale) e poi la sua **dimensione**: un film importato a mano, da un file con un altro nome (un tuo remux, per esempio), viene trovato quando il suo file ha la dimensione esatta di un file grande del torrent sul disco. Quando bookrr non trova nulla, o trova il film sbagliato, *Collega a un film di Radarr…* (o *change*) sul torrent cerca nella libreria di Radarr per titolo: il film che scegli è quello che viene eliminato. Il film e la serie si aprono in Radarr e Sonarr con un clic; se bookrr li raggiunge a un indirizzo che il browser non apre (es. `http://radarr:7878` in Docker), imposta il loro *indirizzo nel browser* (`BOOKRR_RADARR_LINK_URL`, `BOOKRR_SONARR_LINK_URL`). Radarr e Sonarr si impostano in **Settings → Radarr / Sonarr** (indirizzo e API key, da *Settings → General* di ognuno) o con `BOOKRR_RADARR_URL`, `BOOKRR_RADARR_API_KEY`, `BOOKRR_SONARR_URL` e `BOOKRR_SONARR_API_KEY`.
 
+## I film archiviati in Scrob
+
+bookrr può tenere in una lista di [Scrob](https://github.com/ellite/scrob) i film con almeno una copia archiviata, così lì vedi cosa hai sui dischi. Imposta l'indirizzo (quello che apri nel browser) e la chiave API (in Scrob: *Connections → API Key*) in **Impostazioni → Liste dei film**, o con `BOOKRR_SCROB_URL` e `BOOKRR_SCROB_API_KEY`, e premi **Prova Scrob**.
+
+1. **Anteprima** mostra i film che aggiungerebbe, quelli già nella lista, quelli che toglierebbe e i torrent archiviati esclusi, ognuno con il motivo. Non cambia nulla, né in bookrr né in Scrob.
+2. **Crea la lista e avvia** (o **Avvia**, se la lista c'è già) è la conferma: solo da qui in poi bookrr scrive in Scrob. Entrano anche i film già archiviati, uno alla volta, perché Scrob cerca ognuno su TMDB.
+3. Da quel momento la lista segue gli archivi: un film entra entro un minuto circa da quando lo archivi ed esce quando non ne resta nessuna copia archiviata. Ogni ora la lista viene ricontrollata, e se Scrob non risponde bookrr riprova dopo 5 minuti. **Ferma** non invia più nulla e lascia la lista com'è.
+
+![Impostazioni → Liste dei film](../img/screenshot/it/film-lists-light.png)
+
+Da sapere:
+
+- **Quali film**: il film è quello del tuo upload sul [tracker](tracker.md) con lo stesso hash (il suo id TMDB, in una categoria di film: *Movie*, *Film*…), anche quando l'upload non c'è più. Per gli altri scrivi l'**Id TMDB del film** nella scheda del torrent: serve anche a correggerne uno sbagliato. Due copie dello stesso film sono una voce sola. Le serie TV non vengono inviate.
+- **La lista** si chiama *Archiviati* (la cambi con *Nome della lista* o `BOOKRR_ARCHIVED_LIST`) e viene creata privata. Se in Scrob c'è già una lista con quel nome, bookrr usa quella. Con un nome nuovo, o un indirizzo nuovo, non parte nulla finché non confermi di nuovo; la lista vecchia resta.
+- **bookrr toglie solo i film che ha messo lui.** Quelli che hai messo a mano nella lista restano, anche quando non sono più archiviati. Un film archiviato che cancelli dalla lista in Scrob ci ritorna: per tenerlo fuori, ferma la lista. Per lo stesso motivo lascia spenta, su questa lista, la rimozione automatica di ciò che hai visto.
+- **Ciò che hai visto non viene mai cambiato**, e nemmeno la watchlist di Scrob.
+
 ## Import da CSV
 
 In **Torrents → Import** carichi (o incolli) un file CSV con molti torrent già spostati su disco. Separatore `;`, `,` o tabulazione, prima riga con le intestazioni (c'è un modello da scaricare):

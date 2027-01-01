@@ -3,6 +3,7 @@ package config
 import (
 	"log/slog"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -35,6 +36,23 @@ func TestResolve(t *testing.T) {
 	}
 	if IsOption("BOOKRR_TMDB_API_KEY") || IsOption("BOOKRR_MISSING_CHECK_AT") {
 		t.Fatal("a removed variable is still an option")
+	}
+}
+
+func TestResolveScrob(t *testing.T) {
+	c, err := Resolve(map[string]string{"BOOKRR_SCROB_URL": "http://scrob.example.org:7330/", "BOOKRR_SCROB_API_KEY": "changeme"})
+	if err != nil || c.ScrobURL != "http://scrob.example.org:7330" || c.ScrobAPIKey != "changeme" || c.ArchivedList != "Archiviati" {
+		t.Fatalf("got %+v %v", c, err)
+	}
+	for _, v := range []map[string]string{
+		{"BOOKRR_SCROB_URL": "http://scrob.example.org"},
+		{"BOOKRR_SCROB_URL": "scrob.example.org", "BOOKRR_SCROB_API_KEY": "changeme"},
+		{"BOOKRR_ARCHIVED_LIST": strings.Repeat("a", 101)},
+		{"BOOKRR_ARCHIVED_LIST": " "},
+	} {
+		if _, err := Resolve(v); err == nil {
+			t.Errorf("%v accepted", v)
+		}
 	}
 }
 

@@ -462,6 +462,29 @@ CREATE TABLE sessions (
 	expires_at TEXT NOT NULL
 );
 `,
+	`
+-- The archived films kept in a list of another program (issue #122), one
+-- row per program (service: "scrob"). address and name are the options the
+-- list was confirmed with: when they change, nothing is sent until the
+-- user confirms again. film_list_items are the films bookrr put in the
+-- list: it never removes the others.
+CREATE TABLE film_lists (
+	service TEXT PRIMARY KEY,
+	address TEXT NOT NULL,
+	name TEXT NOT NULL,
+	list_id TEXT NOT NULL,
+	active INTEGER NOT NULL DEFAULT 1,
+	confirmed_at TEXT NOT NULL
+);
+CREATE TABLE film_list_items (
+	service TEXT NOT NULL REFERENCES film_lists(service) ON DELETE CASCADE,
+	tmdb_id INTEGER NOT NULL,
+	added_at TEXT NOT NULL,
+	PRIMARY KEY (service, tmdb_id)
+);
+-- The TMDB id of the film typed by the user, 0 for the one of the upload.
+ALTER TABLE torrents ADD COLUMN tmdb_id INTEGER NOT NULL DEFAULT 0;
+`,
 }
 
 // compact gives back to the disk the space a migration freed (the files

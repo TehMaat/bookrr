@@ -16,6 +16,8 @@ export const keys = {
   sync: ["sync"] as const,
   settings: ["settings"] as const,
   config: ["config"] as const,
+  filmLists: ["film-lists"] as const,
+  filmListPreview: (service: string) => ["film-list-preview", service] as const,
   releases: ["releases"] as const,
   logFiles: ["log-files"] as const,
 }
@@ -32,6 +34,17 @@ export const useAuth = () => useQuery({ queryKey: keys.auth, queryFn: api.auth, 
 export const useInfo = () => useQuery({ queryKey: keys.info, queryFn: api.info, staleTime: Infinity })
 export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: api.settings })
 export const useConfig = (enabled = true) => useQuery({ queryKey: keys.config, queryFn: api.config, enabled })
+export const useFilmLists = (enabled: boolean) =>
+  useQuery({
+    queryKey: keys.filmLists,
+    queryFn: api.filmLists,
+    enabled,
+    // Poll quickly while a list is being written.
+    refetchInterval: (q) => (q.state.data?.lists.some((l) => l.state.running) ? 1_000 : 30_000),
+  })
+/** Read only when asked: it contacts the program. */
+export const useFilmListPreview = (service: string, enabled: boolean) =>
+  useQuery({ queryKey: keys.filmListPreview(service), queryFn: () => api.previewFilmList(service), enabled, retry: false, gcTime: 0 })
 export const useReleases = () =>
   useQuery({
     queryKey: keys.releases,

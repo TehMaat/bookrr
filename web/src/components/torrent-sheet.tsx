@@ -109,6 +109,7 @@ export function TorrentSheet({
   const [notes, setNotes] = useState("")
   const [name, setName] = useState("")
   const [tags, setTags] = useState("")
+  const [tmdbId, setTmdbId] = useState("")
   const [picking, setPicking] = useState(false)
   const [addingArchive, setAddingArchive] = useState(false)
   const [archive, setArchive] = useState<ArchiveInput>(emptyArchive)
@@ -124,6 +125,7 @@ export function TorrentSheet({
     setNotes(item.notes)
     setName(item.name)
     setTags(item.tags.join(", "))
+    setTmdbId(item.tmdbId ? String(item.tmdbId) : "")
     setPicking(false)
     setAddingArchive(false)
     setArchive(emptyArchive)
@@ -152,7 +154,10 @@ export function TorrentSheet({
   const onClient = item.locations.length > 0
   const tagList = splitTags(tags)
   const tagsChanged = !onClient && tagList.join(",") !== item.tags.join(",")
-  const dirty = notes !== item.notes || (item.manual && name !== item.name) || tagsChanged
+  const tmdb = tmdbId.trim() === "" ? 0 : Number(tmdbId)
+  const tmdbValid = /^\d{0,9}$/.test(tmdbId.trim())
+  const tmdbChanged = tmdb !== item.tmdbId
+  const dirty = notes !== item.notes || (item.manual && name !== item.name) || tagsChanged || tmdbChanged
   const downloading = item.locations.filter(isDownloading)
 
   const copyHash = async () => {
@@ -537,6 +542,20 @@ export function TorrentSheet({
               )}
             </div>
             <div className="grid gap-2">
+              <Label htmlFor="ts-tmdb">{t("TMDB id of the film")}</Label>
+              <Input
+                id="ts-tmdb"
+                inputMode="numeric"
+                className="tabular-nums"
+                value={tmdbId}
+                aria-invalid={!tmdbValid}
+                onChange={(e) => setTmdbId(e.target.value)}
+              />
+              <span className="text-muted-foreground text-xs">
+                {t("Only for a film whose upload has no id, or a wrong one: it is the number in its address on themoviedb.org. Used for the film lists (Settings); empty, the id of the upload is used.")}
+              </span>
+            </div>
+            <div className="grid gap-2">
               <Label htmlFor="ts-notes">{t("Notes")}</Label>
               <Textarea id="ts-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
@@ -552,12 +571,13 @@ export function TorrentSheet({
             </div>
             <div className="flex justify-end">
               <Button
-                disabled={!dirty || update.isPending}
+                disabled={!dirty || !tmdbValid || update.isPending}
                 onClick={() =>
                   update.mutate({
                     notes,
                     ...(item.manual && name.trim() ? { name: name.trim() } : {}),
                     ...(tagsChanged ? { tags: tagList } : {}),
+                    ...(tmdbChanged ? { tmdbId: tmdb } : {}),
                   })
                 }
               >

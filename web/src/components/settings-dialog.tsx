@@ -3,6 +3,7 @@ import { Archive } from "lucide-react"
 
 import { AccessForm } from "@/components/access-form"
 import { ConfigForm } from "@/components/config-form"
+import { FilmLists } from "@/components/film-lists"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -30,6 +31,11 @@ const groups: { group: ConfigGroup; label: string; intro: string }[] = [
     group: "arr",
     label: t("Radarr / Sonarr"),
     intro: t("When you archive torrents on a disk from its listing, the films are deleted from Radarr and the episodes from Sonarr."),
+  },
+  {
+    group: "lists",
+    label: t("Film lists"),
+    intro: t("The films with an archived copy, kept in a list of Scrob. Nothing is sent before you see the preview and confirm."),
   },
 ]
 
@@ -130,6 +136,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             <TabsContent key={g.group} value={g.group} className="grid gap-4 pt-2">
               <p className="text-muted-foreground text-sm">{g.intro}</p>
               <ConfigForm group={g.group} open={open} />
+              {g.group === "lists" && <FilmLists open={open} />}
             </TabsContent>
           ))}
           <TabsContent value="access" className="pt-2">

@@ -41,6 +41,11 @@ type Config struct {
 	// Their addresses in the browser, for the links ("" = the ones above).
 	RadarrLinkURL string
 	SonarrLinkURL string
+	// Scrob, where the archived films are kept in a list (issue #122), and
+	// the name of the list.
+	ScrobURL     string
+	ScrobAPIKey  string
+	ArchivedList string
 	// The log files in the data folder: how many days to keep them (0 =
 	// forever), the size past which a day goes on in a new file (0 = no
 	// limit) and the minimum level written.
@@ -92,6 +97,9 @@ func Resolve(stored map[string]string) (Config, error) {
 		SonarrAPIKey:     strings.TrimSpace(get("BOOKRR_SONARR_API_KEY")),
 		RadarrLinkURL:    strings.TrimRight(strings.TrimSpace(get("BOOKRR_RADARR_LINK_URL")), "/"),
 		SonarrLinkURL:    strings.TrimRight(strings.TrimSpace(get("BOOKRR_SONARR_LINK_URL")), "/"),
+		ScrobURL:         strings.TrimRight(strings.TrimSpace(get("BOOKRR_SCROB_URL")), "/"),
+		ScrobAPIKey:      strings.TrimSpace(get("BOOKRR_SCROB_API_KEY")),
+		ArchivedList:     strings.TrimSpace(env("BOOKRR_ARCHIVED_LIST", "Archiviati")),
 	}
 	interval := env("BOOKRR_SYNC_INTERVAL", "5m")
 	d, err := time.ParseDuration(interval)
@@ -163,6 +171,7 @@ func Resolve(stored map[string]string) (Config, error) {
 	for _, s := range []struct{ name, url, key, example string }{
 		{"RADARR", c.RadarrURL, c.RadarrAPIKey, "http://radarr:7878"},
 		{"SONARR", c.SonarrURL, c.SonarrAPIKey, "http://sonarr:8989"},
+		{"SCROB", c.ScrobURL, c.ScrobAPIKey, "http://scrob:7330"},
 	} {
 		if (s.url == "") != (s.key == "") {
 			return c, fmt.Errorf("BOOKRR_%s_URL and BOOKRR_%s_API_KEY must be set together", s.name, s.name)
@@ -172,6 +181,9 @@ func Resolve(stored map[string]string) (Config, error) {
 				return c, fmt.Errorf("BOOKRR_%s_URL %q invalid (e.g. %s)", s.name, s.url, s.example)
 			}
 		}
+	}
+	if n := len([]rune(c.ArchivedList)); n == 0 || n > 100 {
+		return c, fmt.Errorf("BOOKRR_ARCHIVED_LIST must have 1 to 100 characters")
 	}
 	return c, nil
 }

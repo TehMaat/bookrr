@@ -11,6 +11,7 @@ import (
 
 	"github.com/tehmaat/bookrr/internal/arr"
 	"github.com/tehmaat/bookrr/internal/config"
+	"github.com/tehmaat/bookrr/internal/filmlist"
 	"github.com/tehmaat/bookrr/internal/unit3d"
 )
 
@@ -193,6 +194,15 @@ func (s *Server) testConfig(w http.ResponseWriter, r *http.Request) {
 		}
 		if err == nil {
 			msg = strings.TrimSpace("Connected to " + map[string]string{"radarr": "Radarr", "sonarr": "Sonarr"}[in.Service] + " " + v)
+		}
+	case "scrob":
+		url, key := get("BOOKRR_SCROB_URL"), get("BOOKRR_SCROB_API_KEY")
+		if url == "" || key == "" {
+			err = errors.New("address and API key are needed")
+			break
+		}
+		if _, err = filmlist.NewScrob(url, key).Lists(ctx); err == nil {
+			msg = "Connected to Scrob"
 		}
 	default:
 		writeError(w, http.StatusBadRequest, "unknown service")

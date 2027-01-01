@@ -103,6 +103,7 @@ func main() {
 		"s3":      httptest.NewServer(http.HandlerFunc(serveS3)),
 		"radarr":  httptest.NewServer(http.HandlerFunc(serveRadarr)),
 		"sonarr":  httptest.NewServer(http.HandlerFunc(serveSonarr)),
+		"scrob":   httptest.NewServer(newScrob()),
 	}
 
 	for k, v := range map[string]string{
@@ -110,6 +111,7 @@ func main() {
 		"BOOKRR_UNIT3D_URL": fakes["tracker"].URL, "BOOKRR_UNIT3D_API_KEY": "demo",
 		"BOOKRR_RADARR_URL": fakes["radarr"].URL, "BOOKRR_RADARR_API_KEY": "demo",
 		"BOOKRR_SONARR_URL": fakes["sonarr"].URL, "BOOKRR_SONARR_API_KEY": "demo",
+		"BOOKRR_SCROB_URL": fakes["scrob"].URL, "BOOKRR_SCROB_API_KEY": "demo",
 	} {
 		os.Setenv(k, v)
 	}
@@ -239,6 +241,9 @@ ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_
 		call("POST", "/api/torrents", map[string]any{"name": t.name, "hash": hashOf(t.name), "size": t.size, "personalRelease": true,
 			"tags": []string{"Personal Release"}, "archive": map[string]any{"diskId": t.disk, "path": t.path}})
 	}
+
+	// Never uploaded: its film is typed by hand, for the film lists.
+	call("PATCH", "/api/torrents/"+hashOf("Moonlit.Ferry.2017.1080p.BluRay.x264.DTS.ITA.ENG-NOVA"), map[string]any{"tmdbId": 9061})
 
 	call("POST", "/api/sync", nil)
 	// Copper Skies is still on the nas: recorded as moved before removing it.

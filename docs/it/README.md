@@ -14,7 +14,7 @@ L'interfaccia è in inglese: nelle guide i nomi di pagine, pulsanti e filtri son
 | [Installazione](installation.md) | Docker Compose, docker run, tag dell'immagine e aggiornamenti, compilazione, senza Docker |
 | [Configurazione](configuration.md) | Settings e variabili d'ambiente |
 | [Client, duplicati e segnalazioni](clients-and-alerts.md) | sincronizzazione, duplicati, release rimosse, spostamenti e adozioni, adottatori, webhook di rimozione |
-| [Archivi](archives.md) | dischi e QR code, dati SMART, archivi su cloud S3, lettura del listing di un disco (con Radarr e Sonarr), import da CSV |
+| [Archivi](archives.md) | dischi e QR code, dati SMART, archivi su cloud S3, lettura del listing di un disco (con Radarr e Sonarr), film archiviati in Scrob, import da CSV |
 | [Tracker](tracker.md) | ricerca degli hash su UNIT3D, storico release, release archiviabili |
 | [Spostati in Wayfinderr](missing.md) | stagioni e film mancanti, risoluzione massima, piano release: da bookrr 1.0 in Wayfinderr |
 | [Log](logs.md) | file di log e pagina Logs |

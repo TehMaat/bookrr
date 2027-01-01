@@ -13,6 +13,7 @@ import (
 	"github.com/tehmaat/bookrr/internal/api"
 	"github.com/tehmaat/bookrr/internal/bucket"
 	"github.com/tehmaat/bookrr/internal/config"
+	"github.com/tehmaat/bookrr/internal/filmlist"
 	"github.com/tehmaat/bookrr/internal/logs"
 	"github.com/tehmaat/bookrr/internal/store"
 	"github.com/tehmaat/bookrr/internal/syncer"
@@ -83,6 +84,17 @@ func (r *Runner) Apply(cfg config.Config) api.Services {
 			r.start("hashes", svc.Hashes.Run)
 			svc.History = unit3d.NewHistory(r.store, r.tracker, cfg.Unit3DReleasesInterval)
 			r.start("history", svc.History.Run)
+		}
+	}
+	if changed(func(c config.Config) any { return [3]string{c.ScrobURL, c.ScrobAPIKey, c.ArchivedList} }) {
+		r.stop("scrob")
+		svc.FilmLists = nil
+		if cfg.ScrobURL != "" {
+			k := filmlist.New(r.store, filmlist.NewScrob(cfg.ScrobURL, cfg.ScrobAPIKey), filmlist.Options{
+				Service: "scrob", Label: "Scrob", Address: cfg.ScrobURL, Name: cfg.ArchivedList,
+			})
+			svc.FilmLists = append(svc.FilmLists, k)
+			r.start("scrob", k.Run)
 		}
 	}
 	r.svc = svc
